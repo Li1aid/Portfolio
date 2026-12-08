@@ -29,6 +29,8 @@ body.case :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .cs-tag::before { content: ""; width: 10px; height: 10px; background: var(--lane); flex: 0 0 auto; }
 .cs-hero h1 { margin: 0 0 20px; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height: 1; letter-spacing: -0.035em; }
 .cs-sub { margin: 0 0 40px; font-size: 20px; line-height: 1.45; color: #3A3936; text-wrap: pretty; }
+.cs-sub:has(+ .cs-cta) { margin-bottom: 24px; }
+.cs-cta { margin: 0 0 40px; }
 .cs-meta { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
 .cs-meta div { padding: 12px 16px 0 0; }
 .cs-meta dt { font-size: 11px; font-weight: 500; line-height: 1.4; color: var(--mute); margin: 0 0 4px; }
