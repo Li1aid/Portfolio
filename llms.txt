@@ -14,7 +14,7 @@ Contact: AidenYang5995@gmail.com · https://www.linkedin.com/in/aiden-yang-ty ·
 ## Works
 
 - [CoLab](https://aidenyang.me/projects/colab.html): A hybrid learning platform built for international design students at the University of Sydney.
-- [Gyn Research Dashboard](https://aidenyang.me/projects/gyn-dashboard.html): A daily literature radar built for a medical researcher, with Claude grading every paper into a structured reading card.
+- [Gyn Research Dashboard](https://aidenyang.me/projects/gyn-dashboard.html): A daily literature radar built for a small medical research team, with Claude grading every paper into a structured reading card.
 - [Chunks](https://aidenyang.me/projects/chunks.html): An English-learning app. Type Chinese; it returns natural English and turns the reusable chunks into flashcards.
 - [This Portfolio](https://aidenyang.me/projects/this-site.html): A self-built portfolio with an embedded AI chat, on GitHub Pages and a Cloudflare Worker.
 - [ANNO](https://aidenyang.me/projects/anno.html): A puppy-shaped smart health companion for older adults living alone.
