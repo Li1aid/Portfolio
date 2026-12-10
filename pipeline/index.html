@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pipeline · Aiden Yang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { /* two lanes over seven columns: row = who acts, column = order; what a step runs on hangs in its own column below */
+  --paper: #EFEDE7; --ink: #141414; --mute: #6A6862; --hair: #CFCCC4; --thread: #B4B1A9;
+  --aiden: #2247C9; --claude: #D9412C;
+  --font: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif; color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 40px 20px 48px; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<style>
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height: 1; letter-spacing: -0.035em; }
+.ctl { display: flex; gap: 8px; }
+.btn { height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid var(--ink); background: none; font-size: 14px; font-weight: 500; }
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn.go { min-width: 88px; background: var(--ink); color: var(--paper); }
+.btn.go:hover { opacity: .8; }
+</style>
+<div class="top">
+  <h1>How I build</h1>
+  <div class="ctl">
+    <button class="btn" id="prev" aria-label="Previous step">←</button>
+    <button class="btn" id="next" aria-label="Next step">→</button>
+    <button class="btn go" id="play">Play</button>
+  </div>
+</div>
+
+<style>
+.scroller { overflow-x: auto; padding: 6px 6px 10px; margin: 0 -6px; }
+.board { position: relative; display: grid; grid-template-columns: 96px repeat(7, minmax(0, 1fr)); grid-template-rows: 88px 88px 28px 52px 52px 52px; gap: 10px; min-width: 940px; }
+.lane { grid-column: 1; align-self: center; font-size: 14px; font-weight: 500; }
+.track { grid-column: 2 / -1; align-self: center; height: 1px; background: var(--hair); }
+.rows { grid-column: 1 / -1; grid-row: 3; align-self: end; height: 1px; background: var(--ink); }
+.thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.thread path { fill: none; stroke: var(--thread); stroke-width: 1.5; transition: stroke .25s; }
+.thread path.done { stroke: var(--ink); }
+.thread path.drop { stroke: var(--hair); }
+.thread path.drop.lit { stroke: var(--ink); }
+.thread path.loop { stroke: var(--aiden); stroke-dasharray: 5 4; }
+.thread path.loop.head { stroke-dasharray: none; }
+.thread path.loop.lit { stroke-dasharray: none; stroke-width: 2.5; }
+.chip.new { border-color: var(--aiden); color: var(--aiden); }
+.chip.new.lit, .chip.new:hover { background: var(--aiden); border-color: var(--aiden); color: #fff; }
+.step { position: relative; z-index: 2; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 10px 12px 12px; text-align: left; border: 1.5px solid var(--c); background: var(--c); color: #fff; font: 600 clamp(17px, 1.7vw, 22px)/1.1 var(--font); letter-spacing: -0.01em; transition: background .25s, color .25s; }
+.step i { font-style: normal; font-size: 12px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.step.todo { background: var(--paper); color: var(--ink); }
+.step.on { outline: 1.5px solid var(--ink); outline-offset: 3px; }
+.s-aiden { --c: var(--aiden); }
+.s-claude { --c: var(--claude); }
+.chip { position: relative; z-index: 2; min-width: 0; align-self: center; padding: 8px 10px; text-align: left; border: 1.5px solid var(--ink); background: var(--paper); font: 500 15px/1.2 var(--font); transition: background .25s, color .25s; }
+.chip.new { border-style: dashed; }
+.chip.lit, .chip:hover { background: var(--ink); color: var(--paper); border-style: solid; }
+</style>
+<div class="scroller">
+<div class="board" id="board">
+  <svg class="thread" id="thread" aria-hidden="true"></svg>
+
+  <div class="lane" style="grid-row:1">Aiden</div>
+  <div class="lane" style="grid-row:2">Claude</div>
+  <div class="track" style="grid-row:1"></div>
+  <div class="track" style="grid-row:2"></div>
+  <div class="rows"></div>
+  <div class="lane" style="grid-row:4">CLAUDE.md</div>
+  <div class="lane" style="grid-row:5">Skills</div>
+  <div class="lane" style="grid-row:6">MCP</div>
+  <div class="track" style="grid-row:4"></div>
+  <div class="track" style="grid-row:5"></div>
+  <div class="track" style="grid-row:6"></div>
+
+  <button class="step s-aiden" data-i="1" style="grid-column:2;grid-row:1"><i>01</i>Define</button>
+  <button class="step s-claude" data-i="2" style="grid-column:3;grid-row:2"><i>02</i>Plan</button>
+  <button class="step s-aiden" data-i="3" style="grid-column:4;grid-row:1"><i>03</i>Approve</button>
+  <button class="step s-claude" data-i="4" style="grid-column:5;grid-row:2"><i>04</i>Build</button>
+  <button class="step s-claude" data-i="5" style="grid-column:6;grid-row:2"><i>05</i>Test</button>
+  <button class="step s-aiden" data-i="6" style="grid-column:7;grid-row:1"><i>06</i>Check</button>
+  <button class="step s-aiden" data-i="7" style="grid-column:8;grid-row:1"><i>07</i>Ship</button>
+
+  <button class="chip" data-i="2" style="grid-column:3;grid-row:4">Plan before code</button>
+  <button class="chip" data-i="4" style="grid-column:5;grid-row:4">3 directions</button>
+  <button class="chip" data-i="5" style="grid-column:6;grid-row:4">Auto test</button>
+
+  <button class="chip" data-i="2" style="grid-column:3;grid-row:5">GitHub first</button>
+  <button class="chip" id="skill" data-i="4" style="grid-column:5;grid-row:5">Frontend design</button>
+  <button class="chip new" id="fix" data-i="6" style="grid-column:7;grid-row:5">+ Fix</button>
+
+  <button class="chip" data-i="2" style="grid-column:3;grid-row:6">GitHub</button>
+  <button class="chip" data-i="4" style="grid-column:5;grid-row:6">Figma</button>
+  <button class="chip" data-i="5" style="grid-column:6;grid-row:6">Chrome</button>
+  <button class="chip" data-i="7" style="grid-column:8;grid-row:6">Cloudflare</button>
+</div>
+</div>
+
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var board = $('board'), svg = $('thread');
+  var steps = [].slice.call(board.querySelectorAll('.step'));
+  var chips = [].slice.call(board.querySelectorAll('.chip'));
+  var N = steps.length, active = 0, timer = null, mode = '', pos = 0;
+  var SEQ = [[1], [2], [3], [4], [5], [6, 'fix'], [4, 'back'], [5], [6, 'ok'], [7]];
+
+  function box(el, b) {
+    var q = el.getBoundingClientRect();
+    return { l: q.left - b.left, r: q.right - b.left, t: q.top - b.top, b: q.bottom - b.top, cx: (q.left + q.right) / 2 - b.left, cy: (q.top + q.bottom) / 2 - b.top };
+  }
+  function draw() {
+    var b = board.getBoundingClientRect(), h = '', i;
+    for (i = 1; i <= N; i++) {
+      var mine = chips.filter(function (c) { return +c.dataset.i === i; });
+      if (!mine.length) continue;
+      var S = box(steps[i - 1], b), low = 0;
+      mine.forEach(function (c) { low = Math.max(low, box(c, b).t); });
+      h += '<path class="drop" data-col="' + i + '" d="M' + S.cx + ' ' + S.b + 'V' + low + '"/>';
+    }
+    for (i = 0; i < N - 1; i++) {
+      var A = box(steps[i], b), B = box(steps[i + 1], b), d;
+      if (Math.abs(A.cy - B.cy) < 2) d = 'M' + A.r + ' ' + A.cy + 'H' + B.l;
+      else if (B.cy > A.cy) d = 'M' + A.cx + ' ' + A.b + 'V' + B.cy + 'H' + B.l;
+      else d = 'M' + A.cx + ' ' + A.t + 'V' + B.cy + 'H' + B.l;
+      h += '<path data-seg="' + (i + 2) + '" d="' + d + '"/>';
+    }
+    var F = box($('fix'), b), K = box($('skill'), b), x = K.r + 2;
+    h += '<path class="loop" d="M' + F.l + ' ' + F.cy + 'H' + (x + 1) + '"/>';
+    h += '<path class="loop head" d="M' + (x + 9) + ' ' + (F.cy - 6) + 'L' + x + ' ' + F.cy + 'L' + (x + 9) + ' ' + (F.cy + 6) + '"/>';
+    svg.innerHTML = h;
+    paint();
+  }
+  function paint() {
+    steps.forEach(function (s, k) {
+      s.classList.toggle('todo', active > 0 && k + 1 > active);
+      s.classList.toggle('on', k + 1 === active);
+      if (k + 1 === active) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current');
+    });
+    chips.forEach(function (c) { c.classList.toggle('lit', +c.dataset.i === active && !(c.id === 'fix' && mode === 'ok')); });
+    [].forEach.call(svg.querySelectorAll('path.loop'), function (p) { p.classList.toggle('lit', mode === 'fix' || mode === 'back'); });
+    [].forEach.call(svg.querySelectorAll('path[data-seg]'), function (p) { p.classList.toggle('done', active === 0 || +p.dataset.seg <= active); });
+    [].forEach.call(svg.querySelectorAll('path.drop'), function (p) { p.classList.toggle('lit', +p.dataset.col === active); });
+  }
+  function go(n) { active = Math.max(0, Math.min(N, n)); mode = active === 6 ? 'fix' : ''; paint(); }
+  function show() { active = SEQ[pos][0]; mode = SEQ[pos][1] || ''; paint(); }
+  function stop() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
+  function play() {
+    if (timer) return stop();
+    pos = 0; show();
+    $('play').textContent = 'Pause';
+    timer = setInterval(function () { pos++; if (pos >= SEQ.length) return stop(); show(); if (pos === SEQ.length - 1) stop(); }, 1400);
+  }
+  function pick(i) { stop(); go(active === i ? 0 : i); }
+
+  steps.forEach(function (s) { s.addEventListener('click', function () { pick(+s.dataset.i); }); });
+  chips.forEach(function (c) { c.addEventListener('click', function () { stop(); go(+c.dataset.i); }); });
+  $('prev').addEventListener('click', function () { stop(); go(active - 1); });
+  $('next').addEventListener('click', function () { stop(); go(active + 1); });
+  $('play').addEventListener('click', play);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { stop(); go(active + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { stop(); go(active - 1); e.preventDefault(); }
+    else if (e.key === 'Escape') { stop(); go(0); }
+    else if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))) { play(); e.preventDefault(); }
+  });
+
+  draw();
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(board); else window.addEventListener('resize', draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>
