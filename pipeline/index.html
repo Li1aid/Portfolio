@@ -45,10 +45,10 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
 
 <style>
 .scroller { overflow-x: auto; padding: 6px 6px 10px; margin: 0 -6px; }
-.board { position: relative; display: grid; grid-template-columns: 96px repeat(7, minmax(0, 1fr)); grid-template-rows: 88px 88px 28px 52px 52px; gap: 10px; min-width: 940px; }
+.board { position: relative; display: grid; grid-template-columns: 96px repeat(8, minmax(0, 1fr)); grid-template-rows: 80px 80px 80px 24px 48px 48px 48px 48px; gap: 10px; min-width: 940px; }
 .lane { grid-column: 1; align-self: center; font-size: 14px; font-weight: 500; }
 .track { grid-column: 2 / -1; align-self: center; height: 1px; background: var(--hair); }
-.rows { grid-column: 1 / -1; grid-row: 3; align-self: end; height: 1px; background: var(--ink); }
+.rows { grid-column: 1 / -1; grid-row: 4; align-self: end; height: 1px; background: var(--ink); }
 .thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
 .thread path { fill: none; stroke: var(--thread); stroke-width: 1.5; transition: stroke .25s; }
 .thread path.done { stroke: var(--ink); }
@@ -59,12 +59,13 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
 .thread path.loop.lit { stroke-dasharray: none; stroke-width: 2.5; }
 .chip.new { border-color: var(--aiden); color: var(--aiden); }
 .chip.new.lit, .chip.new:hover { background: var(--aiden); border-color: var(--aiden); color: #fff; }
-.step { position: relative; z-index: 2; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 10px 12px 12px; text-align: left; border: 1.5px solid var(--c); background: var(--c); color: #fff; font: 600 clamp(17px, 1.7vw, 22px)/1.1 var(--font); letter-spacing: -0.01em; transition: background .25s, color .25s; }
+.step { position: relative; z-index: 2; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 9px 12px 10px; text-align: left; border: 1.5px solid var(--c); background: var(--c); color: #fff; font: 600 clamp(17px, 1.7vw, 22px)/1.1 var(--font); letter-spacing: -0.01em; transition: background .25s, color .25s; }
 .step i { font-style: normal; font-size: 12px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .step.todo { background: var(--paper); color: var(--ink); }
 .step.on { outline: 1.5px solid var(--ink); outline-offset: 3px; }
 .s-aiden { --c: var(--aiden); }
 .s-claude { --c: var(--claude); }
+.s-other { --c: var(--ink); }
 .chip { position: relative; z-index: 2; min-width: 0; align-self: center; padding: 8px 10px; text-align: left; border: 1.5px solid var(--ink); background: var(--paper); font: 500 15px/1.2 var(--font); transition: background .25s, color .25s; }
 .chip.new { border-style: dashed; }
 .chip.lit, .chip:hover { background: var(--ink); color: var(--paper); border-style: solid; }
@@ -75,27 +76,38 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
 
   <div class="lane" style="grid-row:1">Aiden</div>
   <div class="lane" style="grid-row:2">Claude</div>
+  <div class="lane" style="grid-row:3">Other AI</div>
   <div class="track" style="grid-row:1"></div>
   <div class="track" style="grid-row:2"></div>
+  <div class="track" style="grid-row:3"></div>
   <div class="rows"></div>
-  <div class="lane" style="grid-row:4">CLAUDE.md</div>
-  <div class="lane" style="grid-row:5">Skills</div>
-  <div class="track" style="grid-row:4"></div>
+  <div class="lane" style="grid-row:5">CLAUDE.md</div>
+  <div class="lane" style="grid-row:6">Skills</div>
+  <div class="lane" style="grid-row:7">MCP</div>
   <div class="track" style="grid-row:5"></div>
+  <div class="track" style="grid-row:6"></div>
+  <div class="track" style="grid-row:7"></div>
 
   <button class="step s-aiden" data-i="1" style="grid-column:2;grid-row:1"><i>01</i>Define</button>
   <button class="step s-claude" data-i="2" style="grid-column:3;grid-row:2"><i>02</i>Plan</button>
   <button class="step s-aiden" data-i="3" style="grid-column:4;grid-row:1"><i>03</i>Design</button>
   <button class="step s-claude" data-i="4" style="grid-column:5;grid-row:2"><i>04</i>Build</button>
   <button class="step s-claude" data-i="5" style="grid-column:6;grid-row:2"><i>05</i>Test</button>
-  <button class="step s-aiden" data-i="6" style="grid-column:7;grid-row:1"><i>06</i>Check</button>
-  <button class="step s-aiden" data-i="7" style="grid-column:8;grid-row:1"><i>07</i>Ship</button>
+  <button class="step s-other" data-i="6" style="grid-column:7;grid-row:3"><i>06</i>Review</button>
+  <button class="step s-aiden" data-i="7" style="grid-column:8;grid-row:1"><i>07</i>Check</button>
+  <button class="step s-aiden" data-i="8" style="grid-column:9;grid-row:1"><i>08</i>Ship</button>
 
-  <button class="chip" data-i="5" style="grid-column:6;grid-row:4">Auto test</button>
+  <button class="chip" data-i="5" style="grid-column:6;grid-row:5">Auto test</button>
+  <button class="chip" data-i="6" style="grid-column:7;grid-row:5">Cross-AI review</button>
+  <button class="chip" data-i="8" style="grid-column:9;grid-row:5">Security check</button>
 
-  <button class="chip" data-i="2" style="grid-column:3;grid-row:5">GitHub first</button>
-  <button class="chip new" id="fix" data-i="6" style="grid-column:7;grid-row:5">+ Fix</button>
+  <button class="chip" data-i="2" style="grid-column:3;grid-row:6">Global</button>
+  <button class="chip" id="skill" data-i="4" style="grid-column:5;grid-row:6">Project</button>
+  <button class="chip new" id="fix" data-i="7" style="grid-column:8;grid-row:6">+ Fix</button>
 
+  <button class="chip" data-i="2" style="grid-column:3;grid-row:7">GitHub</button>
+  <button class="chip" data-i="8" style="grid-column:9;grid-row:7">Cloudflare</button>
+  <button class="chip" data-i="8" style="grid-column:9;grid-row:8">Railway</button>
 </div>
 </div>
 
@@ -107,7 +119,7 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
   var steps = [].slice.call(board.querySelectorAll('.step'));
   var chips = [].slice.call(board.querySelectorAll('.chip'));
   var N = steps.length, active = 0, timer = null, mode = '', pos = 0;
-  var SEQ = [[1], [2], [3], [4], [5], [6, 'fix'], [4, 'back'], [5], [6, 'ok'], [7]];
+  var SEQ = [[1], [2], [3], [4], [5], [6], [7, 'fix'], [4, 'back'], [5], [6], [7, 'ok'], [8]];
 
   function box(el, b) {
     var q = el.getBoundingClientRect();
@@ -129,9 +141,9 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
       else d = 'M' + A.cx + ' ' + A.t + 'V' + B.cy + 'H' + B.l;
       h += '<path data-seg="' + (i + 2) + '" d="' + d + '"/>';
     }
-    var F = box($('fix'), b), T = box(steps[3], b), y = T.b + 3;
-    h += '<path class="loop" d="M' + F.l + ' ' + F.cy + 'H' + T.cx + 'V' + (y + 1) + '"/>';
-    h += '<path class="loop head" d="M' + (T.cx - 6) + ' ' + (y + 9) + 'L' + T.cx + ' ' + y + 'L' + (T.cx + 6) + ' ' + (y + 9) + '"/>';
+    var F = box($('fix'), b), K = box($('skill'), b), x = K.r + 2;
+    h += '<path class="loop" d="M' + F.l + ' ' + F.cy + 'H' + (x + 1) + '"/>';
+    h += '<path class="loop head" d="M' + (x + 9) + ' ' + (F.cy - 6) + 'L' + x + ' ' + F.cy + 'L' + (x + 9) + ' ' + (F.cy + 6) + '"/>';
     svg.innerHTML = h;
     paint();
   }
@@ -146,7 +158,7 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
     [].forEach.call(svg.querySelectorAll('path[data-seg]'), function (p) { p.classList.toggle('done', active === 0 || +p.dataset.seg <= active); });
     [].forEach.call(svg.querySelectorAll('path.drop'), function (p) { p.classList.toggle('lit', +p.dataset.col === active); });
   }
-  function go(n) { active = Math.max(0, Math.min(N, n)); mode = active === 6 ? 'fix' : ''; paint(); }
+  function go(n) { active = Math.max(0, Math.min(N, n)); mode = active === 7 ? 'fix' : ''; paint(); }
   function show() { active = SEQ[pos][0]; mode = SEQ[pos][1] || ''; paint(); }
   function stop() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
   function play() {
