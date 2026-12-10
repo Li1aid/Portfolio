@@ -52,6 +52,11 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
 .thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
 .thread path { fill: none; stroke: var(--thread); stroke-width: 1.5; transition: stroke .25s; }
 .thread path.done { stroke: var(--ink); }
+.thread path.ghost { stroke: none; }
+.token { position: absolute; left: 0; top: 0; z-index: 3; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--paper); pointer-events: none; opacity: 0; }
+.token.show { opacity: 1; }
+.step.hit { animation: hit .4s ease-out; }
+@keyframes hit { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
 .thread path.flow { stroke-dasharray: 6 5; animation: flow .7s linear infinite; }
 @keyframes flow { from { stroke-dashoffset: 11; } to { stroke-dashoffset: 0; } }
 .auto { align-self: end; text-align: center; font-size: 13px; font-weight: 500; }
@@ -77,6 +82,7 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
 <div class="scroller">
 <div class="board" id="board">
   <svg class="thread" id="thread" aria-hidden="true"></svg>
+  <div class="token" id="token"></div>
 
   <div class="auto" style="grid-column:5/8;grid-row:1">Auto</div>
 
@@ -154,6 +160,8 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
     var F = box($('fix'), b), K = box($('skill'), b), x = K.r + 2;
     h += '<path class="loop" d="M' + F.l + ' ' + F.cy + 'H' + (x + 1) + '"/>';
     h += '<path class="loop head" d="M' + (x + 9) + ' ' + (F.cy - 6) + 'L' + x + ' ' + F.cy + 'L' + (x + 9) + ' ' + (F.cy + 6) + '"/>';
+    var C = box(steps[6], b), Bd = box(steps[3], b);
+    h += '<path id="ghost" class="ghost" d="M' + C.cx + ' ' + C.b + 'V' + F.cy + 'H' + K.cx + 'V' + Bd.b + '"/>';
     svg.innerHTML = h;
     paint();
   }
@@ -170,14 +178,39 @@ h1 { margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 64px); line-height
   }
   function go(n) { active = Math.max(0, Math.min(N, n)); mode = active === 7 ? 'fix' : ''; paint(); }
   function show() { active = SEQ[pos][0]; mode = SEQ[pos][1] || ''; paint(); }
-  function stop() { clearTimeout(timer); timer = null; $('play').textContent = 'Play'; }
-  function wait() { var nx = SEQ[pos + 1]; return nx && (nx[0] === 5 || nx[0] === 6) ? 550 : 1400; }
-  function tick() { pos++; if (pos >= SEQ.length) return stop(); show(); if (pos === SEQ.length - 1) return stop(); timer = setTimeout(tick, wait()); }
+  var token = $('token'), raf = null, playing = false;
+  var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var DWELL = { 1: 800, 2: 500, 3: 800, 4: 500, 5: 160, 6: 400, 7: 900, 8: 0 };
+  function stop() { playing = false; clearTimeout(timer); timer = null; cancelAnimationFrame(raf); token.classList.remove('show'); $('play').textContent = 'Play'; }
+  function hit(i) { var el = steps[i - 1]; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+  function arrive() {
+    pos++; show(); hit(active); token.classList.remove('show');
+    if (pos >= SEQ.length - 1) return stop();
+    timer = setTimeout(leg, DWELL[active]);
+  }
+  function leg() {
+    if (!playing) return;
+    var nx = SEQ[pos + 1]; if (!nx) return stop();
+    var loop = nx[1] === 'back';
+    var path = svg.querySelector(loop ? '#ghost' : 'path[data-seg="' + nx[0] + '"]');
+    if (loop) { mode = 'fix'; paint(); }
+    if (still || !path || !path.getTotalLength) return arrive();
+    var L = path.getTotalLength(), v = loop ? 650 : (nx[0] === 5 || nx[0] === 6 ? 1000 : 520), t0 = null;
+    token.classList.add('show');
+    function frame(ts) {
+      if (!playing) return;
+      if (t0 === null) t0 = ts;
+      var d = Math.min(L, (ts - t0) / 1000 * v), pt = path.getPointAtLength(d);
+      token.style.transform = 'translate(' + (pt.x - 7) + 'px,' + (pt.y - 7) + 'px)';
+      if (d < L) raf = requestAnimationFrame(frame); else arrive();
+    }
+    raf = requestAnimationFrame(frame);
+  }
   function play() {
-    if (timer) return stop();
-    pos = 0; show();
+    if (playing) return stop();
+    playing = true; pos = 0; show(); hit(1);
     $('play').textContent = 'Pause';
-    timer = setTimeout(tick, wait());
+    timer = setTimeout(leg, DWELL[1]);
   }
   function pick(i) { stop(); go(active === i ? 0 : i); }
 
