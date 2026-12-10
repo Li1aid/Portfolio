@@ -35,8 +35,11 @@
     p.textContent = who === 'bot' ? clean(text) : text;
     row.appendChild(dot); row.appendChild(p);
     msgs.appendChild(row);
-    msgs.scrollTop = msgs.scrollHeight;
     return row;
+  }
+  // put a row at the top of the log, so a long answer reads from its question down
+  function showFrom(row) {
+    msgs.scrollTop += row.getBoundingClientRect().top - msgs.getBoundingClientRect().top;
   }
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -45,9 +48,10 @@
     if (!text) return;
     input.value = '';
     open(true);
-    add(text, 'user');
+    var asked = add(text, 'user');
     history.push({ role: 'user', content: text });
     var wait = add('…', 'bot wait');
+    msgs.scrollTop = msgs.scrollHeight;
     busy = true;
     try {
       var res = await fetch(URL_, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, session_id: sid }) });
@@ -61,7 +65,7 @@
     } catch (err) {
       wait.remove(); history.pop();
       add('Could not reach AI Aiden. Check your connection and try again.', 'bot');
-    } finally { busy = false; }
+    } finally { busy = false; showFrom(asked); }
   });
   if (closeBtn) closeBtn.addEventListener('click', function () { open(false); });
 

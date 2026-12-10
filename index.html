@@ -642,12 +642,10 @@ this.api = {
 scroll: queue,
 sync: function () {
 collect(); remeasure(); update();
-var m = $('tl-msgs');
-if (m) m.scrollTop = m.scrollHeight;
 },
 wheel: function (e) {
 var t = e.target;
-if (t && t.closest && t.closest('#tl-chat')) return;
+if (t && t.closest && t.closest('#chat')) return;
 if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
 var unit = e.deltaMode === 1 ? 32 : 1;
 var base = self.moving ? self.target : scroller.scrollLeft;
