@@ -1,0 +1,61 @@
+/* The timeline keeps its original eight stops and shares its start visibility
+   with the new film. Nothing loads a second WebGL renderer on this page. */
+#lightwell-invite{
+  position:fixed;z-index:7;bottom:17px;left:3.35vw;
+  display:flex;align-items:center;gap:14px;min-height:44px;
+  text-decoration:none;letter-spacing:-.02em;color:#141414;
+  font:550 16px/1.1 'Inter Tight','Helvetica Neue',Arial,sans-serif
+}
+#explore[hidden]+#lightwell-invite,.timeline-monitor #lightwell-invite{display:none}
+#lightwell-invite:focus-visible{outline:2px solid #2247c9;outline-offset:4px}
+#lightwell-invite small{display:block;font-size:13px;color:#59564d;font-weight:475;margin-top:4px}
+.lw-preview{
+  display:block;position:relative;overflow:hidden;width:94px;aspect-ratio:16/9;background:#2c2523
+}
+.lw-preview img{width:100%;height:100%;display:block;inset:0;position:absolute;object-fit:cover}
+.lw-preview img+img{opacity:0;transition:opacity .65s}
+.lw-preview svg{position:absolute;width:19%;height:auto;left:14%;top:50%;transform:translateY(-50%);color:white;filter:drop-shadow(0 0 4px #0008)}
+#lightwell-invite:focus-visible img+img{opacity:1}
+@media(hover:hover){
+  #lightwell-invite:hover img+img{opacity:1}
+  #lightwell-invite:hover .lw-caption{color:#2247c9}
+}
+@media(max-width:1080px),(max-height:560px){
+  #lightwell-invite{left:20px;bottom:auto;top:6px;gap:10px;font-size:14px}
+  .lw-preview{width:68px}
+  #lightwell-invite small{font-size:12px;margin-top:2px}
+}
+@media(max-width:700px){
+  #lightwell-invite{left:18px;top:8px}
+  .lw-preview{width:74px}
+}
+
+/* A single contact sheet aligned with the miniature grid. */
+.lw-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3vw;margin:clamp(26px,3vw,62px) .85vw 0}
+.lw-strip a{overflow:hidden;position:relative;isolation:isolate;aspect-ratio:2.15;background:#1e1c19;color:#fffaf1}
+.lw-strip a::before{position:absolute;content:"";inset:0;background:linear-gradient(transparent 36%,#100e09bd)}
+.lw-strip img{position:absolute;width:100%;height:100%;z-index:-1;object-fit:cover;transition:transform .6s cubic-bezier(.2,.6,.3,1)}
+.lw-strip span{
+  position:absolute;display:flex;align-items:center;gap:.56em;left:6%;bottom:12%;
+  font-size:clamp(15px,1.18vw,23px);font-weight:510;letter-spacing:-.02em;
+}
+.lw-strip svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.lw-strip time{font-size:.85em;font-weight:430}
+.lw-strip .lw-cover span{left:8%;bottom:50%;transform:translateY(50%);font-size:clamp(28px,3.15vw,64px);letter-spacing:-.047em;font-weight:445}
+.lw-strip .lw-cover::before{background:linear-gradient(90deg,#10101f66,transparent 65%)}
+.lw-strip a:focus-visible img{transform:scale(1.05)}
+@media(hover:hover){.lw-strip a:hover img{transform:scale(1.05)}}
+@media(max-width:970px){
+  .lw-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw}
+  .lw-strip .lw-cover span{font-size:6vw}
+}
+@media(max-width:595px){
+  .lw-strip{gap:7px;margin:26px 4px 0}
+  .lw-strip a{aspect-ratio:1.6}
+  .lw-strip span{font-size:clamp(13px,3.55vw,17px);gap:.45em}
+}
+@media(max-width:370px){.lw-strip time{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .lw-preview img+img,.lw-strip img{transition:none}
+  .lw-strip a:is(:hover,:focus) img{transform:none}
+}

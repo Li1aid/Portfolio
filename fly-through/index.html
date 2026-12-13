@@ -1,26 +1,268 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Placeholder: reserved URL for the fly-through page. When the page is built:
-     remove noindex, add this URL to sitemap.xml, and point the fly-through
-     Service "url" in the homepage JSON-LD here. -->
-<meta name="robots" content="noindex">
-<title>3D Fly-through · Aiden Yang</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#19191b">
+<title>Lightwell · Interactive architectural walkthrough by Aiden Yang</title>
+<meta name="description" content="Walk through Lightwell, change the finish on the Oriel floor lamp and separate its forty fins in 3D. An original Blender and Three.js study by Aiden Yang.">
 <link rel="canonical" href="https://aidenyang.me/fly-through/">
-<style>
-html,body{margin:0;height:100%;background:#edece7;color:#111;font:500 15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif}
-main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;box-sizing:border-box}
-h1{margin:0;font-size:clamp(40px,9vw,120px);font-weight:600;letter-spacing:-.04em;line-height:1}
-a{color:#111;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
-a:hover{opacity:.6}
-</style>
+<meta property="og:title" content="Lightwell · Aiden Yang">
+<meta property="og:description" content="Walk into a pavilion and take a lamp apart in your browser.">
+<meta property="og:image" content="https://aidenyang.me/fly-through/assets/cover.webp">
+<meta property="og:url" content="https://aidenyang.me/fly-through/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C12E'/%3E%3Cpath d='M2 26L13 6h6l11 20h-7l-2-4H11l-2 4zm11-9h6l-3-6z'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../vendor/inter-tight-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="lightwell.css?v=lw3">
+<script defer src="lightwell.js?v=lw3"></script>
 </head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="night" viewBox="0 0 24 24"><path d="M20.9 15.3A9.3 9.3 0 0 1 8.7 3.1a9.3 9.3 0 1 0 12.2 12.2Z"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.9v16.2L20 12z"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12m-9-5 9 5 9-5M7.5 4.5l9 5v10"/></symbol>
+<symbol id="drag" viewBox="0 0 32 24"><path d="M8 6C4 7 2 9 2 11c0 3 6 5 14 5s14-2 14-5c0-2-2-4-6-5m-4 6 4 4-4 4"/></symbol>
+<symbol id="magnify" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6.5 10h7M10 6.5v7"/></symbol>
+<symbol id="light" viewBox="0 0 24 24"><path d="M8 16c0-3-3-3-3-8a7 7 0 1 1 14 0c0 5-3 5-3 8zm1 3h6m-5 3h4"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.3 7M3 4v6h6"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 22V2m-7 7 7-7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v20m-7-7 7 7 7-7"/></symbol>
+<symbol id="both" viewBox="0 0 24 24"><path d="M8.5 6 3 12l5.5 6m7-12 5.5 6-5.5 6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 14v7h7M3 21l7-7m4-11h7v7m0-7-7 7"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="size" viewBox="0 0 24 24"><path d="M4 8V3h16v5m-8-5v3M4 13v7h16v-7ZM7 13v3m3-3v2m4-2v3m3-3v2"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+<symbol id="zoomout" viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 .1 0M7 10h6m2 5l6 6"/></symbol>
+</svg>
+<header class="mast">
+  <a class="wordmark" href="../index.html" aria-label="Aiden Yang, home"><svg aria-hidden="true" width="260" height="26" viewBox="0 0 720 72" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" style="display: block; overflow: visible"><rect class="nmbg" x="-14" y="4" width="748" height="66" fill="var(--c3)" stroke="none"/><path class="nm" d="M0.7 59.4 31.6 13.3H51.6L82.8 59.4H63L58.5 52.4H25L20.5 59.4ZM51.5 41.6 41.7 26.5 32 41.6Z"></path><path class="nm" d="M87.5 13.3H105.5V59.4H87.5Z"></path><path class="nm" d="M166.3 13.3Q176 13.3 182.4 15.2Q188.7 17.1 192.3 20.3Q195.9 23.5 197.4 27.7Q198.9 31.8 198.9 36.4Q198.9 40.9 197.2 45Q195.5 49.2 191.8 52.4Q188 55.7 181.8 57.5Q175.5 59.4 166.3 59.4H114.5V13.3ZM132.5 45H165.6Q169.6 45 172.4 44.5Q175.2 43.9 176.9 42.8Q178.6 41.8 179.4 40.1Q180.1 38.5 180.1 36.4Q180.1 34.2 179.4 32.6Q178.6 31 176.9 29.9Q175.2 28.8 172.4 28.3Q169.6 27.7 165.6 27.7H132.5Z"></path><path class="nm" d="M224.1 40V45.7H278.8V59.4H206.1V13.3H278.6V27H224.1V32.8H268.7V40Z"></path><path class="nm" d="M351.5 41.3V13.3H369.5V59.4H351.5L304 31.9V59.4H286V13.3H304Z"></path><path class="nm" d="M469.2 13.3 440.1 47.7V59.4H422.1V47.7L392.9 13.3H414.1L431.1 34.8L448 13.3Z"></path><path class="nm" d="M455.9 59.4 486.8 13.3H506.8L538 59.4H518.2L513.6 52.4H480.2L475.7 59.4ZM506.7 41.6 496.9 26.5 487.1 41.6Z"></path><path class="nm" d="M607.1 41.3V13.3H625.1V59.4H607.1L559.6 31.9V59.4H541.6V13.3H559.6Z"></path><path class="nm" d="M675 60.8Q665.6 60.8 657.8 59.7Q650 58.6 644.3 55.9Q638.6 53.2 635.4 48.5Q632.3 43.8 632.3 36.7Q632.3 29.6 635.5 24.8Q638.6 20 644.6 17.2Q650.5 14.3 658.8 13.1Q667 11.9 677.2 11.9Q690.5 11.9 699.5 14.3Q708.6 16.8 713.3 21.3Q718.1 25.8 718.4 32H699.7Q698.8 30.4 696.5 28.9Q694.2 27.4 689.6 26.5Q685 25.6 677.2 25.6Q667.9 25.6 662.2 26.7Q656.4 27.8 653.8 30.2Q651.1 32.7 651.1 36.7Q651.1 40.2 653.8 42.6Q656.6 44.9 662.6 46Q668.7 47.2 678.6 47.2Q685.6 47.2 690.7 46.5Q695.9 45.9 700.1 44.6Q702.3 44 704.4 43.1H681V35.6H719.4V59.4H705.3Q705.3 57.2 705.9 54.5Q706.5 51.8 707.4 48.7Q707.6 48 707.8 47.3Q703.7 53 697 56.4Q688.2 60.8 675 60.8Z"></path></svg></a>
+  <nav class="chapters" aria-label="Project chapters">
+    <a href="#walkthrough" data-section="film" aria-current="location" data-zh="漫游动画">Walkthrough</a>
+    <a href="#websites" data-section="object" data-zh="三维模型">3D model</a>
+    <a href="#renders" data-section="stills" data-zh="渲染图">Stills</a>
+  </nav>
+  <div class="utility">
+    <button class="language" type="button" lang="zh-Hans" data-lang>中文</button>
+    <a class="back" href="../works.html" aria-label="All work"><span data-zh="全部作品">All work</span><svg aria-hidden="true"><use href="#grid"/></svg></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="directory"><span data-zh="章节">Scenes</span><svg aria-hidden="true"><use href="#menu"/></svg></button>
+  </div>
+  <nav id="directory" aria-label="Scenes" hidden>
+    <a href="#3d"><i>01</i> Lightwell</a>
+    <a href="#walkthrough"><i>02</i><span data-zh="漫游动画">Walkthrough</span></a>
+    <a href="#websites"><i>03</i><span data-zh="互动灯具">Interactive lamp</span></a>
+    <a href="#model"><i>04</i><span data-zh="模型拆解">Exploded view</span></a>
+    <a href="#renders"><i>05</i><span data-zh="渲染图">Still renders</span></a>
+    <a href="../works.html"><svg aria-hidden="true"><use href="#grid"/></svg><span data-zh="全部作品">All work</span></a>
+  </nav>
+</header>
 <main>
-<h1>3D FLY-THROUGH</h1>
-<a href="https://aidenyang.me/">aidenyang.me ↗</a>
+  <section id="3d" class="sequence" aria-label="Lightwell">
+    <div class="way" id="walkthrough"></div>
+    <div class="way" id="websites"></div>
+    <div class="way" id="model"></div>
+    <div class="stage" data-chapter="cover">
+      <div id="studio" class="full">
+        <div class="cyclorama full"></div>
+        <img id="plate" alt="" fetchpriority="low" aria-hidden="true">
+        <div class="shade full"></div>
+        <img id="substitute" data-src="assets/Front.webp" width="792" height="1056" fetchpriority="low" alt="Oriel floor lamp in amber ash">
+        <canvas id="oriel" tabindex="0" aria-label="Oriel in 3D. Drag or use arrow keys to rotate. Home resets the camera."></canvas>
+      </div>
+      <div class="take full">
+        <div class="screen">
+          <img id="entry" src="assets/entry.webp" fetchpriority="low" width="1920" height="1080" alt="">
+          <video id="film" playsinline muted preload="none" disablepictureinpicture aria-label="Ten-second tour of Lightwell" width="1920" height="1080"></video>
+          <img id="landing" data-src="assets/threshold-end.webp" fetchpriority="low" width="1920" height="1080" alt="">
+        </div>
+      </div>
+      <div class="opening full">
+        <picture>
+          <source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.webp">
+          <img src="assets/cover.webp" width="2112" height="1188" alt="The Oriel lamp on a circular stone plinth in a pool of water" fetchpriority="high">
+        </picture>
+        <picture class="blue">
+          <source media="(max-aspect-ratio: 4/5)" srcset="assets/evening-mobile.webp">
+          <img src="assets/evening.webp" width="2112" height="1188" alt="" fetchpriority="low">
+        </picture>
+      </div>
+      <div class="intro interface full">
+        <a class="lamp-link" href="#websites" aria-label="Explore Oriel in 3D">
+          <span><svg aria-hidden="true"><use href="#cube"/></svg><span data-zh="查看三维模型">Explore in 3D</span></span>
+        </a>
+        <div class="title">
+          <h1>Lightwell</h1>
+          <p data-zh="走进展亭，拆开这盏灯。">Step inside and take the lamp apart.</p>
+          <button type="button" class="launch" id="launch"><span class="playdisc"><svg aria-hidden="true"><use href="#play"/></svg></span><span data-zh="播放漫游">Play walkthrough</span><time datetime="PT10S">0:10</time></button>
+        </div>
+        <div class="intro-foot">
+          <a class="walkin" href="#walkthrough"><svg aria-hidden="true"><use href="#down"/></svg><span data-zh="滚动进入展亭">Scroll to enter</span></a>
+          <button class="switch" id="sun" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#night"/></svg><span data-zh="看夜景">Night view</span></button>
+        </div>
+      </div>
+      <div class="screen-ui interface full" inert>
+        <div class="screen-foot">
+          <div class="locator" aria-hidden="true">
+            <svg class="plan" viewBox="-64 -52 129 157" fill="none" stroke="currentColor" stroke-width="1.2">
+              <g opacity=".7">
+                <path d="M-43 102v-74m0-10v-62h102v107H-14M-43 63h4M24 63v-103M-43 20H-6v42"/>
+                <path stroke-dasharray="1.1 2.9" stroke-width="3" d="M-13 65H25M57-42V63M-41 65V95"/>
+                <path stroke-width="2.8" d="M-43 -45h103v108M-43 63v39"/>
+                <path d="M31-23h7v33h-7z"/>
+                <circle r="14.6"/><circle r="12.9" stroke-width=".65"/><circle r="3" fill="currentColor"/>
+              </g>
+              <path id="route" stroke-dasharray="2.1 3.5" d="M-23 92Q-36 66-11 40"/>
+              <g id="pin"><path d="M0 0l-15-28h30z" stroke="none" fill="#ffe694" opacity=".34"/><circle r="3.4" fill="#ffe694" stroke="#292318" stroke-width=".8"/></g>
+            </svg>
+          </div>
+          <div class="transport" role="group" aria-label="Walkthrough controls">
+            <button id="run" type="button" aria-label="Play walkthrough"><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <time id="elapsed">0:00</time>
+            <label class="scrub"><input type="range" aria-label="Time in walkthrough" id="track" min="0" max="1000" value="0"></label>
+            <time datetime="PT10S">0:10</time>
+            <a id="full-film" href="assets/walk.mp4" aria-label="Watch the complete film" title="Watch the complete film"><svg aria-hidden="true"><use href="#expand"/></svg></a>
+            <a class="to-lamp" href="#websites"><span data-zh="探索灯具">Explore lamp</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+          </div>
+          <div id="buffer" role="status" hidden></div>
+        </div>
+      </div>
+      <div class="object-ui interface full" inert>
+        <div class="control-panel">
+          <h2>Oriel</h2>
+          <p class="line" data-zh="四十片弯曲的木片围合成灯罩，呼应展亭入口的木格栅。">Forty curved fins echo the timber screen at the entrance.</p>
+          <div class="finishes live-only" role="group" aria-label="Lamp finish">
+            <button data-finish="0" aria-pressed="true"><i></i><span data-zh="白蜡木">Ash</span></button>
+            <button data-finish="1" aria-pressed="false"><i></i><span data-zh="瓷白">Porcelain</span></button>
+            <button data-finish="2" aria-pressed="false"><i></i><span data-zh="石墨黑">Graphite</span></button>
+          </div>
+          <div class="tools">
+            <button class="live-only" id="split" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#layers"/></svg><span data-zh="拆解">Explode</span></button>
+            <button class="live-only" id="wire" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#cube"/></svg><span data-zh="线框">Wireframe</span></button>
+            <button type="button" data-dialog="dimensions"><svg aria-hidden="true"><use href="#size"/></svg><span data-zh="三视图与尺寸">Dimensions</span></button>
+          </div>
+          <p id="load-note" role="status" hidden></p>
+        </div>
+        <div class="camera live-only">
+          <button type="button" id="power" aria-label="Switch light off" title="Switch light off" aria-pressed="true"><svg aria-hidden="true"><use href="#light"/></svg></button>
+          <button type="button" id="zoom" aria-label="Zoom in" title="Zoom in" aria-pressed="false"><svg aria-hidden="true"><use href="#magnify"/></svg></button>
+          <button type="button" id="home" aria-label="Reset view" title="Reset view"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+        </div>
+        <div class="hints">
+          <a href="#walkthrough"><svg aria-hidden="true"><use href="#up"/></svg><span data-zh="回到漫游">Walkthrough</span></a>
+          <span class="turn live-only"><svg aria-hidden="true"><use href="#drag"/></svg><span data-zh="拖动旋转">Drag to rotate</span></span>
+          <a href="#renders"><span data-zh="看渲染图">View stills</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="renders" aria-labelledby="renderTitle">
+    <div class="stills-title">
+      <h2 id="renderTitle" data-zh="展亭光影">Light studies</h2>
+      <div class="pairs" role="group" aria-label="Compare with daylight">
+        <button id="dusk" aria-pressed="true" type="button" data-zh="夜景">Night</button>
+        <button id="clay" aria-pressed="false" type="button" data-zh="白模">Clay</button>
+      </div>
+    </div>
+    <div class="compare" style="--split:54%">
+      <img class="day-img" src="assets/cover.webp" loading="lazy" width="2112" height="1188" alt="The pavilion in daylight.">
+      <div class="swing"><img id="other" src="assets/evening.webp" loading="lazy" width="2112" height="1188" alt="The same view after dark."></div>
+      <label class="divide">
+        <input id="divide" type="range" min="0" max="100" value="54" aria-label="Compare daylight with night">
+        <span><svg aria-hidden="true"><use href="#both"/></svg></span>
+      </label>
+      <span class="aside daylight" data-zh="日景">Daylight</span>
+      <span class="aside contrast" data-zh="夜景">Night</span>
+    </div>
+    <div class="compare-caption">
+      <p data-zh="拖动分隔线，对比同一机位的日景、夜景和白模。">Drag the line to compare the same view in daylight, at night or in clay.</p>
+      <button type="button" data-photo="0"><span data-zh="查看全部 7 张">See all 7 stills</span><svg aria-hidden="true"><use href="#expand"/></svg></button>
+    </div>
+    <div class="frames">
+      <figure class="distance"><button type="button" data-photo="1"><img src="assets/portico.webp" width="1920" height="1080" alt="The circular roof opening and still water seen from the entrance" loading="lazy"><svg aria-hidden="true"><use href="#expand"/></svg></button><figcaption data-zh="从入口望向展亭">From the threshold</figcaption></figure>
+      <figure class="cap"><button type="button" data-photo="5"><img src="assets/join.webp" width="1920" height="1080" alt="Luminous diffuser, brass and recessed pins on the lamp’s crown" loading="lazy"><svg aria-hidden="true"><use href="#expand"/></svg></button><figcaption data-zh="灯顶的黄铜压环">Brass rings at the crown</figcaption></figure>
+      <figure class="foot"><button type="button" data-photo="6"><img src="assets/base.webp" width="1920" height="1080" alt="Curved ash fins meeting the collar at the base" loading="lazy"><svg aria-hidden="true"><use href="#expand"/></svg></button><figcaption data-zh="灯座与木片的连接">Where the fins meet the base</figcaption></figure>
+    </div>
+  </section>
+  <section class="credits" aria-label="About the project">
+    <div class="credit-text">
+      <h2 data-zh="关于 Lightwell">About Lightwell</h2>
+      <p data-zh="我为 Oriel 落地灯设计了这座展亭。我用 Blender 建模、渲染漫游动画，再把同一盏灯放进 Three.js 网页，让你自己选材质、看结构。">I designed this pavilion for Oriel, a floor lamp with a twisted ash shade. I built both in Blender, rendered the walkthrough and brought the same lamp into Three.js so you can take it apart here.</p>
+      <span data-zh="Aiden Yang 制作于悉尼，个人概念项目。">A self-initiated study by Aiden Yang in Sydney.</span>
+    </div>
+    <button class="credit-shot" data-photo="2" aria-label="Open the waterline view"><img src="assets/reflect.webp" width="1920" height="1080" alt="The illuminated lamp reflected in the water" loading="lazy"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+  </section>
 </main>
+<footer>
+  <p class="offer" data-zh="我接网站制作，也做三维建模、静帧渲染和建筑漫游动画。">I build websites and create 3D models, still renders and architectural walkthroughs.</p>
+  <button class="start" data-dialog="brief"><span data-zh="聊聊你的项目">Plan a project</span><svg aria-hidden="true"><use href="#out"/></svg></button>
+  <div class="end-links">
+    <a href="../index.html#contact" data-zh="联系 Aiden">Contact Aiden</a>
+    <a href="../works.html"><svg aria-hidden="true"><use href="#grid"/></svg><span data-zh="全部作品">All work</span></a>
+    <a href="#3d"><span data-zh="回到顶部">Back to top</span><svg aria-hidden="true"><use href="#up"/></svg></a>
+  </div>
+</footer>
+<dialog id="photos" aria-labelledby="caption">
+  <button class="dismiss" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="proof"><img id="big" alt=""></div>
+  <div class="proof-controls">
+    <span id="counter"></span>
+    <p id="caption" aria-live="polite"></p>
+    <button aria-label="Previous view" id="previous"><svg aria-hidden="true"><use href="#back"/></svg></button>
+    <button aria-label="Next view" id="next"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+</dialog>
+<dialog id="movie" aria-label="Walkthrough">
+  <button class="dismiss" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <video id="cinema" playsinline controls preload="none" poster="assets/entry.webp"></video>
+</dialog>
+<dialog id="dimensions" aria-labelledby="dimensionTitle">
+  <button class="dismiss" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <h2 id="dimensionTitle">Oriel</h2>
+  <p data-zh="三视图采用相同比例">Orthographic views at the same scale</p>
+  <div class="views">
+    <figure><img loading="lazy" src="assets/Front.webp" alt="Front elevation of the amber ash lamp"><figcaption data-zh="正视图">Front</figcaption></figure>
+    <figure><img loading="lazy" src="assets/Side.webp" alt="Right elevation of the amber ash lamp"><figcaption data-zh="侧视图">Side</figcaption></figure>
+    <figure><img loading="lazy" src="assets/Top.webp" alt="Plan showing the radial spacing of the fins"><figcaption data-zh="俯视图">Top</figcaption></figure>
+  </div>
+  <dl class="spec">
+    <div><dt data-zh="宽">Width</dt><dd>1.10 m</dd></div>
+    <div><dt data-zh="深">Depth</dt><dd>0.94 m</dd></div>
+    <div><dt data-zh="高">Height</dt><dd>1.844 m</dd></div>
+  </dl>
+  <small data-zh="数字模型的参考尺寸，仅供视觉展示。">Approximate bounds of the digital model. For visualisation only.</small>
+</dialog>
+<dialog id="brief" aria-labelledby="briefTitle">
+  <button class="dismiss" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <h2 id="briefTitle" data-zh="聊聊你的项目">Plan a project</h2>
+  <p data-zh="勾选需要的服务，填写后复制到询价消息里。">Choose what you need and copy the brief into your enquiry.</p>
+  <form id="planner" autocomplete="off">
+    <fieldset><legend data-zh="需要交付什么">Deliverables</legend>
+      <label><input type="checkbox" name="service" value="Website"><span data-zh="网站">Website</span></label>
+      <label><input type="checkbox" name="service" value="3D model"><span data-zh="三维模型">3D model</span></label>
+      <label><input type="checkbox" name="service" value="Still renders"><span data-zh="渲染图">Still renders</span></label>
+      <label><input type="checkbox" name="service" value="Walkthrough animation"><span data-zh="漫游动画">Walkthrough</span></label>
+    </fieldset>
+    <label for="description" data-zh="想展示什么？">What should the work show?</label>
+    <textarea id="description" rows="3" maxlength="1800" placeholder="A floor lamp in three finishes for a product launch."></textarea>
+    <div id="scope"></div>
+    <label for="materials" data-zh="现有资料和参考">Available files and references</label>
+    <input type="text" id="materials" maxlength="450" placeholder="Drawings, photos or a link">
+    <div class="two">
+      <label><span data-zh="交付日期">Target date</span><input type="text" id="timing" maxlength="90" placeholder="Flexible"></label>
+      <label><span data-zh="预算和币种">Budget &amp; currency</span><input type="text" id="cost" maxlength="85" placeholder="Open to quotes"></label>
+    </div>
+    <div class="dialogActions"><button class="action" id="copy" type="button" data-zh="复制需求">Copy brief</button>
+    <a href="../index.html#contact"><span data-zh="联系 Aiden">Contact Aiden</span> <svg aria-hidden="true"><use href="#out"/></svg></a></div>
+    <small id="notice" role="status" data-zh="填写的资料只保留在当前页面。">Your project details stay in this tab.</small>
+    <textarea id="copyFallback" hidden readonly aria-label="Brief text"></textarea>
+  </form>
+</dialog>
+<noscript><style>.object-ui,.screen-ui,.menu,.chapters,.language,.switch,.launch,.walkin,.start{display:none!important}.sequence{height:100svh!important}.stage{position:relative}.take,.divide{display:none}.intro .title::after{content:'A self-initiated study by Aiden Yang.'}</style><a class="movie-link" href="assets/walk.mp4">Play walkthrough</a></noscript>
 </body>
 </html>

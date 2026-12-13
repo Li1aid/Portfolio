@@ -139,6 +139,7 @@
               "name": "3D architectural fly-through animation",
               "alternateName": ["3D walkthrough animation", "Architectural visualisation", "fly-through 建模", "建筑漫游动画"],
               "serviceType": "Architectural visualisation",
+              "url": "https://aidenyang.me/fly-through/",
               "description": "3D modelling and fly-through / walkthrough animation of buildings and interior spaces, for architects and property marketing in Sydney.",
               "areaServed": { "@type": "City", "name": "Sydney", "containedInPlace": { "@type": "Country", "name": "Australia" } },
               "availableLanguage": ["en", "zh-Hans"],
@@ -296,6 +297,7 @@ body{overflow-x:hidden}
 .timeline-monitor :is(#chat,#expand-model,#all-works,#explore,.cs-chat-wrap){display:none!important}
 .timeline-monitor #tl-name path{animation:none!important;stroke-dashoffset:0!important;fill-opacity:1!important}
 </style>
+<link rel="stylesheet" href="fly-through/feature.css">
 </head>
 <body>
 <div id="tl-root" style="--c1: #2247C9; --c2: #D9412C; --c3: #F2C12E; position: relative; height: 100vh; min-height: 560px; overflow: hidden; background: #EFEDE7; color: #141414; font-family: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif">
@@ -437,6 +439,14 @@ body{overflow-x:hidden}
 </div>
 <a id="all-works" href="works.html" aria-label="All projects" title="All projects"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg></a>
 <button id="explore" type="button" aria-label="Explore projects" hidden>Explore work <svg width="19" height="16" viewBox="0 0 19 16" aria-hidden="true"><path d="M1 8h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+<a id="lightwell-invite" href="fly-through/index.html" aria-label="Lightwell, interactive 3D walkthrough">
+  <span class="lw-preview" aria-hidden="true">
+    <img src="fly-through/assets/evening.webp" width="160" height="90" alt="" fetchpriority="low">
+    <img src="fly-through/assets/cover.webp" width="160" height="90" alt="" fetchpriority="low">
+    <svg viewBox="0 0 18 18" width="18" height="18"><path fill="currentColor" d="M4 2v14l12-7z"/></svg>
+  </span>
+  <span class="lw-caption">Lightwell<small>3D walkthrough</small></span>
+</a>
 <button type="button" id="expand-model" class="size-control" aria-label="Expand model" title="Expand model" aria-haspopup="dialog" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6m0 6l6.5-6.5"/></svg>
 </button>
@@ -1021,6 +1031,9 @@ home: this.h.home, send: this.h.send, close: this.h.close
   function queue() { if (queued || !mq.matches) return; queued = true; requestAnimationFrame(update); }
   function sync() {
     if (!mq.matches) { if (window.pageYOffset) window.scrollTo(0, 0); return; }
+    // On rotation WebKit can hide the phone timeline before the media-query
+    // event arrives. A hidden strip has zero height and invents a new stop.
+    if (!mv.clientWidth) return;
     var changedWidth = built && S.W !== document.documentElement.clientWidth;
     if (!built) build();
     measure();
