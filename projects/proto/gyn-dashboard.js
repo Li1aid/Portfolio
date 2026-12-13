@@ -1,7 +1,7 @@
 // Gyn Research Dashboard: the morning brief as the researcher meets it. Grades, tiers, the fields of the reading card,
 // the TCM transfer band and the guideline diff are the real structure of the product. The six papers are made up.
 (function () {
-  var P = window.P, BUR = '#8B2C2C', MOSS = '#5A7547';
+  const P=window.P;
   var D = [
     { g: 'A', type: 'Guideline', tier: 'Guideline', iff: '—', t: 'Updated consensus on managing endometriosis-associated pain', core: 'First-line advice changes; worth reading in full.',
       was: 'Surgery considered early when pain persists after one hormonal option.', now: 'Two hormonal options tried first; surgery after shared decision-making, with imaging before referral.',
@@ -22,76 +22,117 @@
       q: 'How do immune cells behave inside adenomyosis lesions?', d: 'Tissue samples and a mouse model.', r: 'A shift in macrophage type tracked with lesion depth.', l: 'Small sample; no clinical outcome.',
       tcm: 'A candidate marker if a later herbal study needs a tissue-level readout.' }
   ];
-  P.mount('proto', function (root) {
-    P.css('gy1', [
-      '#proto .gy{position:absolute;inset:0;display:grid;grid-template-columns:44% 1fr}',
-      '#proto .li{border-right:1px solid #141414;display:flex;flex-direction:column;min-height:0}',
-      '#proto .hd{display:flex;align-items:center;gap:6px;padding:14px 16px;border-bottom:1px solid #141414}',
-      '#proto .hd button{min-height:32px;width:32px;padding:0;font-weight:600;font-size:14px}',
-      '#proto .hd span{margin-left:auto;font-size:12px;color:#6A6862}',
-      '#proto .rows{overflow:auto;flex:1}',
-      '#proto .rw{display:grid;grid-template-columns:28px 1fr 32px;gap:12px;align-items:start;padding:11px 12px 11px 16px;border-bottom:1px solid #CFCCC4;cursor:pointer;border-left:3px solid transparent}',
-      '#proto .rw[aria-current=true]{background:#EFEDE7;border-left-color:#141414}',
-      '#proto .gd{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;border:1px solid #141414}',
-      '#proto .gd.A{background:' + BUR + ';border-color:' + BUR + ';color:#F7F5F0}#proto .gd.C{border-color:#BDB9B0;color:#8B8880}',
-      '#proto .rw h4{margin:0;font-size:14px;font-weight:600;line-height:1.3;letter-spacing:-.01em}',
-      '#proto .rw p{margin:3px 0 0;font-size:11px;color:#6A6862}',
-      '#proto .rw button{min-height:28px;width:28px;padding:0;border-color:transparent;background:transparent;font-size:16px;line-height:1;color:#BDB9B0}',
-      '#proto .rw button:hover{background:transparent;color:#141414}#proto .rw button[aria-pressed=true]{background:transparent;color:' + BUR + '}',
-      '#proto .cd{padding:22px 26px;overflow:auto;display:flex;flex-direction:column}',
-      '#proto .mt{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;margin-bottom:12px}',
-      '#proto .mt span{border:1px solid #BDB9B0;padding:2px 7px}',
-      '#proto .mt span:first-child{border-color:#141414}',
-      '#proto .cd h3{margin:0 0 8px;font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}',
-      '#proto .cd .cr{margin:0 0 16px;font-size:14px;color:' + BUR + '}',
-      '#proto .fl{display:grid;grid-template-columns:118px 1fr;border-top:1px solid #141414}',
-      '#proto .fl>*{padding:9px 0;border-bottom:1px solid #CFCCC4;font-size:13.5px;line-height:1.45;animation:gyin .45s both}',
-      '#proto .fl dt{font-size:11px;color:#6A6862;margin:0}#proto .fl dt b{display:block;font-weight:400;color:#141414;font-size:12px}#proto .fl dd{margin:0}',
-      '#proto .df{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #141414;animation:gyin .45s both}',
-      '#proto .df div{padding:10px 14px 12px 0;font-size:13.5px;line-height:1.45}#proto .df div+div{padding-left:14px;border-left:1px solid #141414}',
-      '#proto .df small{display:block;font-size:11px;color:#6A6862;margin-bottom:4px}#proto .df div:first-child p{color:#8B8880;text-decoration:line-through}#proto .df p{margin:0}',
-      '#proto .tb{margin-top:auto;background:' + MOSS + ';color:#F7F5F0;padding:11px 14px 13px;font-size:13.5px;line-height:1.45;animation:gyin .45s .3s both}',
-      '#proto .tb small{display:block;font-size:11px;opacity:.8;margin-bottom:3px}',
-      '@keyframes gyin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
-      '@media(prefers-reduced-motion:reduce){#proto .fl>*,#proto .df,#proto .tb{animation:none}}',
-      '@media(max-width:760px){#proto{height:auto}#proto .gy{position:relative;grid-template-columns:1fr}#proto .li{border-right:0;border-bottom:1px solid #141414}#proto .rows{max-height:250px}#proto .cd{padding:18px 16px}#proto .tb{margin-top:16px}#proto .fl{grid-template-columns:96px 1fr}}'
-    ].join(''));
-    var gy = P.h('div', { 'class': 'gy' }, root), li = P.h('div', { 'class': 'li' }, gy), hd = P.h('div', { 'class': 'hd' }, li), rows = P.h('div', { 'class': 'rows' }, li), cd = P.h('div', { 'class': 'cd', 'aria-live': 'polite' }, gy);
-    var show = { A: true, B: true, C: true }, sel = 0, fav = {}, gb = {};
-    'ABC'.split('').forEach(function (g) { gb[g] = P.h('button', { type: 'button', text: g, 'aria-label': 'Grade ' + g, 'aria-pressed': 'true' }, hd); gb[g].addEventListener('click', function () { show[g] = !show[g]; if (!show.A && !show.B && !show.C) show[g] = true; list(); }); });
-    var stamp = P.h('span', { 'class': 'num' }, hd);
-    function list() {
-      rows.textContent = '';
-      'ABC'.split('').forEach(function (g) { gb[g].setAttribute('aria-pressed', show[g] ? 'true' : 'false'); });
-      var vis = D.map(function (d, i) { return i; }).filter(function (i) { return show[D[i].g]; });
-      if (vis.indexOf(sel) < 0) { sel = vis[0]; card(); }
-      vis.forEach(function (i) {
-        var d = D[i], r = P.h('div', { 'class': 'rw', role: 'button', tabindex: '0', 'aria-current': i === sel ? 'true' : 'false' }, rows);
-        P.h('div', { 'class': 'gd ' + d.g, text: d.g }, r); var m = P.h('div', {}, r); P.h('h4', { text: d.t }, m); P.h('p', { text: (d.type === d.tier ? d.type : d.type + ' · ' + d.tier) + (d.iff !== '—' ? ' · IF ' + d.iff : '') }, m);
-        var s = P.h('button', { type: 'button', text: fav[i] ? '★' : '☆', 'aria-label': 'Favourite', 'aria-pressed': fav[i] ? 'true' : 'false' }, r);
-        s.addEventListener('click', function (e) { e.stopPropagation(); fav[i] = !fav[i]; list(); });
-        function pick() { sel = i; list(); card(); }
-        r.addEventListener('click', pick); r.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-      });
-      var n = Object.keys(fav).filter(function (k) { return fav[k]; }).length;
-      stamp.textContent = (n ? '★ ' + n + ' · ' : '') + '08:00';
+  P.mount('proto',root=>{
+    const star=`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke="currentColor" stroke-width="1.6"><path d="M12 2.9l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5-5.9-3-5.9 3 1.2-6.5-4.8-4.6 6.6-1z"/></svg>`;
+    root.innerHTML=`
+      <section class="gy-index" aria-label="Papers">
+        <div class="gy-mast"><h3>Reading list</h3><span>08:00</span></div>
+        <div class="gy-filter">
+          <div class="gy-grades" role="group" aria-label="Filter papers by grade"></div>
+          <button type="button" class="gy-saved" aria-pressed="false">${star}<span>Saved</span></button>
+        </div>
+        <div class="gy-papers"></div>
+        <div class="gy-empty" hidden><p></p><button type="button" class="soft">Show all papers</button></div>
+      </section>
+      <article class="gy-reader" aria-label="Reading card" tabindex="-1">
+        <button class="gy-back" type="button">↑ Reading list</button>
+        <div class="gy-tools">
+          <div class="gy-journal"></div>
+          <button class="gy-prev" type="button" aria-label="Previous paper">←</button>
+          <button class="gy-next" type="button" aria-label="Next paper">→</button>
+        </div>
+        <div class="gy-print" aria-live="polite"></div>
+      </article>`;
+    const $=s=>root.querySelector(s),paper=$('.gy-print'),saved=$('.gy-saved'),reader=$('.gy-reader');
+    let sel=0,onlySaved=false;
+    const brief=Studio.state.brief={counts:[3,2,1],index:0,saved:false,version:0};
+    const fav=new Set(),grades=new Set(['A','B','C']),filters={},rows=[],stars=[];
+    const all=D.map((_,i)=>i);
+    const visible=()=>all.filter(i=>grades.has(D[i].g)&&(!onlySaved||fav.has(i)));
+    for(const g of grades){
+      const b=P.h('button',{text:g,'data-grade':g,type:'button','aria-label':'Grade '+g},$('.gy-grades'));
+      filters[g]=b;
+      b.onclick=()=>{
+        if(grades.has(g)){
+          if(grades.size>1)grades.delete(g);else for(const k of Object.keys(filters))grades.add(k);
+        }else grades.add(g);
+        update();Studio.show('grades');
+      };
     }
-    function card() {
-      var d = D[sel]; cd.textContent = '';
-      var mt = P.h('div', { 'class': 'mt' }, cd); [d.type, d.type === d.tier ? null : d.tier, d.iff !== '—' ? 'IF ' + d.iff : null, d.q1, 'Sample Journal'].forEach(function (x) { if (x) P.h('span', { text: x }, mt); });
-      P.h('h3', { text: d.t }, cd); P.h('p', { 'class': 'cr', text: d.core }, cd);
-      if (d.was) {
-        var df = P.h('div', { 'class': 'df' }, cd), a = P.h('div', {}, df), b = P.h('div', {}, df);
-        P.h('small', { text: 'Previous version' }, a); P.h('p', { text: d.was }, a); P.h('small', { text: 'This version · 指南更新对比' }, b); P.h('p', { text: d.now }, b);
-      } else {
-        var fl = P.h('dl', { 'class': 'fl' }, cd);
-        [['Core question', '核心问题', d.q], ['Design', '研究设计', d.d], ['Main result', '主要结果', d.r], ['Limitation', '局限性', d.l]].forEach(function (f, k) {
-          var dt = P.h('dt', { style: 'animation-delay:' + (k * 70) + 'ms' }, fl); P.h('b', { text: f[0] }, dt); dt.appendChild(document.createTextNode(f[1]));
-          P.h('dd', { text: f[2], style: 'animation-delay:' + (k * 70) + 'ms' }, fl);
-        });
+    function card(){
+      const doc=D[sel];
+      brief.index=sel;brief.saved=fav.has(sel);
+      brief.counts=['A','B','C'].map(g=>visible().filter(i=>D[i].g===g).length);
+      brief.version++;Studio.paint();
+      reader.hidden=!doc;paper.replaceChildren();if(!doc)return;
+      $('.gy-journal').textContent=['Sample',doc.type,doc.type!==doc.tier?doc.tier:null,doc.iff!=='—'?'IF '+doc.iff:null,doc.q1].filter(Boolean).join('  ·  ');
+      P.h('h3',{text:doc.t},paper);
+      P.h('p',{text:doc.core,class:'gy-core'},paper);
+      if(doc.was){
+        const box=P.h('div',{class:'gy-comparison'},paper);
+        for(const [en,zh,text] of [['Previous version','旧版',doc.was],['Updated version','新版',doc.now]]){
+          const item=P.h('section',{},box),heading=P.h('h4',{text:en},item);
+          P.h('span',{lang:'zh-Hans',text:zh},heading);
+          P.h('p',{text},item);
+        }
+      }else{
+        const fields=P.h('dl',{},paper);
+        for(const [en,zh,text] of [['Core question','核心问题',doc.q],['Design','研究设计',doc.d],['Main result','主要结果',doc.r],['Limitation','局限性',doc.l]]){
+          const term=P.h('dt',{text:en},fields);
+          P.h('span',{lang:'zh-Hans',text:zh},term);
+          P.h('dd',{text},fields);
+        }
       }
-      var tb = P.h('div', { 'class': 'tb' }, cd); P.h('small', { text: 'TCM transfer · 中医学迁移分析' }, tb); tb.appendChild(document.createTextNode(d.tcm));
+      const band=P.h('section',{class:'gy-transfer'},paper);
+      const title=P.h('h4',{text:'TCM transfer'},band);
+      P.h('span',{lang:'zh-Hans',text:'中医学迁移分析'},title);
+      P.h('p',{text:doc.tcm},band);
+      P.h('small',{text:'Fictional sample · For interface demonstration only'},paper);
     }
-    list(); card();
+    function update(){
+      const items=visible();if(!items.includes(sel))sel=items[0];
+      for(const [key,b] of Object.entries(filters))b.setAttribute('aria-pressed',String(grades.has(key)));
+      saved.setAttribute('aria-pressed',String(onlySaved));$('button.gy-saved span').textContent='Saved'+(fav.size?' '+fav.size:'');
+      $('.gy-empty').hidden=items.length>0;
+      $('.gy-empty p').textContent=fav.size?'No saved papers in these grades.':'Select a star to save a paper here.';
+      rows.forEach((row,i)=>{
+        row.hidden=!items.includes(i);
+        row.firstElementChild.setAttribute('aria-current',String(i===sel));
+        stars[i].setAttribute('aria-pressed',String(fav.has(i)));
+      });
+      const at=items.indexOf(sel);
+      $('.gy-prev').disabled=at<=0;$('.gy-next').disabled=at===items.length-1;card();
+    }
+    function pick(i,advance=false){
+      sel=i;update();Studio.show('reading');
+      if(matchMedia('(max-width:810px)').matches){
+        if(!advance)reader.focus({preventScroll:true});
+        reader.scrollIntoView({block:'start',behavior:P.reduce?'auto':'smooth'});
+      }
+    }
+    D.forEach((d,i)=>{
+      const row=P.h('div',{class:'gy-row','data-grade':d.g},$('.gy-papers'));
+      const b=P.h('button',{class:'gy-pick',type:'button'},row);
+      P.h('span',{text:d.g},b);P.h('b',{text:d.t},b);
+      b.onclick=()=>pick(i);
+      const save=P.h('button',{class:'gy-star',type:'button','aria-label':'Save '+d.t},row);
+      save.innerHTML=star;
+      save.onclick=()=>{
+        if(fav.has(i))fav.delete(i);else fav.add(i);
+        update();if(row.hidden)(stars[sel]||saved).focus({preventScroll:true});
+      };
+      stars.push(save);rows.push(row);
+    });
+    saved.onclick=()=>{onlySaved=!onlySaved;update()};
+    $('.gy-empty button').onclick=()=>{onlySaved=false;['A','B','C'].forEach(g=>grades.add(g));update();saved.focus({preventScroll:true})};
+    $('.gy-back').onclick=()=>{
+      rows[sel].firstElementChild.focus({preventScroll:true});
+      root.scrollIntoView({block:'start',behavior:P.reduce?'auto':'smooth'});
+    };
+    for(const [delta,dir] of [[1,'next'],[-1,'prev']])$('.gy-'+dir).onclick=()=>{
+      const items=visible(),i=items.indexOf(sel)+delta;
+      if(i>=0&&i<items.length)pick(items[i],true);
+    };
+    update();
   });
 })();

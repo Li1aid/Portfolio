@@ -1,0 +1,90 @@
+[data-study=chunks]~.workbench .desk{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5.1vw,70px);padding:clamp(24px,3.5vw,48px);padding-right:clamp(32px,5vw,65px);border-radius:0}
+.ch-catch,.ch-review{min-width:0;display:flex;flex-direction:column}
+.ch-catch{padding:16px 0 1px;border-radius:0}
+:is(.ch-catch,.ch-review) header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+:is(.ch-catch,.ch-review) header h3{font-size:28px;font-weight:610;letter-spacing:-.035em}
+:is(.ch-catch,.ch-review) header span{color:var(--mute);font-size:13px}
+.ch-intake,.ch-result{display:flex;flex-direction:column;flex:1}
+.ch-intake p,.ch-orig{font-size:15px;color:var(--mute);margin-top:16px}
+.ch-intake div{display:flex;flex-direction:column;justify-content:space-evenly;gap:10px;margin:17px 0 22px;flex:1}
+.case .ch-intake button[lang]{padding:11px 15px;min-height:55px;text-align:left;font-size:clamp(15px,1.2vw,17px);letter-spacing:.005em;line-height:1.5;border-radius:3px;background:transparent;color:var(--graphite);border:var(--rule)}
+.case .ch-intake button[lang]:hover{background:var(--paper)}
+.case .ch-intake button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:var(--ink);font-weight:550;box-shadow:inset 3px 0 var(--ink)}
+.case .desk .ch-intake .solid{min-height:50px;font-size:17px}
+.ch-result .ch-orig{margin-top:10px}
+.ch-result .ch-en{color:var(--ink);margin:9px 0 13px;font-weight:560;font-size:clamp(19px,1.9vw,25px);line-height:1.23;letter-spacing:-.026em;text-wrap:pretty}
+.ch-en mark{background:linear-gradient(transparent 72%,var(--yellow) 72%);color:inherit}
+.ch-phrases{margin-bottom:13px}
+.ch-phrases>div{border-top:1px solid var(--hair);padding:12px 0;line-height:1.3}
+.ch-phrases b{color:var(--ink);font-size:17px;font-weight:600;margin-right:10px}
+.ch-phrases span{font-size:14px}
+.ch-phrases p{color:var(--mute);font-size:14px;margin-top:4px}
+.ch-again{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin-top:auto}
+.case .ch-again button.ch-jump{display:none}
+.ch-added{color:var(--positive);font-size:14px;font-weight:550}
+.ch-review{padding:16px 0 1px;scroll-margin-top:10px}
+.ch-review header{padding:0 4px 10px}
+.ch-stack{position:relative;isolation:isolate;display:grid;min-height:230px;margin:10px 0 14px;perspective:960px}
+.ch-stack>i{position:absolute;z-index:-1;inset:2% 6% 6%;border-radius:3px;background:var(--subtle);transform:rotate(-3deg) translateY(-6px);border:1px solid #aaa79e}
+.ch-stack>i:nth-child(2){background:var(--paper);transform:rotate(2deg) translateY(4px);left:4%;right:4%}
+.ch-stack>i:nth-child(3){background:var(--card);transform:rotate(-1deg) translateY(11px);left:3%;right:3%}
+.ch-holder{position:absolute;inset:auto 0 0;pointer-events:none;height:33px;background:var(--ink);border-radius:3px 3px 5px 5px;z-index:3}
+.ch-holder::before{content:'';position:absolute;top:44%;left:43%;right:43%;height:3px;border-radius:3px;background:var(--hair)}
+.case .desk .ch-flash,.ch-empty{position:relative;margin:23px 4% 19px;background:white;border-radius:3px;box-shadow:0 2px 5px #1414140b;transform-style:preserve-3d;display:grid;color:var(--ink);border:var(--frame)}
+.case .desk .ch-flash{min-width:0;touch-action:pan-y;user-select:none;cursor:grab}
+.ch-stack{overflow:clip;overflow-clip-margin:9px}
+.ch-flash::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--strength,0);box-shadow:0 0 0 3px var(--edge),0 6px 19px var(--edge)}
+.ch-flash:active{cursor:grabbing}
+.ch-flash>span,.ch-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;padding:20px 18px 34px}
+.ch-flash>span{position:absolute;inset:0;background:#fff;border-radius:3px;transition:transform .36s;backface-visibility:hidden}
+.ch-flash .ch-back{transform:rotateY(180deg)}
+.ch-flash.flipped .ch-front{transform:rotateY(-180deg)}
+.ch-flash.flipped .ch-back{transform:rotateY(0)}
+.ch-flash.instant>span{transition:none}
+.ch-empty strong,.ch-flash b{font-size:clamp(23px,2.35vw,33px);font-weight:600;line-height:1.14;letter-spacing:-.022em}
+.ch-empty p,.ch-flash small,.ch-flash em{color:var(--mute);font-size:15px;font-style:normal}
+.ch-flash em{max-width:32ch;line-height:1.36}
+.ch-bits{display:flex;gap:4px;margin-top:11px;width:min(80%,220px)}
+.ch-bits i{flex:1;height:10px;border-radius:0;background:var(--ink)}
+.ch-bits i:nth-child(n+9){background:var(--hair)}
+.ch-grade{display:grid;grid-template-columns:1fr .86fr 1fr;gap:10px}
+.case .ch-grade button{background:transparent;border-radius:3px;font-size:15px;font-weight:580;min-height:43px;border:var(--frame)}
+.case .ch-grade .ch-miss{color:var(--negative)}
+.case .ch-grade .ch-good{color:var(--positive)}
+.case .ch-grade button:is(:hover,.hot){box-shadow:inset 0 0 0 1px currentColor;background:var(--paper);border-color:currentColor}
+.ch-recall{margin-top:auto;padding-top:19px}
+.ch-status{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.ch-status b{font-weight:560}
+.ch-recall svg{display:block;width:100%;height:94px;margin-top:6px;overflow:visible}
+@media(min-width:801px) and (max-width:1060px){[data-study=chunks]~.workbench .desk{gap:24px;padding:26px}.ch-catch{padding:19px}.ch-stack{min-height:248px}.ch-catch .ch-intake button[lang]{padding:10px 12px}}
+@media(max-width:800px){
+ [data-study=chunks]~.workbench .desk{grid-template-columns:1fr;gap:22px;padding:clamp(13px,3.5vw,23px);border-radius:3px}
+ .ch-catch{padding:18px;border-radius:3px}
+ .ch-review{padding:0 4px 8px}
+ :is(.ch-catch,.ch-review) header h3{font-size:24px}
+ .ch-intake p{margin-top:8px;font-size:14px}
+ .ch-intake div{margin:12px 0 16px;gap:7px}
+ .case .ch-intake button[lang]{font-size:15px;padding:9px 12px;min-height:46px}
+ .case .ch-again button.ch-jump{display:inline-flex}
+ .ch-added{order:-1;width:100%}
+ .ch-grade{gap:6px}
+ .case .ch-grade button{font-size:14px}
+ .ch-stack{min-height:226px}
+ .ch-flash b{font-size:25px}
+}
+@media(max-width:380px){
+ .ch-catch{padding:15px}
+ .ch-grade{grid-template-columns:1.12fr 1fr 1fr}
+ .case .ch-again button{font-size:13px;padding:0 10px}
+ .ch-empty p,.ch-flash em,.ch-status{font-size:13px}
+}
+
+
+@media(min-width:801px){
+ [data-study=chunks]~.workbench .desk{position:relative;padding-right:clamp(24px,3.5vw,48px)}
+ .ch-catch::after{content:'';position:absolute;inset:0 auto 0 50%;width:1px;background:var(--hair)}
+ .ch-catch,.ch-review{padding:4px 0}
+}
+@media(max-width:800px){
+ .ch-catch{padding:5px 3px 18px;border-bottom:var(--rule)}
+}

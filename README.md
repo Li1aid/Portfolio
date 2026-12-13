@@ -10,7 +10,7 @@ Bilingual portfolio of **Xuejian (Aiden) Yang**, Design Engineer in Sydney — w
 ## What's in it
 
 - **Homepage** — one horizontal timeline: design work in the blue lane, shipped products in the red lane. Scrolling zooms and pans the whole strip; a pixel knight is pushed along by the playhead.
-- **Interactive case studies** — each product page has a clickable architecture diagram; the Chunks page has a working replica of the app.
+- **Interactive case studies** — [all eight projects](https://aidenyang.me/works.html) have a miniature you can turn and inspect, plus a working demo.
 - **AI assistant** — a chat widget grounded in `knowledge.md`, running on a Cloudflare Worker. Costs about $3 a month.
 - **Bilingual** — every piece of copy carries `data-en` / `data-zh`; the toggle swaps them in place.
 
@@ -38,7 +38,15 @@ sitemap.xml · robots.txt              SEO
 
 ## Develop
 
-Site: open `index.html` in a browser. That's it.
+Run `python3 -m http.server 8000 --bind 127.0.0.1` in the repository root and open [the local site](http://127.0.0.1:8000/). HTTP lets the browser load models and textures from the same origin.
+
+### Miniatures
+
+`gallery.js` loads Three.js when a model comes into focus. The main timeline, the project pages and the full-screen viewer each use a single renderer. The scene files live in `scenes/`. Each thumbnail in `Assets/mini/thumb/` and its full-size preview in `Assets/mini/` show the same camera view as the live model.
+
+ANNO and Vivid use Blender exports. After replacing either GLB, update its lossless archive with `gzip -9 -n -c model/ANNO.glb > model/ANNO.glb.gz` or the equivalent command for `Vivid.glb`. The loader keeps the GLB as a fallback. Browsers without WebGL 2 show a render of the same miniature.
+
+### Chat
 
 Worker:
 

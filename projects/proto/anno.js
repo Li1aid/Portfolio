@@ -1,97 +1,137 @@
-// Anno: one heart rate, three views. The side screen always tells its owner everything, Anno answers with its body
-// and its voice, and the family's phone stays empty until a prompt goes unanswered. That is the privacy rule, drawn as layout.
-(function () {
-  var P = window.P;
-  P.mount('proto', function (root) {
-    P.css('an1', [
-      '#proto .an{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1.5fr 1fr;grid-template-rows:1fr 76px}',
-      '#proto .c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 16px 8px}',
-      '#proto .c+.c{border-left:1px solid #CFCCC4}',
-      '#proto .c>small{position:absolute;left:16px;top:14px;font-size:11px;color:#6A6862}',
-      '#proto .sc{width:min(230px,100%);background:#141414;color:#F7F5F0;border-radius:18px;padding:18px 18px 16px}',
-      '#proto .sc b{display:block;font-weight:500;font-size:64px;line-height:1;letter-spacing:-.04em;transition:color .3s}',
-      '#proto .sc b span{font-size:13px;letter-spacing:0;margin-left:6px;color:#BDB9B0}',
-      '#proto .sc svg{width:100%;height:44px;margin:8px 0 12px}',
-      '#proto .sc dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:8px;font-size:12px;color:#BDB9B0;align-items:center}',
-      '#proto .sc dd{margin:0;display:flex;gap:4px}#proto .sc dd i{display:block;width:10px;height:10px;border:1px solid #F7F5F0}#proto .sc dd i.on{background:#F7F5F0}',
-      '#proto .sc dd u{display:block;width:70px;height:4px;background:#474642;position:relative;text-decoration:none}#proto .sc dd u::after{content:"";position:absolute;left:0;top:0;bottom:0;width:62%;background:#F7F5F0}',
-      '#proto .dog{width:min(360px,100%);height:auto;overflow:visible}',
-      '#proto .say{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font-size:20px;font-weight:600;letter-spacing:-.02em}',
-      '#proto .say i{display:block;height:3px;width:160px;background:#CFCCC4;position:relative}#proto .say i b{position:absolute;left:0;top:0;bottom:0;background:#D9412C}',
-      '#proto .ok{margin-top:6px;visibility:hidden}#proto .ok.on{visibility:visible}',
-      '#proto .ph{width:150px;height:270px;border:1.5px solid #141414;border-radius:22px;padding:8px;background:#F7F5F0}',
-      '#proto .ph div{height:100%;border-radius:15px;background:#E4E1D9;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;transition:background .3s,color .3s;color:transparent;font-size:12px;line-height:1.35}',
-      '#proto .ph div.on{background:#D9412C;color:#F7F5F0}',
-      '#proto .ph div b{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1;margin-bottom:6px}',
-      '#proto .ct{grid-column:1/4;border-top:1px solid #141414;padding:14px 20px 0;position:relative}',
-      '#proto .ct i{position:absolute;top:30px;width:1px;height:12px;background:#141414}',
-      '@media(max-width:760px){#proto{height:auto}#proto .an{position:relative;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 76px}#proto .c.mid{grid-column:1/3;grid-row:1;border-left:0;border-bottom:1px solid #CFCCC4}#proto .c.l{grid-row:2;border-left:0}#proto .c.r{grid-row:2}#proto .ct{grid-column:1/3}#proto .sc b{font-size:44px}#proto .ph{width:120px;height:210px}}'
-    ].join(''));
-    var an = P.h('div', { 'class': 'an' }, root);
-    var cL = P.h('div', { 'class': 'c l' }, an), cM = P.h('div', { 'class': 'c mid' }, an), cR = P.h('div', { 'class': 'c r' }, an), ct = P.h('div', { 'class': 'ct' }, an);
-    P.h('small', { text: 'Side screen' }, cL); P.h('small', { text: 'Anno' }, cM); P.h('small', { text: 'Family’s phone' }, cR);
-    var sc = P.h('div', { 'class': 'sc' }, cL), num = P.h('b', { 'class': 'num' }, sc), numT = document.createTextNode('72'); num.appendChild(numT); P.h('span', { text: 'bpm' }, num);
-    var ps = P.s('svg', { viewBox: '0 0 160 44', preserveAspectRatio: 'none' }, sc), pl = P.s('path', { fill: 'none', stroke: '#F7F5F0', 'stroke-width': 1.6, 'vector-effect': 'non-scaling-stroke' }, ps);
-    var dl = P.h('dl', {}, sc); P.h('dt', { text: 'Medication' }, dl); var dd = P.h('dd', {}, dl); P.h('i', { 'class': 'on' }, dd); P.h('i', { 'class': 'on' }, dd); P.h('i', {}, dd);
-    P.h('dt', { text: 'Activity' }, dl); P.h('u', {}, P.h('dd', {}, dl));
-    var say = P.h('div', { 'class': 'say', 'aria-live': 'polite' }, cM), sayT = P.h('span', {}, say), bar = P.h('i', {}, say), barF = P.h('b', {}, bar);
-    var dog = P.s('svg', { 'class': 'dog', viewBox: '20 30 290 190', role: 'img', 'aria-label': 'Anno, a puppy-shaped companion' }, cM);
-    var INK = P.ink, WH = '#FFFFFF';
-    P.s('line', { x1: 20, x2: 310, y1: 208, y2: 208, stroke: INK, 'stroke-width': 1 }, dog);
-    P.s('rect', { x: 226, y: 150, width: 20, height: 58, rx: 8, fill: '#DAD7CF', stroke: INK, 'stroke-width': 1.5 }, dog);
-    P.s('rect', { x: 126, y: 150, width: 20, height: 58, rx: 8, fill: '#DAD7CF', stroke: INK, 'stroke-width': 1.5 }, dog);
-    var tail = P.s('rect', { x: 238, y: 84, width: 12, height: 44, rx: 6, fill: WH, stroke: INK, 'stroke-width': 1.5 }, dog);
-    P.s('rect', { x: 96, y: 104, width: 156, height: 64, rx: 28, fill: WH, stroke: INK, 'stroke-width': 1.5 }, dog);
-    P.s('rect', { x: 210, y: 152, width: 20, height: 56, rx: 8, fill: WH, stroke: INK, 'stroke-width': 1.5 }, dog);
-    P.s('rect', { x: 110, y: 152, width: 20, height: 56, rx: 8, fill: WH, stroke: INK, 'stroke-width': 1.5 }, dog);
-    P.s('rect', { x: 156, y: 118, width: 60, height: 34, rx: 7, fill: INK }, dog);
-    var beat = P.s('rect', { x: 180, y: 129, width: 12, height: 12, fill: P.green }, dog);
-    var head = P.s('g', {}, dog);
-    P.s('rect', { x: 118, y: 44, width: 18, height: 42, rx: 9, fill: INK, transform: 'rotate(14 127 60)' }, head);
-    P.s('rect', { x: 56, y: 56, width: 84, height: 64, rx: 24, fill: WH, stroke: INK, 'stroke-width': 1.5 }, head);
-    P.s('rect', { x: 38, y: 88, width: 40, height: 28, rx: 12, fill: WH, stroke: INK, 'stroke-width': 1.5 }, head);
-    P.s('circle', { cx: 44, cy: 98, r: 4, fill: INK }, head);
-    P.s('rect', { x: 66, y: 72, width: 62, height: 22, rx: 11, fill: INK }, head);
-    var e1 = P.s('circle', { cx: 86, cy: 83, r: 4, fill: P.green }, head), e2 = P.s('circle', { cx: 108, cy: 83, r: 4, fill: P.green }, head);
-    P.s('rect', { x: 110, y: 116, width: 26, height: 8, fill: P.red }, dog);
-    var ok = P.h('button', { type: 'button', 'class': 'ok', text: 'I’m okay' }, cM);
-    var ph = P.h('div', { 'class': 'ph' }, cR), phS = P.h('div', {}, ph), phB = P.h('b', { text: 'SOS' }, phS), phT = P.h('span', {}, phS);
-    var hr = 72, state = 'calm', askT = 0, answered = false, ph0 = 0, ASK = 6000;
-    var rng = P.range(ct, 50, 160, hr, 1, 'Heart rate', function (v) { hr = v; step(0); });
-    [100, 130].forEach(function (v) { P.h('i', { style: 'left:calc(20px + (100% - 40px) * ' + ((v - 50) / 110).toFixed(4) + ')' }, ct); });
-    ok.addEventListener('click', function () { if (state === 'ask') { answered = true; state = 'heard'; draw(); } });
-    function step(dt) {
-      if (state === 'sos') { if (hr < 100) { state = 'calm'; answered = false; } }
-      else if (hr >= 130) { if (!answered && state !== 'ask') { state = 'ask'; askT = 0; } if (state === 'ask') { askT += dt; if (askT >= ASK) state = 'sos'; } }
-      else { if (hr < 125) answered = false; state = hr >= 100 ? 'alert' : 'calm'; }
-      draw();
+/* A local simulation. The wristband, the side display and the family
+   notification share one state. No health records or outbound requests. */
+P.mount('proto',root=>{
+  'use strict';
+  root.innerHTML=`
+    <div class="an-glass">
+      <div class="an-top">
+        <label for="an-rate"><svg width="16" height="15" viewBox="0 0 18 16" aria-hidden="true"><path fill="currentColor" d="M9 15 2 8C-2 3 4-3 9 2.6 14-3 20 3 16 8Z"/></svg>Heart rate</label>
+        <span>Simulation</span>
+      </div>
+      <div class="an-reading">
+        <div><span id="an-digits">72</span> bpm</div>
+        <svg class="an-signal" viewBox="0 0 240 70" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+      </div>
+      <input id="an-rate" type="range" min="50" max="160" value="72" step="1">
+      <div class="an-stats">
+        <button type="button" class="an-meds" aria-label="View medication tray, 2 of 3 doses recorded">
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="6" width="17" height="8" rx="4" transform="rotate(-45 10 10)"/><path d="M7 7l6 6"/></svg>
+          Medication <b>2 / 3</b>
+        </button>
+        <span>Activity <i aria-hidden="true"></i><b>62%</b></span>
+      </div>
+      <div class="an-time" hidden><i></i></div>
+    </div>
+    <div class="an-bottom">
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <strong></strong><p></p>
+      </div>
+      <button class="solid an-run" type="button"></button>
+      <button type="button" class="an-reset" aria-label="Reset simulation" title="Reset simulation" hidden>
+        <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1.9 7M4 4v6h6"/></svg>
+      </button>
+    </div>`;
+  const $=s=>root.querySelector(s),rate=$('#an-rate'),run=$('.an-run'),reset=$('.an-reset'),line=$('.an-signal path');
+  const title=$('strong'),note=$('p'),time=$('.an-time');
+  const meds=$('.an-meds');
+  const pulse=Studio.state.pulse={doses:2,hr:72,phase:0,mode:'calm',color:P.card};
+  const wait=6000;
+  let tray=false,remaining=wait,alertInfo='',last=0,lastText='',lastPaint=0,acknowledged=false;
+  const labels={
+    calm:['Private reading','Only the wearer sees this.','Try check-in',P.card],
+    alert:['Watching the pulse','Family notifications stay off.','Try check-in',P.yellow],
+    ask:['“Are you okay?”','Reply within six seconds.','I’m okay',P.yellow],
+    heard:['“I’m right here.”','No alert went to the family.','Reset',P.card],
+    tray:['Medication tray','2 of 3 doses logged.','Log dose',P.yellow],
+    logged:['Dose logged','3 of 3 in this simulation.','Done',P.card],
+    sos:['Family alert preview','','Reset','#ff826e']
+  };
+  function trace(){
+    const unit=85,off=pulse.phase*unit;
+    let path='';
+    for(let i=-1;i<4;i++){
+      const x=+(i*unit-off).toFixed(2);
+      path+=(path?'L':'M')+x+' 36h9q4-9 8 0h9l4 7 6-37 6 55 5-25h9q7-15 14 0h15';
     }
-    function draw() {
-      numT.nodeValue = String(hr);
-      var col = state === 'calm' ? P.green : state === 'alert' ? P.yellow : P.red;
-      num.style.color = state === 'calm' ? '#F7F5F0' : col; e1.setAttribute('fill', col); e2.setAttribute('fill', col); beat.setAttribute('fill', col);
-      var r = state === 'ask' ? 6 : 4; e1.setAttribute('r', r); e2.setAttribute('r', r);
-      sayT.textContent = state === 'ask' ? 'Are you okay?' : state === 'heard' ? 'Okay. I’m right here.' : state === 'sos' ? 'I’m calling your family.' : '';
-      bar.style.visibility = state === 'ask' ? 'visible' : 'hidden'; barF.style.width = (100 - askT / ASK * 100).toFixed(1) + '%';
-      ok.classList.toggle('on', state === 'ask');
-      var on = state === 'sos'; phS.classList.toggle('on', on);
-      if (on && !phT.textContent) { var d = new Date(); phT.textContent = 'No answer to a voice check. Heart rate ' + hr + ' bpm at ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '.'; }
-      if (!on) phT.textContent = '';
+    line.setAttribute('d',path);
+  }
+  function show(){
+    const {hr,mode}=pulse;
+    const entry=tray&&(mode==='calm'||mode==='alert');
+    const view=entry?(pulse.doses===3?'logged':'tray'):mode;
+    const [status,detail,label,color]=labels[view];
+    meds.setAttribute('aria-pressed',String(tray));
+    meds.setAttribute('aria-label',(tray?'Close':'View')+' medication tray, '+pulse.doses+' of 3 doses recorded');
+    meds.querySelector('b').textContent=pulse.doses+' / 3';
+    pulse.color=color;
+    root.dataset.state=view;
+    root.style.setProperty('--pulse',color);
+    $('#an-digits').textContent=hr;
+    rate.value=hr;rate.setAttribute('aria-valuetext',hr+' beats per minute');
+    Studio.track(rate);
+    if(lastText!==view){
+      lastText=view;
+      title.textContent=status;note.textContent=mode==='sos'?alertInfo:detail;
+      run.textContent=label;run.setAttribute('aria-label',label);
     }
-    var tt = 0;
-    P.loop(root, function (dt, t) {
-      step(dt);
-      tt += dt / 1000;
-      var wag = state === 'calm' ? Math.sin(tt * 13) * 22 : state === 'alert' ? Math.sin(tt * 4) * 8 : state === 'heard' ? Math.sin(tt * 8) * 12 : 0;
-      tail.setAttribute('transform', 'rotate(' + (24 + (P.reduce ? 0 : wag)).toFixed(1) + ' 244 126)');
-      var tilt = state === 'alert' ? -9 : state === 'ask' ? 7 : state === 'sos' ? 7 : state === 'heard' ? -4 : Math.sin(tt * 1.3) * 2;
-      head.setAttribute('transform', 'rotate(' + tilt.toFixed(1) + ' 128 116)');
-      ph0 += dt / 1000 * hr / 60 * 40;
-      var d = '', off = ph0 % 40;
-      for (var x = -off; x < 170; x += 40) d += (d ? 'L' : 'M') + x.toFixed(1) + ' 24 L' + (x + 14).toFixed(1) + ' 24 L' + (x + 18).toFixed(1) + ' 6 L' + (x + 23).toFixed(1) + ' 40 L' + (x + 27).toFixed(1) + ' 24 ';
-      pl.setAttribute('d', d);
-      beat.setAttribute('opacity', (off < 12 ? 1 : 0.35));
-    });
-    draw();
+    time.hidden=mode!=='ask';
+    reset.hidden=mode==='sos'||mode==='heard'||(!entry&&hr===72&&pulse.doses===2);
+    if(!time.hidden)countdown();
+    trace();Studio.paint();
+  }
+  function countdown(){
+    time.firstElementChild.style.transform='scaleX('+(remaining/wait)+')';
+    const t='Reply in '+Math.ceil(remaining/1000)+'s';
+    if(note.textContent!==t)note.textContent=t;
+  }
+  function change(hr){
+    tray=false;
+    if(hr<125)acknowledged=false;
+    if(pulse.mode!=='sos'||hr<100){
+      if(hr>=130){
+        if(pulse.mode!=='ask'){remaining=wait;last=performance.now()}
+        pulse.mode=acknowledged?'heard':'ask';
+      }else pulse.mode=hr>=100?'alert':'calm';
+    }
+    pulse.hr=hr;
+    show();
+    const id=hr===72?'companion':'pulse';
+    if(Studio.action!==id)Studio.show(id);
+  }
+  function initial(){pulse.doses=2;change(72);if(reset.hidden&&document.activeElement===reset)run.focus({preventScroll:true})}
+  run.addEventListener('click',()=>{
+    if(lastText==='tray'){pulse.doses=3;show();return}
+    if(lastText==='logged'){setTray(false);return}
+    if(pulse.mode==='ask'){tray=false;pulse.mode='heard';acknowledged=true;show();Studio.show('companion')}
+    else if(pulse.mode==='sos'||pulse.mode==='heard')initial();
+    else change(138);
   });
-})();
+  reset.addEventListener('click',()=>{run.focus({preventScroll:true});initial()});
+  rate.addEventListener('input',()=>change(+rate.value));
+  function setTray(open){
+    tray=open;
+    Studio.show(tray?'tray':pulse.hr===72?'companion':'pulse');
+    show();
+  }
+  meds.addEventListener('click',()=>setTray(!tray));
+  Studio.onView(id=>{tray=id==='tray';show()});
+  // Pause the question while its response controls cannot be used.
+  let canReply=false;
+  new IntersectionObserver(([e])=>{canReply=e.isIntersecting&&e.intersectionRatio>=.55;last=0},{threshold:.55}).observe($('.an-bottom'));
+  document.addEventListener('visibilitychange',()=>last=0);
+  P.loop(root,(dt,t)=>{
+    const delta=last?Math.max(0,t-last):0;last=t;
+    if(!P.reduce){
+      pulse.phase=(pulse.phase+dt/60000*pulse.hr)%1;
+      if(t-lastPaint>29){trace();lastPaint=t}
+    }
+    if(pulse.mode!=='ask'||!canReply||document.hidden||document.querySelector('dialog[open]'))return;
+    remaining=Math.max(0,remaining-delta);countdown();
+    if(!remaining){
+      const clock=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      alertInfo='No reply · '+pulse.hr+' bpm at '+clock;
+      pulse.mode='sos';show();
+    }
+  });
+  show();
+});

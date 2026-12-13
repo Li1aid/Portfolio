@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Primary SEO -->
     <title>Aiden Yang | Design Engineer in Sydney · AI Products &amp; 3D Fly-through</title>
     <meta name="description" content="Xuejian Yang (杨雪健, Aiden) — Design Engineer in Sydney, Australia who designs, builds and ships AI products end-to-end, and produces 3D architectural fly-through animation. Master of Interaction Design, University of Sydney.">
     <meta name="keywords" content="Xuejian Yang, 杨雪健, Yang Xuejian, Xuejian Aiden Yang, Aiden Yang, 杨雪健 设计师, 杨雪健 悉尼, Xuejian Yang Sydney, Aiden Yang Sydney, Sydney design engineer, design engineer Sydney, Sydney product designer, Sydney UX designer, USYD Interaction Design, University of Sydney designer, AI product designer Sydney, vibecoding designer, Claude Code, Australia design engineer, AI product solutions Sydney, AI solutions Sydney, AI product development Sydney, AI product design Sydney, AI automation Sydney, AI prototype Sydney, AI implementation Sydney, 悉尼 AI 产品解决方案, 悉尼 AI 解决方案, 悉尼 AI 产品设计, 悉尼 AI 自动化, architectural fly-through Sydney, 3D fly-through animation Sydney, 3D walkthrough animation Sydney, architectural visualisation Sydney, 3D modelling Sydney, archviz Sydney, 悉尼 fly-through 建模, 悉尼 建筑漫游动画, 悉尼 3D 建模, 悉尼 建筑可视化">
@@ -205,13 +204,13 @@
         {
           "@type": "ListItem",
           "position": 6,
-          "name": "VividXperience",
+          "name": "vividXperience",
           "url": "https://aidenyang.me/projects/vivid.html"
         },
         {
           "@type": "ListItem",
           "position": 7,
-          "name": "Whisperfield",
+          "name": "Whisper Field",
           "url": "https://aidenyang.me/projects/whisper.html"
         },
         {
@@ -223,10 +222,9 @@
       ]
     }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C12E'/%3E%3Cpath d='M2 26L13 6h6l11 20h-7l-2-4H11l-2 4zm11-9h6l-3-6z'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="chat.css">
+    <link rel="stylesheet" href="miniatures.css">
 
 
 <style>
@@ -275,8 +273,8 @@ body{overflow-x:hidden}
 .mv-ticks{position:absolute;left:18px;top:0;bottom:0;width:8px;background:repeating-linear-gradient(180deg,#141414 0,#141414 1px,transparent 1px,transparent 14px);opacity:var(--k)}
 .mv-clip{position:absolute;left:48px;right:48px;top:0;display:block;text-decoration:none;color:#141414;will-change:transform}
 .mv-clip span{position:absolute;left:0;bottom:100%;margin-bottom:8px;font-size:12px;line-height:14px;white-space:nowrap}
-.mv-clip i{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#DAD7CF;display:block}
-.mv-clip img{width:100%;height:100%;object-fit:cover;display:block}
+.mv-clip i{position:absolute;left:0;top:0;right:0;bottom:0;overflow:visible;display:block}
+.mv-clip img{width:100%;height:100%;object-fit:contain;display:block}
 .mv-game{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none}
 .mv-gw{position:absolute;left:0;top:12px;width:0;height:0;transform-origin:0 0;will-change:transform}
 .mv-ph{position:fixed;left:0;right:0;height:1px;background:#141414;opacity:calc(var(--k) * .55);z-index:4;pointer-events:none}
@@ -291,7 +289,12 @@ body{overflow-x:hidden}
 .mv-links{display:flex;gap:24px;padding:16px 32px 0;font-size:17px;font-weight:500}
 .mv-links a{padding:12px 0;text-underline-offset:5px}
 }
-@media (prefers-reduced-motion:reduce){.fade,.lift,.rule,.write,.drift{animation:none}.draw{animation:none;stroke-dashoffset:0}.nm{animation:none;stroke-dashoffset:0;fill-opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade,.lift,.rule,.write,.drift,.nmbg{animation:none}.draw{animation:none;stroke-dashoffset:0}.nm{animation:none;stroke-dashoffset:0;fill-opacity:1}}
+</style>
+<style>
+.timeline-monitor #tl-scroller{bottom:32px!important}
+.timeline-monitor :is(#chat,#expand-model,#all-works,#explore,.cs-chat-wrap){display:none!important}
+.timeline-monitor #tl-name path{animation:none!important;stroke-dashoffset:0!important;fill-opacity:1!important}
 </style>
 </head>
 <body>
@@ -309,8 +312,8 @@ body{overflow-x:hidden}
 <button type="button" data-i="3" aria-label="Chunks" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 10px; height: 10px; background: var(--c2); pointer-events: none"></span></button>
 <button type="button" data-i="4" aria-label="This Portfolio" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 10px; height: 10px; background: var(--c2); pointer-events: none"></span></button>
 <button type="button" data-i="5" aria-label="ANNO" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 10px; height: 10px; background: var(--c1); pointer-events: none"></span></button>
-<button type="button" data-i="6" aria-label="VividXperience" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 10px; height: 10px; background: var(--c1); pointer-events: none"></span></button>
-<button type="button" data-i="7" aria-label="Whisperfield" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 10px; height: 10px; background: var(--c1); pointer-events: none"></span></button>
+<button type="button" data-i="6" aria-label="vividXperience" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 10px; height: 10px; background: var(--c1); pointer-events: none"></span></button>
+<button type="button" data-i="7" aria-label="Whisper Field" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 10px; height: 10px; background: var(--c1); pointer-events: none"></span></button>
 <button type="button" data-i="8" aria-label="Investment Assistant" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><span style="display: block; width: 10px; height: 10px; background: var(--c2); pointer-events: none"></span></button>
 <button type="button" data-i="9" aria-label="Contact" style="width: 20px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="12" height="11" viewBox="0 0 12 11" style="display: block; pointer-events: none"><path d="M6 1L11 10H1Z" fill="var(--c3)" stroke="#141414" stroke-width="1" stroke-linejoin="miter"></path></svg></button>
 <span id="tl-track" aria-hidden="true" style="position: absolute; left: 1px; top: 13px; width: 18px; height: 18px; box-sizing: border-box; border: 1.5px solid #141414; pointer-events: none; transform: translateX(0px)"></span>
@@ -323,7 +326,7 @@ body{overflow-x:hidden}
 <div id="tl-stage" style="--z: 1.09; --iz: 0.917; --po: 0; --in: 0; --sh: 0px; --cy: calc(50vh - 72px); position: sticky; left: 0; flex: 0 0 auto; width: 100vw; height: 100%; overflow: hidden">
 
 <div id="tl-world" style="position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transform: translate(50vw, calc(50vh - 72px)) scale(1.09) translate(-644px, -242px)">
-<span aria-hidden="true" style="translate: var(--sh, 0px) 0; position: absolute; left: 1260px; top: -48px; width: 2565px; height: 8px; background: repeating-linear-gradient(90deg, #141414 0px, #141414 1px, transparent 1px, transparent 26.1px)"></span>
+<span aria-hidden="true" id="ruler" style="translate: var(--sh, 0px) 0; position: absolute; left: 1260px; top: -48px; width: 2565px; height: 8px; background: repeating-linear-gradient(90deg, #141414 0px, #141414 1px, transparent 1px, transparent 26.1px)"></span>
 <span data-pin="1" data-lane="1" data-side="pre" data-a="0" data-b="1260" aria-hidden="true" style="position: absolute; left: 0; top: 0; height: 220px; overflow: hidden; pointer-events: none; transform: translateX(20px)"><span class="lift" style="animation-delay: .1s; margin-top: 2px; height: 220px; line-height: 220px; padding-right: 0.05em; font-size: 288px; font-weight: 600; letter-spacing: -0.04em; color: var(--c1); white-space: nowrap">DESIGNS</span></span>
 <span data-pin="1" data-lane="2" data-side="pre" data-a="0" data-b="2552" aria-hidden="true" style="position: absolute; left: 0; top: 264px; height: 220px; overflow: hidden; pointer-events: none; transform: translateX(20px)"><span class="lift" style="animation-delay: .25s; margin-top: 2px; height: 220px; line-height: 220px; padding-right: 0.05em; font-size: 288px; font-weight: 600; letter-spacing: -0.04em; color: var(--c2); white-space: nowrap">PRODUCTS</span></span>
 
@@ -359,40 +362,40 @@ body{overflow-x:hidden}
 </span>
 </span>
 
-<a class="clip" data-clip="1" data-lane="1" href="projects/colab.html" style="position: absolute; left: 1260px; top: 0; width: 293px; height: 220px; display: block; text-decoration: none">
+<a class="clip" data-clip="1" data-lane="1" data-model="colab" href="projects/colab.html" style="position: absolute; left: 1260px; top: 0; width: 293px; height: 220px; display: block; text-decoration: none">
 <span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">CoLab</span>
-<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #DAD7CF; display: block"><img src="Assets/thumbs/colab.jpg" alt="CoLab: learning platform screens on a tablet" style="width: 100%; height: 100%; object-fit: cover; display: block"></span>
+<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: block"><img src="Assets/mini/thumb/colab.webp" width="620" height="400" decoding="async" alt="CoLab classroom with a tablet and Australian animal figurines"></span>
 </a>
-<a class="clip" data-clip="1" data-lane="1" href="projects/gyn-dashboard.html" style="position: absolute; left: 1573px; top: 0; width: 293px; height: 220px; display: block; text-decoration: none">
+<a class="clip" data-clip="1" data-lane="1" data-model="gyn" href="projects/gyn-dashboard.html" style="position: absolute; left: 1573px; top: 0; width: 293px; height: 220px; display: block; text-decoration: none">
 <span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">Gyn Research Dashboard</span>
-<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #DAD7CF; display: block"><img src="Assets/thumbs/gyn.svg" alt="Gyn Research Dashboard: a daily list of graded papers" style="width: 100%; height: 100%; object-fit: cover; display: block"></span>
+<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: block"><img src="Assets/mini/thumb/gyn.webp" width="620" height="400" decoding="async" alt="Gyn research desk with a paper index, magnifier and flip clock"></span>
 </a>
-<a class="clip" data-clip="1" data-lane="1" href="projects/chunks.html" style="position: absolute; left: 1886px; top: 0; width: 293px; height: 220px; display: block; text-decoration: none">
+<a class="clip" data-clip="1" data-lane="1" data-model="chunks" href="projects/chunks.html" style="position: absolute; left: 1886px; top: 0; width: 293px; height: 220px; display: block; text-decoration: none">
 <span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">Chunks</span>
-<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #DAD7CF; display: block"><img src="Assets/thumbs/chunks.svg" alt="Chunks: the app on a phone with flashcards" style="width: 100%; height: 100%; object-fit: cover; display: block"></span>
+<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: block"><img src="Assets/mini/thumb/chunks.webp" width="620" height="400" decoding="async" alt="Chunks flashcard box and phone"></span>
 </a>
-<a class="clip" data-clip="1" data-lane="1" href="projects/this-site.html" style="position: absolute; left: 2199px; top: 0; width: 293px; height: 220px; display: block; text-decoration: none">
+<a class="clip" data-clip="1" data-lane="1" data-model="portfolio" href="projects/this-site.html" style="position: absolute; left: 2199px; top: 0; width: 293px; height: 220px; display: block; text-decoration: none">
 <span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">This Portfolio</span>
-<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #DAD7CF; display: block"><img src="Assets/thumbs/portfolio.jpg" alt="This Portfolio: the site with its AI chat" style="width: 100%; height: 100%; object-fit: cover; display: block"></span>
+<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: block"><img src="Assets/mini/thumb/portfolio.webp" width="620" height="400" decoding="async" alt="A miniature editing console with the portfolio timeline"></span>
 </a>
-<a class="clip" data-clip="1" data-lane="2" href="projects/anno.html" style="position: absolute; left: 2552px; top: 264px; width: 293px; height: 220px; display: block; text-decoration: none">
+<a class="clip" data-clip="1" data-lane="2" data-model="anno" href="projects/anno.html" style="position: absolute; left: 2552px; top: 264px; width: 293px; height: 220px; display: block; text-decoration: none">
 <span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">ANNO</span>
-<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #DAD7CF; display: block"><img src="Assets/thumbs/anno.jpg" alt="ANNO: a white companion robot dog" style="width: 100%; height: 100%; object-fit: cover; display: block"></span>
+<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: block"><img src="Assets/mini/thumb/anno.webp" width="620" height="400" decoding="async" alt="ANNO, a white companion robot dog"></span>
 </a>
-<a class="clip" data-clip="1" data-lane="2" href="projects/vivid.html" style="position: absolute; left: 2865px; top: 264px; width: 293px; height: 220px; display: block; text-decoration: none">
-<span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">VividXperience</span>
-<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #DAD7CF; display: block"><img src="Assets/thumbs/vivid.jpg" alt="VividXperience: Vivid Sydney seen through a headset" style="width: 100%; height: 100%; object-fit: cover; display: block"></span>
+<a class="clip" data-clip="1" data-lane="2" data-model="vivid" href="projects/vivid.html" style="position: absolute; left: 2865px; top: 264px; width: 293px; height: 220px; display: block; text-decoration: none">
+<span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">vividXperience</span>
+<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: block"><img src="Assets/mini/thumb/vivid.webp" width="620" height="400" decoding="async" alt="Sydney Harbour, the Opera House and a drone light show"></span>
 </a>
-<a class="clip" data-clip="1" data-lane="2" href="projects/whisper.html" style="position: absolute; left: 3178px; top: 264px; width: 293px; height: 220px; display: block; text-decoration: none">
-<span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">Whisperfield</span>
-<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #DAD7CF; display: block"><img src="Assets/thumbs/whisperfield.jpg" alt="Whisperfield: people resting in a projected meadow" style="width: 100%; height: 100%; object-fit: cover; display: block"></span>
+<a class="clip" data-clip="1" data-lane="2" data-model="whisper" href="projects/whisper.html" style="position: absolute; left: 3178px; top: 264px; width: 293px; height: 220px; display: block; text-decoration: none">
+<span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">Whisper Field</span>
+<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: block"><img src="Assets/mini/thumb/whisper.webp" width="620" height="400" decoding="async" alt="Whisper Field installation with a miniature meadow and lights"></span>
 </a>
-<a class="clip" data-clip="1" data-lane="2" href="projects/investment.html" style="position: absolute; left: 3491px; top: 264px; width: 293px; height: 220px; display: block; text-decoration: none">
+<a class="clip" data-clip="1" data-lane="2" data-model="investment" href="projects/investment.html" style="position: absolute; left: 3491px; top: 264px; width: 293px; height: 220px; display: block; text-decoration: none">
 <span style="position: absolute; left: 0; bottom: 100%; margin-bottom: 8px; font-size: 12px; line-height: 14px; white-space: nowrap; transform-origin: left bottom; transform: scale(var(--iz))">Investment Assistant</span>
-<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #DAD7CF; display: block"><img src="Assets/thumbs/investment.svg" alt="Investment Assistant: a portfolio dashboard" style="width: 100%; height: 100%; object-fit: cover; display: block"></span>
+<span class="shot" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: block"><img src="Assets/mini/thumb/investment.webp" width="620" height="400" decoding="async" alt="Investment Assistant with a portfolio dial and four stacks of coins"></span>
 </a>
 
-<span aria-hidden="true" style="position: absolute; left: 3944px; top: 264px; width: 2600px; height: 220px; background: var(--c3)"></span>
+<span aria-hidden="true" class="end-mark" style="position: absolute; left: 3944px; top: 264px; width: 2600px; height: 220px; background: var(--c3)"></span>
 <h2 aria-label="Ready to start?" style="position: absolute; left: 0; top: 0; margin: 0; font-size: 288px; font-weight: 600; letter-spacing: -0.04em; line-height: 220px; white-space: nowrap">
 <span id="tl-end" aria-hidden="true" style="position: absolute; left: 3964px; top: 0; height: 220px; padding-right: 0.05em">READY TO</span>
 <span aria-hidden="true" style="position: absolute; left: 3964px; top: 264px; height: 220px">START?</span>
@@ -405,12 +408,12 @@ body{overflow-x:hidden}
 
 </div>
 
-<span class="rule" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: calc(var(--cy) + -242px * var(--z)); height: 1px; background: #141414; opacity: var(--in, 1); pointer-events: none; z-index: 2"></span>
-<span class="rule" aria-hidden="true" style="animation-delay: .08s; position: absolute; left: 0; right: 0; top: calc(var(--cy) + -22px * var(--z)); height: 1px; background: #141414; opacity: var(--in, 1); pointer-events: none; z-index: 2"></span>
-<span class="rule" aria-hidden="true" style="animation-delay: .16s; position: absolute; left: 0; right: 0; top: calc(var(--cy) + 22px * var(--z)); height: 1px; background: #141414; opacity: var(--in, 1); pointer-events: none; z-index: 2"></span>
-<span class="rule" aria-hidden="true" style="animation-delay: .24s; position: absolute; left: 0; right: 0; top: calc(var(--cy) + 242px * var(--z)); height: 1px; background: #141414; opacity: var(--in, 1); pointer-events: none; z-index: 2"></span>
+<span class="rule lane1" aria-hidden="true" style="position: absolute; left: 0; right: 0; top: calc(var(--cy) + -242px * var(--z)); height: 1px; background: #141414; opacity: var(--in, 1); pointer-events: none; z-index: 2"></span>
+<span class="rule lane1" aria-hidden="true" style="animation-delay: .08s; position: absolute; left: 0; right: 0; top: calc(var(--cy) + -22px * var(--z)); height: 1px; background: #141414; opacity: var(--in, 1); pointer-events: none; z-index: 2"></span>
+<span class="rule lane2" aria-hidden="true" style="animation-delay: .16s; position: absolute; left: 0; right: 0; top: calc(var(--cy) + 22px * var(--z)); height: 1px; background: #141414; opacity: var(--in, 1); pointer-events: none; z-index: 2"></span>
+<span class="rule lane2" aria-hidden="true" style="animation-delay: .24s; position: absolute; left: 0; right: 0; top: calc(var(--cy) + 242px * var(--z)); height: 1px; background: #141414; opacity: var(--in, 1); pointer-events: none; z-index: 2"></span>
 
-<span aria-hidden="true" style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #141414; opacity: var(--po); pointer-events: none; z-index: 3"></span>
+<span id="playhead" aria-hidden="true" style="position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #141414; opacity: var(--po); pointer-events: none; z-index: 3"></span>
 
 </div>
 
@@ -432,7 +435,27 @@ body{overflow-x:hidden}
 </div></div>
 
 </div>
+<a id="all-works" href="works.html" aria-label="All projects" title="All projects"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg></a>
+<button id="explore" type="button" aria-label="Explore projects" hidden>Explore work <svg width="19" height="16" viewBox="0 0 19 16" aria-hidden="true"><path d="M1 8h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+<button type="button" id="expand-model" class="size-control" aria-label="Expand model" title="Expand model" aria-haspopup="dialog" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6m0 6l6.5-6.5"/></svg>
+</button>
+<dialog id="model-inspector" aria-labelledby="model-title">
+  <header>
+    <span id="model-title"></span>
+    <a id="project-link" hidden>View project ↗</a>
+    <button type="button" class="size-control" aria-label="Collapse model" title="Collapse model (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4m0 6l6.5-6.5M4 14h6v6m0-6l-6.5 6.5"/></svg>
+    </button>
+  </header>
+  <div id="inspect-view"><img hidden alt=""></div>
+  <div class="model-actions" id="model-actions" role="group" aria-label="Explore model" hidden></div>
+</dialog>
 <script src="chat.js"></script>
+<script src="scenes/kit.js"></script>
+<script src="gallery.js"></script>
+<script src="viewer.js"></script>
+<script src="miniatures.js"></script>
 <script>
 
 class Component {
@@ -455,6 +478,34 @@ var root = $('tl-root'), scroller = $('tl-scroller'), stage = $('tl-stage'), wor
 var track = $('tl-track'), ask = $('ask'), ghost = $('tl-ghost'), nameEl = $('tl-name'), runner = $('tl-runner'), squash = $('tl-squash'), far = $('tl-far'), mid = $('tl-mid');
 if (!root || !scroller || !stage || !world) return false;
 var STARTX = 20, ENDX = 3964, ZLEN = 560, CY = 242, STACK = 484, M = 40;
+// Only the portfolio case embeds this page as a scrub monitor. Share the
+// timeline geometry and readouts, with no duplicate project list or controls.
+var preview=window!==parent&&new URLSearchParams(location.search).get('view')==='timeline';
+var lastMeter='',previewPlaying=true;
+if(preview){
+  document.documentElement.classList.add('timeline-monitor');
+  var targetOrigin=location.protocol==='file:'?'*':location.origin;
+  window.addEventListener('message',function(e){
+    if(e.source!==parent||(location.protocol==='file:'?!['null','file://'].includes(e.origin):e.origin!==location.origin)||e.data?.type!=='timeline:seek')return;
+    var state=e.data;
+    var resume=!previewPlaying&&state.visible;
+    if(previewPlaying!==!!state.visible){
+      previewPlaying=!!state.visible;
+      Gallery.play(previewPlaying);
+    }
+    if(!previewPlaying||stage.clientWidth<10)return;
+    // A background tab may have reported zero offsets for every clip.
+    if(resume||!clips[0]?.x0||S.W!==stage.clientWidth||S.H!==stage.clientHeight){
+      collect();measure();lastMeter='';
+    }
+    if(Number.isFinite(state.value)){
+      self.moving=false;
+      scroller.scrollLeft=clamp(state.value,0,1)*S.max;
+    }
+    if(Number.isInteger(state.stop)&&stops[state.stop]!=null)seek(state.stop);
+    queue();
+  });
+}
 var BASEW = 293, EXTRA = 98, R = BASEW * 0.9, STEP = 20, SC0 = 2620, SCW = 1304, BACK = 48, FRONT = 138, RUN = ['r0', 'r1', 'r2', 'r3'];
 var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var clips = [], lanes = { 1: [], 2: [] }, pins = [], obst = [], frames = {}, stops = [];
@@ -472,6 +523,7 @@ var REPLIES = [
 ];
 var q = function (sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); };
 function collect() {
+if(stage.clientWidth<10)return;
 var i;
 clips = q('[data-clip]').map(function (el) {
 var x0 = el.offsetLeft;
@@ -496,15 +548,18 @@ var ew = $('tl-end');
 if (ew && ew.offsetWidth > 50) endW = ew.offsetWidth;
 }
 function measure() {
+if(preview&&stage.clientWidth<10)return;
 S.W = stage.clientWidth; S.H = stage.clientHeight;
 S.cx = S.W / 2; S.cy = S.H / 2;
 // phones: fit both words at the start, then zoom in so one clip is about two thirds of the screen
 mob = S.W < 700; M = mob ? 20 : 40; DX = mob ? 16 : 20; DS = mob ? 0.2 : 0.26; DY = mob ? 20.8 : 18.5;
-S.z0 = Math.min(S.H * 0.7 / STACK, (S.W - 2 * M) / (mob ? wordW : designW));
-S.z1 = mob ? Math.max(S.z0, Math.min(1, S.H * 0.64 / STACK)) : S.z0 * 0.72;
+S.z0 = Math.min(S.H * 0.7 / STACK, (S.W - 2 * M) / wordW);
+S.z1 = mob ? Math.max(S.z0, Math.min(1, S.H * 0.64 / STACK)) : Math.min(S.H * 0.504 / STACK, S.W / 1090);
 if (mini && mini.parentNode) { mini.parentNode.style.justifyContent = mob ? 'flex-end' : 'center'; mini.parentNode.style.padding = mob ? '0 8px' : '0 20px'; }
 S.zE = Math.min(S.z0, (S.W - 2 * M) / endW);
 S.p0 = STARTX + (S.cx - M) / S.z0;
+// Keep every project within reach on exceptionally wide and short screens.
+if(S.p0>1100) { M = S.cx - 1080*S.z0; S.p0=1100; }
 S.sh = Math.max(0, STARTX + (S.W - M) / S.z0 + 24 - 1260);
 S.pend = ENDX + (S.cx - M) / S.zE;
 S.max = Math.max(ZLEN * 2 + 200, S.pend - S.p0);
@@ -514,8 +569,12 @@ for (var i = 0; i < clips.length; i++) stops.push(clips[i].c0);
 stops.push(S.pend);
 }
 function remeasure() {
+if (stage.clientWidth < 10) return;
+var dest = self.moving ? self.target+S.p0 : null;
+var destIndex = self.moving ? stops.findIndex(function(v){return Math.abs(v-dest)<1.1;}) : -1;
 var had = S.W > 0, sx = scroller.scrollLeft, pOld = S.p0 + sx, atEnd = had && sx >= S.max - 1;
 measure();
+if (dest !== null) self.target = clamp((destIndex>=0 ? stops[destIndex] : dest) - S.p0, 0, S.max);
 if (!had || sx <= 1) return;
 var nx = atEnd ? S.max : Math.max(0, Math.min(S.max, pOld - S.p0));
 if (Math.abs(nx - sx) > 0.5) scroller.scrollLeft = nx;
@@ -524,10 +583,10 @@ function clamp(v, a, b) { return b < a ? a : Math.max(a, Math.min(b, v)); }
 function smooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
 function update() {
 self.queued = false;
-if (stage.clientWidth < 10) return;
+if (Miniatures.mobile || stage.clientWidth < 10 || (preview&&(!previewPlaying||!clips.length))) return;
 var sx = scroller.scrollLeft;
 var P = S.p0 + sx;
-var k1 = smooth(sx / ZLEN), k2 = smooth((sx - (S.max - ZLEN)) / ZLEN);
+var k1 = smooth(sx / Math.min(ZLEN,stops[1]-S.p0-70)), k2 = smooth(1-(S.max-sx)/Math.min(ZLEN,S.pend-stops[8]-70));
 var z = S.z0 + (S.z1 - S.z0) * k1 + (S.zE - S.z1) * k2, iz = 1 / z;
 stage.style.setProperty('--z', z.toFixed(4));
 stage.style.setProperty('--iz', iz.toFixed(4));
@@ -543,8 +602,17 @@ L = lanes[ln]; E = 0; pre = 0;
 for (i = 0; i < L.length; i++) {
 c = L[i];
 fo = smooth(1 - Math.min(1, Math.abs(P - c.c0) / R));
-c.fo = fo; c.e = EXTRA * fo;
+c.fo = fo;
+c.progress = (P - c.c0) / 156;
+c.open = Miniatures.amount(c.el, c.progress);
+c.el.classList.toggle('condensed',z<.50);
+c.e = EXTRA * fo;
 E += c.e * Math.max(0, Math.min(1, (P - c.x0) / c.w0));
+if (c.open) {
+  // Keep the centre of the model tracking the playhead as its neighbours slide apart.
+  var room = 259 * c.open;
+  c.e += room; E += room / 2;
+}
 }
 for (i = 0; i < L.length; i++) {
 c = L[i];
@@ -557,14 +625,23 @@ v = Math.round(c.fo * 100) / 100;
 if (v !== c.fv) { c.el.style.setProperty('--f', String(v)); c.fv = v; }
 }
 }
+if (!Miniatures.mobile) {
+  var active = clips.find(function (item) { return item.open > 0; });
+  if (active) {
+    var mx = S.cx + (active.x + sh + active.w/2 - P) * z;
+    Miniatures.show(stage, active, mx, S.cy + (active.lane===1 ? -1:1)*z*(132 + 82*active.open), (active.w - 8*active.open)*z, S.cy + (active.lane===1 ? -242 : 22)*z);
+  } else Miniatures.hide();
+}
 var f, a, b, tx, want = P - (S.cx - M) * iz;
 for (i = 0; i < pins.length; i++) {
 f = pins[i]; L = lanes[f.lane];
 a = (f.side === 'post' && L.length) ? L[L.length - 1].x + L[L.length - 1].w : f.a;
 b = (f.side === 'pre' && L.length) ? L[0].x + sh : f.b;
-tx = clamp(want, a + 20, b - f.w - 20);
+tx = Math.min(b-f.w-22,Math.max(want,a+20));
 f.el.style.transform = 'translateX(' + tx.toFixed(1) + 'px)';
 }
+var edge = lanes[2][3];
+world.style.setProperty('--after', Math.max(0, edge.x+edge.w-3884).toFixed(1)+'px');
 L = lanes[1];
 a = L.length ? L[L.length - 1].x + L[L.length - 1].w : 2532;
 b = ENDX - 20;
@@ -613,6 +690,15 @@ var idx = stops.length - 1;
 for (i = 0; i < stops.length - 1; i++) {
 if (P <= stops[i + 1]) { idx = i + (P - stops[i]) / (stops[i + 1] - stops[i]); break; }
 }
+Miniatures.position(false, idx);
+if(preview){
+  var clip=clips[Math.round(idx)-1],meter=[Math.round(sx),Math.round(z/S.z0*100),Math.round((clip?.e||0)),Math.round(clamp(.7*pc,-1320,1320)),Math.round(clamp(.4*pc,-750,750)),Math.round(idx),Math.round(S.max)];
+  var mark=meter.join('|');
+  if(lastMeter!==mark){
+    lastMeter=mark;
+    parent.postMessage({type:'timeline:meter',meter:meter},targetOrigin);
+  }
+}
 track.style.transform = 'translateX(' + (Math.max(0, idx) * STEP).toFixed(1) + 'px)';
 }
 }
@@ -623,11 +709,12 @@ self.raf = requestAnimationFrame(update);
 }
 function glide(to) {
 to = Math.max(0, Math.min(S.max, to));
-if (reduce) { scroller.scrollLeft = to; return; }
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { scroller.scrollLeft = to; return; }
 self.target = to;
 if (self.moving) return;
 self.moving = true;
 var step = function () {
+if (!self.moving) return;
 var cur = scroller.scrollLeft, d = self.target - cur;
 if (Math.abs(d) < 1.5) { scroller.scrollLeft = self.target; self.moving = false; return; }
 var s = d * 0.16;
@@ -645,7 +732,7 @@ collect(); remeasure(); update();
 },
 wheel: function (e) {
 var t = e.target;
-if (t && t.closest && t.closest('#chat')) return;
+if (Miniatures.mobile || e.ctrlKey || t && t.closest && t.closest('#chat')) return;
 if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
 var unit = e.deltaMode === 1 ? 32 : 1;
 var base = self.moving ? self.target : scroller.scrollLeft;
@@ -669,7 +756,7 @@ if (stops[i] !== undefined) glide(stops[i] - S.p0);
 },
 home: function (e) {
 if (e && e.preventDefault) e.preventDefault();
-glide(0);
+if (!Miniatures.mobile) glide(0);
 },
 stop: function () { self.target = scroller.scrollLeft; },
 fling: function (d) { glide(scroller.scrollLeft + d); },
@@ -699,7 +786,16 @@ if (window.ResizeObserver) {
 this.ro = new ResizeObserver(function () { remeasure(); update(); });
 this.ro.observe(stage);
 }
-collect(); measure(); update();
+collect(); measure();
+function seek(i) {
+  if (stage.clientWidth < 10) return;
+  if (S.W !== stage.clientWidth || S.H !== stage.clientHeight) { collect(); measure(); }
+  if (stops[i] === undefined) return;
+  self.moving = false; self.target = stops[i] - S.p0;
+  scroller.scrollLeft = self.target; update();
+}
+Miniatures.register(false, queue, seek, function (i) { if (stops[i] !== undefined) glide(stops[i] - S.p0); });
+update();
 if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
 document.fonts.ready.then(function () { collect(); remeasure(); update(); });
 }
@@ -771,7 +867,7 @@ home: this.h.home, send: this.h.send, close: this.h.close
       var a = e.target.closest && e.target.closest('[data-clip]');
       if (!a) return;
       var f = parseFloat(a.style.getPropertyValue('--f')) || 0;
-      if (f > 0.85) return;                 // already in focus: open the case study
+      if (e.metaKey || e.ctrlKey || e.shiftKey || !e.detail || f > 0.85) return;                 // already in focus: open the case study
       c.api.pick(e);                        // otherwise bring it into focus first
     });
     // phones: a vertical swipe also moves the timeline (horizontal swipes scroll natively)
@@ -822,8 +918,9 @@ home: this.h.home, send: this.h.send, close: this.h.close
     src.sort(function (a, b) { return (parseFloat(a.style.left) || 0) - (parseFloat(b.style.left) || 0); });
     src.forEach(function (a) {
       var el = document.createElement('a'), lab = document.createElement('span'), box = document.createElement('i'), im = document.createElement('img'), from = a.querySelector('img');
+      if (a.dataset.model) el.dataset.model = a.dataset.model;
       el.className = 'mv-clip'; el.href = a.getAttribute('href'); lab.textContent = a.querySelector('span').textContent;
-      im.src = from.getAttribute('src'); im.alt = from.getAttribute('alt') || ''; box.appendChild(im); el.appendChild(lab); el.appendChild(box); tl.appendChild(el);
+      im.decoding = 'async'; im.src = from.getAttribute('src'); im.alt = from.getAttribute('alt') || ''; box.appendChild(im); el.appendChild(lab); el.appendChild(box); tl.appendChild(el);
       clips.push({ el: el, y0: 0, e: 0 });
     });
     var far = $('tl-far'), run = $('tl-runner');
@@ -843,7 +940,8 @@ home: this.h.home, send: this.h.send, close: this.h.close
     var btns = document.querySelectorAll('#tl-mini [data-i]');
     Array.prototype.slice.call(btns).forEach(function (b, i) {
       var nb = document.createElement('button'), sp = document.createElement('span'), from = b.querySelector('span');
-      nb.type = 'button'; nb.setAttribute('aria-label', b.getAttribute('aria-label') || ''); if (from) sp.style.cssText = from.style.cssText; nb.appendChild(sp); mini.appendChild(nb);
+      nb.type = 'button'; nb.setAttribute('aria-label', b.getAttribute('aria-label') || ''); if (from) sp.style.cssText = from.style.cssText;
+      else if (b.querySelector('svg')) sp.append(b.querySelector('svg').cloneNode(true)); nb.appendChild(sp); mini.appendChild(nb);
       nb.addEventListener('click', function () { go(i); });
     });
     mark = document.createElement('u'); mini.appendChild(mark);
@@ -873,11 +971,27 @@ home: this.h.home, send: this.h.send, close: this.h.close
   function update() {
     queued = false; if (!mq.matches) return;
     var sy = window.pageYOffset, dk = Math.max(1, S.ny - 20.8), k = sm(sy / dk), P = sy + S.PH - S.top, R = S.CH * 0.9, i, c, E = 0, pre = 0;
-    mv.style.setProperty('--k', k.toFixed(3));
+    mv.style.setProperty('--k', k.toFixed(3)); ph.style.setProperty('--end', (1-sm((sy-stops[8])/Math.max(1,S.max-stops[8]))).toFixed(3));
     mv.style.setProperty('--k2', sm((sy - dk) / 140).toFixed(3));
     if (nameEl) nameEl.style.transform = 'translate(' + (32 + (16 - 32) * k).toFixed(1) + 'px,' + Math.max(20.8, S.ny - sy).toFixed(1) + 'px) scale(' + (S.ns + (0.2 - S.ns) * k).toFixed(3) + ')';
     for (i = 0; i < clips.length; i++) { c = clips[i]; c.e = EX * sm(1 - Math.min(1, Math.abs(P - c.c0) / R)); E += c.e * cl((P - c.y0) / S.CH, 0, 1); }
-    for (i = 0; i < clips.length; i++) { c = clips[i]; c.el.style.transform = 'translateY(' + (c.y0 + pre - E).toFixed(1) + 'px)'; c.el.style.height = (S.CH + c.e).toFixed(1) + 'px'; pre += c.e; }
+    for (i = 0; i < clips.length; i++) {
+      c = clips[i];
+      c.y = c.y0 + pre - E;
+      c.el.style.transform = 'translateY(' + c.y.toFixed(1) + 'px)';
+      c.el.style.height = (S.CH + c.e).toFixed(1) + 'px';
+      pre += c.e;
+    }
+    var active = null;
+    clips.forEach(function (clip) {
+      clip.progress = (P - clip.c0) / ((S.CH + GAP) / 2);
+      clip.open = Miniatures.amount(clip.el, clip.progress);
+      if (clip.open) active = clip;
+    });
+    if (active) {
+      var w = S.W - 96;
+      Miniatures.show(tl, active, S.W/2, active.y + (S.CH + active.e)/2, w*1.16, active.y);
+    } else Miniatures.hide();
     if (G) {
       var gTop = S.top + S.gy - sy, g = cl((S.vh - 88 - gTop) / ((S.vh - 144) + S.GH), 0, 1), tx = LO + g * (HI - LO), cam = tx - 30, front = tx + FRONT, pose = g > 0 && g < 1 ? RUN[Math.floor(tx / 22) % 4] : 'i0', o, qd, st, key;
       G.gw.style.transform = 'scale(' + GS + ') translateX(' + (-cam).toFixed(1) + 'px)';
@@ -899,15 +1013,20 @@ home: this.h.home, send: this.h.send, close: this.h.close
     if (mark) {
       var idx = stops.length - 1;
       for (i = 0; i < stops.length - 1; i++) { if (sy <= stops[i + 1]) { idx = stops[i + 1] > stops[i] ? i + (sy - stops[i]) / (stops[i + 1] - stops[i]) : i; break; } }
+      Miniatures.position(true, idx);
       mark.style.transform = 'translateY(' + (Math.max(0, idx) * STEP).toFixed(1) + 'px)';
     }
   }
-  function go(i) { if (stops[i] === undefined) return; window.scrollTo({ top: stops[i], behavior: reduce ? 'auto' : 'smooth' }); }
+  function go(i) { if (stops[i] === undefined) return; window.scrollTo({ top: stops[i], behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }
   function queue() { if (queued || !mq.matches) return; queued = true; requestAnimationFrame(update); }
   function sync() {
     if (!mq.matches) { if (window.pageYOffset) window.scrollTo(0, 0); return; }
+    var changedWidth = built && S.W !== document.documentElement.clientWidth;
     if (!built) build();
-    measure(); update();
+    measure();
+    if (changedWidth && Miniatures.focused()) window.scrollTo(0,stops[Miniatures.focused()]);
+    Miniatures.register(true, queue, function (i) { window.scrollTo(0, stops[i]); update(); }, go);
+    update();
   }
   window.__mvGo = function (i) { if (mq.matches) { go(i); return true; } return false; };
   window.addEventListener('scroll', queue, { passive: true });

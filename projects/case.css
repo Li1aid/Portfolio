@@ -1,4 +1,4 @@
-/* Case study: one reading column, one prototype shown wide. */
+/* Shared typography, case reading column and archive images. */
 :root { --paper: #EFEDE7; --card: #F7F5F0; --ink: #141414; --mute: #6A6862; --hair: #CFCCC4; --blue: #2247C9; --red: #D9412C; --yellow: #F2C12E; --green: #1F8A70; --lane: #2247C9; --col: 640px; --wide: 1120px; }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--paper); }
@@ -36,16 +36,6 @@ body.case :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .cs-meta dt { font-size: 11px; font-weight: 500; line-height: 1.4; color: var(--mute); margin: 0 0 4px; }
 .cs-meta dd { margin: 0; font-size: 14px; line-height: 1.4; }
 
-.cs-proto { max-width: var(--wide); margin: 72px auto 0; padding: 0 20px; box-sizing: content-box; }
-.cs-proto.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.proto-fig { margin: 0; min-width: 0; }
-.proto { position: relative; background: var(--card); border: 1px solid var(--ink); overflow: hidden; height: 520px; user-select: none; -webkit-user-select: none; touch-action: pan-y; font-size: 14px; line-height: 1.4; }
-.proto svg { display: block; }
-.proto-fig figcaption { display: flex; align-items: center; gap: 10px; padding-top: 12px; font-size: 12px; font-weight: 500; color: var(--mute); }
-.proto-fig figcaption::before { content: ""; width: 10px; height: 10px; background: var(--lane); }
-.proto button { border: 1px solid var(--ink); background: var(--card); min-height: 44px; padding: 0 16px; border-radius: 0; font-size: 14px; }
-.proto button:hover { background: var(--ink); color: var(--card); }
-.proto button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
 
 .cs-sec { padding: 96px 20px 0; }
 .cs-eye { margin: 0 0 12px; padding-top: 12px; border-top: 1px solid var(--ink); font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--mute); }
@@ -74,23 +64,11 @@ body.case :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .cs-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
   .cs-sec h2 { font-size: 26px; }
   .cs-run { display: none; }
-  .cs-proto.two { grid-template-columns: 1fr; }
-  .proto { height: 460px; }
 }
-/* v3 */
-.cs-proto + .cs-proto { margin-top: 20px; }
-.proto.h-s { height: 420px; }
-.proto.h-l { height: 600px; }
-.proto input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: ew-resize; display: block; }
-.proto input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
-.proto input[type=range]::-moz-range-track { height: 1px; background: var(--ink); }
-.proto input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -7px; background: var(--ink); border: 0; border-radius: 0; }
-.proto input[type=range]::-moz-range-thumb { width: 14px; height: 14px; background: var(--ink); border: 0; border-radius: 0; }
-.proto .num { font-variant-numeric: tabular-nums; }
 .cs-shots { max-width: var(--wide); margin: 72px auto 0; padding: 0 20px; box-sizing: content-box; display: grid; gap: 20px; }
 .cs-shots.c2 { grid-template-columns: 1fr 1fr; }
 .cs-shots.c3 { grid-template-columns: 1fr 1fr 1fr; }
 .cs-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); background: var(--card); }
 .cs-shots img.px { image-rendering: pixelated; }
 .cs-sec.tight { padding-top: 56px; }
-@media (max-width: 760px) { .cs-shots.c2, .cs-shots.c3 { grid-template-columns: 1fr; } .proto.h-l { height: 560px; } }
+@media (max-width: 760px) { .cs-shots.c2, .cs-shots.c3 { grid-template-columns: 1fr; } }

@@ -1,0 +1,152 @@
+/* The interactive pages keep the timeline's type, paper and track colours. */
+body.case [hidden]{display:none!important}
+body.case .exhibit[data-loading] #study-actions[hidden]{display:flex!important;visibility:hidden}
+.case{--gutter:clamp(26px,5vw,74px);--case-w:1380px;--soft:var(--hair);--graphite:#3a3936;--subtle:#e4e1d8;--rule:1px solid var(--hair);--frame:1px solid var(--ink);--positive:#166853;--negative:#ae3324}
+.cs-tools,.case .ask-aiden,.cs-cta,.case .demo-jump,.bench-heading,.bench-tabs{display:flex;align-items:center}
+.cs-tools{gap:24px}
+.case .ask-aiden{background:none;border:none;gap:7px;font-size:14px;min-height:44px;padding:0}
+.case .ask-aiden:hover span,.case .ask-aiden[aria-expanded=true] span{text-decoration:underline;text-underline-offset:4px}
+.case .cs-chat-wrap{padding:0;inset:58px 20px auto auto;max-width:calc(100vw - 40px);width:415px;display:block;background:none;pointer-events:auto}
+.case #chat{border:1px solid #24231f42;border-radius:5px;box-shadow:0 16px 70px #25201a26,0 2px 5px #0001;overflow:hidden}
+.case #chat .chat-log{height:auto;transition:none}
+.case #chat .chat-top{align-items:center;justify-content:space-between;padding-left:16px}
+.case #chat .chat-top::before{content:"Ask AI Aiden";font-size:15px;font-weight:600}
+.case #chat .chat-msgs{max-height:min(325px,46dvh);padding-bottom:17px}
+.case #chat .chat-msgs:empty{display:none}
+.case #chat form{border-top:1px solid var(--soft)}
+.case #chat input{outline:none}
+.case #chat form:focus-within{background:var(--card)}
+.case .cs-hero:has(.exhibit:not([hidden])){padding-top:clamp(76px,7.6vw,112px);padding-bottom:0}
+.case .cs-tag{font-size:13px}
+.case .cs-cta{gap:18px;flex-wrap:wrap;margin-bottom:29px}
+.case .cs-cta .cs-link{border:0;padding:0;font-size:14px;gap:6px;text-decoration:underline;text-underline-offset:4px}
+.case .cs-cta .cs-link:hover{background:none;color:var(--lane)!important}
+.case .demo-jump{display:inline-flex;gap:17px;font-size:15px;line-height:1.2;font-weight:550;min-height:44px;text-decoration:none;background:var(--card);border-radius:3px;color:var(--ink);padding:0 18px;border:var(--frame)}
+.demo-jump svg{color:currentColor;transition:transform .2s}
+.demo-jump:hover svg{transform:translateY(3px)}
+.case .cs-hero.live{grid-template-areas:"title model" "console model" "meta meta";grid-template-rows:1fr auto auto;align-items:start;column-gap:clamp(26px,4vw,70px)}
+.live .cs-col{grid-area:title;align-self:end}
+.live .cs-sub{margin-bottom:24px}
+.live .exhibit{grid-area:model;align-self:center;scroll-margin-block-start:clamp(104px,13vw,184px);width:100%}
+.live .console{grid-area:console;align-self:start;min-width:0;width:100%}
+.live .cs-meta{grid-area:meta;margin-top:clamp(32px,4.4vw,64px);grid-template-columns:repeat(4,minmax(0,1fr));border-top-color:#a7a49c}
+.live .cs-meta div{padding-top:17px}
+.live .cs-meta dt{font-size:12px}
+.live .cs-meta dd{font-size:16px}
+.live #study-view{aspect-ratio:1.49}
+.case .workbench{scroll-margin-block-start:12px;margin:clamp(54px,6vw,93px) auto 0;width:min(1150px,100% - 2 * var(--gutter))}
+.bench-heading{gap:12px;justify-content:space-between;border-top:1px solid var(--ink);padding:13px 0 21px;min-height:77px}
+.bench-heading h2{margin:0;font-size:clamp(26px,2.6vw,38px);letter-spacing:-.035em;line-height:1.14;font-weight:580}
+.bench-note{white-space:nowrap;color:var(--mute);font-size:13px}
+.bench-tabs{gap:8px}
+.case .bench-tabs button{background:none;font-size:15px;font-weight:520;padding:0 14px;border:0;min-height:42px;position:relative;line-height:1.1;isolation:isolate}
+.case .bench-tabs button::before{content:'';position:absolute;z-index:-1;left:9px;right:9px;bottom:11px;height:7px;transform:scaleX(0);transform-origin:left;background:var(--yellow);transition:transform .21s}
+.case .bench-tabs button[aria-pressed=true]::before{transform:scaleX(1)}
+.case .bench-tabs button:not([aria-pressed=true]):hover{color:var(--lane)}
+.desk{font:400 15px/1.4 'Inter Tight','Helvetica Neue',Arial,sans-serif;--accent:var(--ink);--rail:#bdb9b0;--thumb:var(--ink);--track:0%;font-variant-numeric:tabular-nums}
+.desk svg{display:block}
+.desk h2,.desk h3,.desk h4,.desk p,.desk dl,.desk dd,.desk figure{margin:0}
+.case .desk button{border:0;padding:0;line-height:1.2;background:none;touch-action:manipulation;letter-spacing:inherit;-webkit-tap-highlight-color:transparent}
+.case .desk button:disabled{opacity:.42;cursor:default}
+.case .desk :focus-visible,.case .cs-head :focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px;box-shadow:0 0 0 3px #fff}
+.case .desk button:not(:disabled):active{translate:0 1px}
+.case .desk button.solid,.case .desk button.soft{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;min-height:44px;font-size:14px;font-weight:560;border-radius:3px;white-space:nowrap}
+.case .desk button.solid{background:var(--accent);color:var(--card)}
+.case .desk button.soft{background:var(--card);box-shadow:inset 0 0 0 1px var(--ink)}
+@media(hover:hover){.case .desk button.solid:not(:disabled):hover{background:var(--graphite)}.case .desk button.soft:not(:disabled):hover{background:var(--subtle)}}
+.desk input[type=range]{appearance:none;-webkit-appearance:none;display:block;border:0;background:none;height:36px;width:100%;padding:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.desk input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--accent) var(--track),var(--rail) var(--track))}
+.desk input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--accent) var(--track),var(--rail) var(--track))}
+.desk input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:15px;height:15px;margin-top:-6.5px;background:var(--thumb);border:0;border-radius:1px}
+.desk input[type=range]::-moz-range-thumb{width:15px;height:15px;background:var(--thumb);border:0;border-radius:1px}
+.case .retry{font-size:15px;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px}
+.case .retry:hover{color:var(--lane)}
+.case .cs-sec{padding-top:clamp(64px,7.4vw,110px)}
+.case .cs-sec .cs-eye{font-size:13px;color:var(--mute);margin-bottom:19px}
+.case .cs-sec h2{font-size:clamp(30px,3vw,42px);letter-spacing:-.033em}
+.case .cs-list h3{font-size:19px}
+.case .cs-list p{font-size:16px}
+.case .cs-list li{padding:21px 0}
+.case .cs-shots,.case .archive{box-sizing:border-box;width:min(1120px,100% - 2 * var(--gutter));margin:clamp(52px,6vw,88px) auto 0;padding:0}
+.case .cs-shots img{border:none;border-radius:3px;box-shadow:0 3px 12px #25160b09}
+.case .archive{border-top:1px solid var(--hair)}
+.case .archive summary{cursor:pointer;font-weight:520;padding:14px 0}
+.case .archive .cs-shots{margin-top:20px;width:100%}
+.case .cs-end{width:min(1150px,100% - 2 * var(--gutter));padding:0 0 48px;margin:clamp(76px,8vw,126px) auto 0}
+.case .cs-big{margin:0;align-items:center;justify-content:space-between;font-size:clamp(40px,6.2vw,86px);gap:10px}
+.case .cs-big>span{display:block;min-width:0;text-wrap:balance}
+.case .cs-big i{margin-right:.31em}
+.cs-big img{width:27%;height:auto;aspect-ratio:1.55;object-fit:contain;transition:transform .38s}
+.cs-big:hover img{transform:rotate(2.5deg) translateY(-5px)}
+.case .cs-back{margin-top:0;text-underline-offset:5px}
+@media(max-width:1020px){
+ .live .cs-meta dd{font-size:14px}
+ .cs-tools{gap:16px}
+ .case .ask-aiden span{display:none}
+ .case .ask-aiden{min-width:39px;justify-content:center}
+}
+@media(max-width:860px){
+ .case .cs-hero:has(.exhibit:not([hidden])){padding-top:84px}
+ .case .cs-hero.live{display:flex;align-items:stretch}
+ .live .cs-col{align-self:unset}
+ .live .exhibit{width:calc(100% + 16px);scroll-margin-block-start:clamp(56px,100svh - 1 * min(39svh,65vw) - 419px,268px);align-self:auto}
+ .live #study-view{max-height:39svh}
+ .live .console{margin-top:18px;order:3}
+ .live .cs-meta{order:4;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px}
+ .case .cs-cta{margin-bottom:14px}
+ .case .cs-sub{margin-bottom:12px}
+ .case .workbench{margin-top:46px;scroll-margin-block-start:6px}
+ .case .cs-big{font-size:6.4vw;line-height:1.06}
+}
+@media(max-width:700px){
+ .case{--gutter:20px}
+ .cs-tools{gap:9px}
+ .case .cs-next{max-width:38vw}
+ .case .cs-chat-wrap{inset:56px 12px auto auto;max-width:calc(100vw - 24px)}
+ .bench-heading:has(.bench-tabs){align-items:flex-start;flex-direction:column;gap:4px;padding-bottom:10px}
+ .bench-heading{min-height:65px;padding-bottom:14px}
+ .bench-tabs{margin-left:-10px;gap:0}
+ .case .bench-tabs button{padding:0 10px;font-size:14px}
+ .case .bench-tabs button::before{left:6px;right:6px}
+ .case .cs-list li{grid-template-columns:36px 1fr}
+ .case .cs-big{font-size:7.05vw;min-height:106px}
+ .case .cs-big img{width:36%}
+ .case .cs-end{padding-bottom:20px}
+}
+@media(max-width:380px){
+ .case{--gutter:16px}
+ .case .cs-head{gap:5px}
+ .case .cs-next{max-width:34vw}
+ .cs-tools{gap:3px}
+ .bench-note{font-size:12px}
+ .bench-heading h2{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+ .case *,.case *::before,.case *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+html:has(body.case){scroll-padding-block:64px 22px}
+
+/* Keep the model and its controls together when following a demo link on
+   short phones. Keep touch targets at their full size. */
+@media(max-width:860px) and (max-height:700px){
+ .live .exhibit{scroll-margin-block-start:2px}
+ .live #study-view{max-height:clamp(140px,calc(100svh - 431px),37svh)}
+ .live .console{margin-top:10px}
+}
+.cs-return{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.case .cs-return a{gap:9px}
+.cs-return a:hover{color:var(--next-lane)}
+.cs-return a>span{font-size:18px;text-decoration:none}
+.case .cs-overview{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-underline-offset:5px}
+
+
+/* Keep colour on the work itself. Case controls have the same ink and
+   paper as the timeline. A square thumb marks the current value. */
+.workbench>.desk{background:var(--card);color:var(--ink);border:var(--frame)}
+.case .demo-jump:hover{background:var(--ink);color:var(--card)}
+.desk input[type=range]:active{--thumb:var(--lane)}
+@media(pointer:coarse){
+ .desk input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-8px}
+ .desk input[type=range]::-moz-range-thumb{width:18px;height:18px}
+}

@@ -1,0 +1,38 @@
+[data-study=whisper] .console{max-width:496px}
+.wf-desk{background:var(--card);display:grid;grid-template-columns:1.1fr 1fr;border-radius:3px;overflow:hidden;color:var(--ink);border:var(--frame)}
+.wf-desk section{padding:16px 16px 12px;min-width:0}
+.wf-desk section+section{border-left:var(--rule)}
+.wf-desk h3{font-size:16px;font-weight:530;margin-bottom:10px}
+.wf-desk span{display:block;color:var(--mute);margin-top:9px;font-size:13px}
+.wf-meadow,.wf-plan{height:135px;position:relative;border-radius:3px}
+.wf-meadow{touch-action:none;cursor:crosshair;overflow:hidden;background:var(--ink)}
+.wf-meadow canvas{display:block;height:100%;width:100%}
+.wf-plan{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);background-color:var(--ink)}
+.case .wf-plan button{position:relative;display:grid;place-items:center;isolation:isolate;border-radius:9px}
+.wf-plan button svg{width:28px;height:28px;fill:#45443f;transform:scale(.75) rotate(var(--angle));transition:transform .45s,fill .45s}
+.wf-plan button circle{fill:#75736e}
+.wf-plan button[aria-pressed=true] svg{fill:#f8dfae;transform:scale(1.1) rotate(var(--angle));filter:drop-shadow(0 0 6px #f2c12e52)}
+.wf-plan button[aria-pressed=true] circle{fill:var(--card)}
+@media(hover:hover){.wf-plan button:hover{background:#fff1}}
+.wf-hint{min-height:72px;display:flex;align-items:center;gap:16px;justify-content:space-between;padding-top:6px}
+.wf-hint p{font-size:15px;line-height:1.3;text-wrap:pretty;max-width:30ch}
+@media(max-width:860px){[data-study=whisper] .console{max-width:none}}
+@media(max-width:1060px){
+ .wf-desk section{padding:13px 12px 10px}
+ .wf-desk h3{font-size:15px;margin-bottom:7px}
+ .wf-desk span{font-size:12px}
+ .wf-hint p{font-size:14px}
+
+}
+@media(max-width:380px){
+ .wf-desk{grid-template-columns:1fr 1fr}
+ .wf-desk section{padding-inline:10px}
+ .wf-desk h3{font-size:14px}
+ .wf-plan button svg{width:24px;height:24px}
+ .wf-hint{gap:9px}
+}
+@media(max-width:860px) and (max-height:700px){
+ .wf-plan,.wf-meadow{height:117px}
+ .wf-hint{min-height:55px}
+ .live[data-study=whisper] #study-view{max-height:clamp(136px,calc(100svh - 434px),35svh)}
+}

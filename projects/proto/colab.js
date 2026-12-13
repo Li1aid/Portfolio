@@ -1,180 +1,13 @@
-// CoLab: three specimens, one per part of the product. Values and copy come from the real build
-// (lecture chapters and grid presets, tutorial terms and their explanations, the trait groups in Team-up).
-(function () {
-  var P = window.P, OR = '#F26B38';
-
-  // 1. Playable Lecture: the lecture timeline drives a live grid; the student can drag the same three values.
-  P.mount('proto', function (root) {
-    P.css('cl1', [
-      '#proto .pl{position:absolute;inset:0;display:grid;grid-template-columns:1fr 250px;grid-template-rows:1fr 96px}',
-      '#proto .pg{position:relative;margin:24px;background:#fff;border:1px solid #141414;overflow:hidden}',
-      '#proto .col{position:absolute;top:0;bottom:0;background:' + OR + ';opacity:.13;transition:left .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .3s}',
-      '#proto .bk{position:absolute;transition:left .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),top .45s,height .45s;overflow:hidden}',
-      '#proto .bk.t{font-weight:600;letter-spacing:-.03em;line-height:1;color:#141414;font-size:clamp(20px,3.4vw,40px)}',
-      '#proto .bk.i{background:' + OR + '}',
-      '#proto .bk.x{background:repeating-linear-gradient(#141414 0 2px,transparent 2px 14px);opacity:.75}',
-      '#proto .bk.c{border:1px solid #141414}',
-      '#proto .sd{border-left:1px solid #CFCCC4;padding:18px 20px 0;display:flex;flex-direction:column;gap:6px}',
-      '#proto .sd label{display:block;font-size:11px;color:#6A6862}',
-      '#proto .sd b{display:block;font-weight:500;font-size:34px;line-height:1;letter-spacing:-.03em}',
-      '#proto .tl{grid-column:1/3;border-top:1px solid #141414;display:grid;grid-template-columns:96px 1fr;align-items:stretch}',
-      '#proto .tl>button{border:0;border-right:1px solid #141414;min-height:0;height:100%;font-size:13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px}',
-      '#proto .tk{position:relative;cursor:ew-resize;touch-action:pan-y}',
-      '#proto .ch{position:absolute;top:0;bottom:0;border-left:1px solid #CFCCC4;padding:12px 8px;font-size:12px;line-height:1.3;overflow:hidden;white-space:nowrap;pointer-events:none}',
-      '#proto .ch span{display:block;color:#6A6862;font-size:11px}',
-      '#proto .ch[aria-current=true]{background:#141414;color:#F7F5F0}',
-      '#proto .ch[aria-current=true] span{color:#BDB9B0}',
-      '#proto .hd{position:absolute;top:0;bottom:0;width:2px;background:' + OR + ';pointer-events:none}',
-      '@media(max-width:760px){#proto .pl{grid-template-columns:1fr;grid-template-rows:1fr auto 84px}#proto .sd{border-left:0;border-top:1px solid #CFCCC4;flex-direction:row;padding:8px 16px 0;gap:14px}#proto .sd>div{flex:1}#proto .sd b{font-size:22px}#proto .tl{grid-column:1;grid-template-columns:64px 1fr}#proto .pg{margin:14px}#proto .ch{font-size:0}#proto .ch span{font-size:0}}'
-    ].join(''));
+/* CoLab. Three connected activities based on the original lesson. */
+(()=>{
+  'use strict';
     var CH = [['Intro', 0, 3, 8, 20], ['Why grids', 45, 2, 16, 20], ['Columns', 185, 12, 12, 16], ['Baseline', 332, 6, 8, 12], ['Responsive', 550, 4, 20, 16], ['Breaking', 680, 8, 6, 10]], END = 765;
-    var pl = P.h('div', { 'class': 'pl' }, root), pg = P.h('div', { 'class': 'pg' }, pl), sd = P.h('div', { 'class': 'sd' }, pl), tl = P.h('div', { 'class': 'tl' }, pl);
-    var cols = []; for (var i = 0; i < 12; i++) cols.push(P.h('div', { 'class': 'col' }, pg));
-    var bT = P.h('div', { 'class': 'bk t', text: 'Grid Systems in Interaction Design' }, pg), bI = P.h('div', { 'class': 'bk i' }, pg), bX = P.h('div', { 'class': 'bk x' }, pg), cards = [P.h('div', { 'class': 'bk c' }, pg), P.h('div', { 'class': 'bk c' }, pg), P.h('div', { 'class': 'bk c' }, pg)];
-    var v = { n: 12, g: 12, m: 16 }, ui = {};
-    [['n', 'Columns', 1, 12], ['g', 'Gutter', 0, 24], ['m', 'Margin', 0, 32]].forEach(function (c) {
-      var d = P.h('div', {}, sd); P.h('label', { text: c[1] }, d); var b = P.h('b', { 'class': 'num' }, d);
-      var r = P.range(d, c[2], c[3], v[c[0]], 1, c[1], function (x) { playing = false; v[c[0]] = x; lay(); });
-      ui[c[0]] = { b: b, r: r };
-    });
-    var play = P.h('button', { type: 'button', 'aria-label': 'Play lecture' }, tl), pLab = P.h('span', { text: 'Play' }, play), pTime = P.h('span', { 'class': 'num' }, play);
-    var tk = P.h('div', { 'class': 'tk' }, tl), chEl = CH.map(function (c, i) {
-      var e = P.h('div', { 'class': 'ch', style: 'left:' + (c[1] / END * 100) + '%;width:' + (((CH[i + 1] ? CH[i + 1][1] : END) - c[1]) / END * 100) + '%' }, tk);
-      e.textContent = c[0]; P.h('span', { text: mmss(c[1]) }, e); return e;
-    }), hd = P.h('div', { 'class': 'hd' }, tk);
-    var t = 0, cur = -1, playing = false, started = false;
-    function mmss(s) { s = Math.floor(s); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); }
-    function lay() {
-      var W = pg.clientWidth, H = pg.clientHeight, k = W / 620, n = v.n, g = v.g * 1.5 * k, m = v.m * 1.5 * k;
-      var cw = Math.max(2, (W - 2 * m - (n - 1) * g) / n);
-      function x(i) { return m + i * (cw + g); }
-      function span(el, a, b, top, h) { el.style.left = x(a) + 'px'; el.style.width = Math.max(4, x(b - 1) + cw - x(a)) + 'px'; el.style.top = top + 'px'; el.style.height = h + 'px'; }
-      cols.forEach(function (c, i) { if (i < n) { c.style.left = x(i) + 'px'; c.style.width = cw + 'px'; c.style.opacity = .13; } else { c.style.left = (W - m) + 'px'; c.style.width = '0px'; c.style.opacity = 0; } });
-      var a = Math.max(1, Math.round(n * 0.75)), b = Math.max(1, Math.round(n / 2)), y1 = m, hT = H * 0.24, y2 = y1 + hT + 12, y3 = H * 0.7, hM = y3 - y2 - 14;
-      span(bT, 0, a, y1, hT);
-      span(bI, 0, n > 1 ? b : 1, y2, hM);
-      if (n > 1) { bX.style.opacity = .75; span(bX, b, n, y2 + 4, hM - 8); } else bX.style.opacity = 0;
-      var kc = n >= 3 ? 3 : n, per = Math.floor(n / kc);
-      cards.forEach(function (c, i) { if (i < kc) { c.style.opacity = 1; span(c, i * per, i === kc - 1 ? n : (i + 1) * per, y3, H - y3 - m); } else c.style.opacity = 0; });
-      for (var key in ui) { ui[key].b.textContent = v[key]; ui[key].r.value = v[key]; }
-    }
-    function at(time, fromUser) {
-      t = P.clamp(time, 0, END);
-      var c = 0; CH.forEach(function (x, i) { if (t >= x[1]) c = i; });
-      if (c !== cur) { cur = c; v.n = CH[c][2]; v.g = CH[c][3]; v.m = CH[c][4]; chEl.forEach(function (e, i) { e.setAttribute('aria-current', i === c ? 'true' : 'false'); }); lay(); }
-      hd.style.left = (t / END * 100) + '%'; pTime.textContent = mmss(t); pLab.textContent = playing ? 'Pause' : 'Play';
-    }
-    function seek(e) { var r = tk.getBoundingClientRect(); playing = false; started = true; at((e.clientX - r.left) / r.width * END); }
-    P.drag(tk, function (dx, e) { seek(e); }, null, seek);
-    play.addEventListener('click', function () { started = true; playing = !playing; if (playing && t >= END - 1) t = 0; at(t); });
-    new ResizeObserver(lay).observe(pg);
-    at(185);
-    P.loop(root, function (dt) {
-      if (!started && !P.reduce) { started = true; playing = true; t = 0; cur = -1; }
-      if (!playing) return;
-      var nt = t + dt / 1000 * 34; if (nt >= END) { nt = END; playing = false; }
-      at(nt);
-    });
-  });
-
-  // 2. Hover a Term: the four highlighted terms from the tutorial, with the explanations the product shows.
-  //    Here the poster on the whiteboard changes too, so the term is explained by what it does.
-  P.mount('proto2', function (root) {
-    P.css('cl2', [
-      '#proto2 .ht{position:absolute;inset:0;display:grid;grid-template-columns:1fr 400px}',
-      '#proto2 .bd{position:relative;display:flex;align-items:center;justify-content:center;background:#EFEDE7;border-right:1px solid #141414}',
-      '#proto2 .po{width:min(420px,78%);height:84%;background:#fff;border:1px solid #141414;padding:14px;display:flex;flex-direction:column;justify-content:flex-start;transition:padding .5s cubic-bezier(.2,.8,.2,1);overflow:hidden}',
-      '#proto2 .po.n{padding:52px 48px}',
-      '#proto2 .ti{font-weight:600;font-size:54px;line-height:1;display:flex;transition:font-size .5s cubic-bezier(.2,.8,.2,1)}',
-      '#proto2 .ti i{font-style:normal;display:block;transition:margin .5s cubic-bezier(.2,.8,.2,1)}',
-      '#proto2 .ti i:nth-child(2){margin-left:.16em}#proto2 .ti i:nth-child(3){margin-left:.2em}#proto2 .ti i:nth-child(4){margin-left:.02em}',
-      '#proto2 .po.k .ti i:nth-child(2){margin-left:-.085em}#proto2 .po.k .ti i:nth-child(3){margin-left:-.1em}#proto2 .po.k .ti i:nth-child(4){margin-left:-.01em}',
-      '#proto2 .su{font-size:30px;font-weight:500;line-height:1.1;margin-top:10px;letter-spacing:-.02em;transition:font-size .5s cubic-bezier(.2,.8,.2,1),color .5s}',
-      '#proto2 .po.h .ti{font-size:92px}#proto2 .po.h .su{font-size:15px;color:#6A6862;letter-spacing:0}',
-      '#proto2 .im{flex:1;min-height:20px;margin:16px 0;background:' + OR + '}','#proto2 .ls{margin-top:0}',
-      '#proto2 .ls u{display:block;height:6px;background:#141414;transition:margin .5s cubic-bezier(.2,.8,.2,1),width .5s}',
-      '#proto2 .ls u:nth-child(1){margin-top:0;width:92%}#proto2 .ls u:nth-child(2){margin-top:4px;width:60%}#proto2 .ls u:nth-child(3){margin-top:19px;width:84%}#proto2 .ls u:nth-child(4){margin-top:6px;width:97%}#proto2 .ls u:nth-child(5){margin-top:23px;width:40%}#proto2 .ls u:nth-child(6){margin-top:3px;width:71%}',
-      '#proto2 .po.r .ls u{margin-top:11px;width:100%}#proto2 .po.r .ls u:nth-child(3n){width:62%}#proto2 .po.r .ls u:first-child{margin-top:0}',
-      '#proto2 .rt{padding:28px 28px 0;display:flex;flex-direction:column}',
-      '#proto2 .cp{font-size:22px;line-height:1.5;letter-spacing:-.015em;margin:0}',
-      '#proto2 .cp button{display:inline;min-height:0;padding:1px 5px;border:0;background:rgba(242,107,56,.2);box-shadow:inset 0 -2px 0 ' + OR + ';font-size:inherit;letter-spacing:inherit;line-height:1.2}',
-      '#proto2 .cp button:hover,#proto2 .cp button.on{background:' + OR + ';color:#141414}',
-      '#proto2 .cp button[aria-pressed=true]{background:#141414;color:#F7F5F0;box-shadow:none}',
-      '#proto2 .cd{margin-top:auto;border-top:1px solid #141414;padding:14px 0 22px;min-height:190px}',
-      '#proto2 .cd h4{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;display:flex;justify-content:space-between;gap:12px}',
-      '#proto2 .cd h4 span{font-weight:400}',
-      '#proto2 .cd p{margin:10px 0 0;font-size:14px;line-height:1.5;color:#3A3936}',
-      '@media(max-width:760px){#proto2{height:auto}#proto2 .ht{position:relative;grid-template-columns:1fr}#proto2 .bd{height:300px;border-right:0;border-bottom:1px solid #141414}#proto2 .rt{padding:18px 16px 0}#proto2 .cp{font-size:18px}#proto2 .cd{margin-top:18px}}'
-    ].join(''));
     var T = {
       k: ['Kerning', '字距調整', 'The adjustment of space between individual letter pairs to achieve visually pleasing and readable typography. Professional designers fine-tune kerning to create harmonious text.'],
       r: ['Visual Rhythm', '視覺節奏', 'The pattern created by repeating visual elements that guide the eye through a composition. It creates a sense of organized movement and helps establish visual hierarchy.'],
       n: ['Negative Space', '負空間', 'The empty space around and between design elements. Also called white space, it’s crucial for creating balance, improving readability, and directing viewer attention.'],
       h: ['Hierarchy', '視覺層級', 'The arrangement of elements to show their order of importance through size, color, contrast, and placement. Good hierarchy guides viewers through content naturally.']
     };
-    var ht = P.h('div', { 'class': 'ht' }, root), bd = P.h('div', { 'class': 'bd' }, ht), po = P.h('div', { 'class': 'po' }, bd);
-    var ti = P.h('div', { 'class': 'ti' }, po); 'WAVE'.split('').forEach(function (c) { P.h('i', { text: c }, ti); });
-    P.h('div', { 'class': 'su', text: 'Typography Composition Workshop' }, po);
-    P.h('div', { 'class': 'im' }, po);
-    var ls = P.h('div', { 'class': 'ls' }, po); for (var i = 0; i < 6; i++) P.h('u', {}, ls);
-    var rt = P.h('div', { 'class': 'rt' }, ht), cp = P.h('p', { 'class': 'cp' }, rt), btn = {}, pinned = {}, hover = null, auto = 0, touched = false;
-    [['Tighten the '], ['k', 'kerning'], [' in the title, keep a '], ['r', 'visual rhythm'], [' down the page, leave '], ['n', 'negative space'], [' around it, and let '], ['h', 'hierarchy'], [' do the talking.']].forEach(function (s) {
-      if (s.length === 1) { cp.appendChild(document.createTextNode(s[0])); return; }
-      var b = P.h('button', { type: 'button', text: s[1], 'aria-pressed': 'false' }, cp); btn[s[0]] = b;
-      b.addEventListener('pointerenter', function () { touched = true; hover = s[0]; draw(); });
-      b.addEventListener('pointerleave', function () { hover = null; draw(); });
-      b.addEventListener('focus', function () { touched = true; hover = s[0]; draw(); });
-      b.addEventListener('blur', function () { hover = null; draw(); });
-      b.addEventListener('click', function () { touched = true; pinned[s[0]] = !pinned[s[0]]; draw(); });
-    });
-    var cd = P.h('div', { 'class': 'cd', 'aria-live': 'polite' }, rt), h4 = P.h('h4', {}, cd), hA = P.h('b', {}, h4), hB = P.h('span', { lang: 'zh-Hant' }, h4), pp = P.h('p', {}, cd), shown = null;
-    function draw() {
-      var last = hover;
-      'krnh'.split('').forEach(function (k) {
-        var on = pinned[k] || hover === k; po.classList.toggle(k, !!on);
-        btn[k].setAttribute('aria-pressed', pinned[k] ? 'true' : 'false'); btn[k].classList.toggle('on', hover === k);
-      });
-      if (last) shown = last;
-      if (shown) { hA.textContent = T[shown][0]; hB.textContent = T[shown][1]; pp.textContent = T[shown][2]; }
-    }
-    draw();
-    var acc = 0, order = 'khnr';
-    P.loop(root, function (dt) {
-      if (touched || P.reduce) return;
-      acc += dt; var step = Math.floor(acc / 2400);
-      var k = order[step % 4]; if (step >= 8) { touched = true; hover = null; draw(); return; }
-      if (hover !== k) { hover = k; draw(); }
-    });
-  });
-
-  // 3. Team Coverage: build your card from the real trait groups, add classmates, and see which strengths and roles the team now covers.
-  P.mount('proto3', function (root) {
-    P.css('cl3', [
-      '#proto3 .tc{position:absolute;inset:0;display:grid;grid-template-columns:300px 1fr 290px}',
-      '#proto3 .me,#proto3 .tm{padding:18px 20px}',
-      '#proto3 .me{border-right:1px solid #141414}#proto3 .tm{border-left:1px solid #141414;display:flex;flex-direction:column}',
-      '#proto3 h5{margin:0 0 6px;font-size:11px;font-weight:500;color:#6A6862}',
-      '#proto3 .gp{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px}',
-      '#proto3 .gp button{min-height:30px;padding:0 8px;font-size:12px;text-align:left;border-color:#CFCCC4}',
-      '#proto3 .gp button[aria-pressed=true]{border-color:#141414}',
-      '#proto3 .av{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:16px}',
-      '#proto3 .av button{min-height:0;aspect-ratio:1;padding:0;border-color:transparent}',
-      '#proto3 .av button[aria-pressed=true]{outline:2px solid #141414;outline-offset:2px}',
-      '#proto3 .cs{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px;padding:18px}',
-      '#proto3 .cs button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px;min-height:0;gap:6px;font-size:12px;line-height:1.35}',
-      '#proto3 .cs button b{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}',
-      '#proto3 .cs button b i{width:14px;height:14px;display:block}',
-      '#proto3 .cs button span{color:#6A6862}#proto3 .cs button[aria-pressed=true] span,#proto3 .cs button:hover span{color:#BDB9B0}',
-      '#proto3 .cs button em{font-style:normal;margin-top:auto;display:flex;flex-wrap:wrap;gap:4px}',
-      '#proto3 .cs button em u{text-decoration:none;border:1px solid currentColor;padding:1px 5px;font-size:11px}',
-      '#proto3 .sl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:20px}',
-      '#proto3 .sl i{display:block;aspect-ratio:1;border:1px dashed #BDB9B0;transition:background .25s}',
-      '#proto3 .cv{display:grid;grid-template-columns:14px 1fr;gap:5px 8px;align-items:center;font-size:12px;margin-bottom:16px}',
-      '#proto3 .cv i{display:block;width:14px;height:14px;border:1px solid #BDB9B0;transition:background .25s,border-color .25s}',
-      '#proto3 .cv i.on{background:' + OR + ';border-color:' + OR + '}',
-      '#proto3 .cv span{color:#6A6862}#proto3 .cv i.on+span{color:#141414}',
-      '@media(max-width:900px){#proto3{height:auto}#proto3 .tc{position:relative;grid-template-columns:1fr}#proto3 .me,#proto3 .tm{border:0;border-bottom:1px solid #141414}#proto3 .tm{border-bottom:0;border-top:1px solid #141414}#proto3 .cs{grid-template-columns:1fr 1fr;padding:14px}#proto3 .cs button{min-height:120px}}'
-    ].join(''));
     var G = { Personality: ['Calm', 'Detail-oriented', 'Empathetic', 'Open-Minded', 'Passionate', 'Reflective'], Strengths: ['Communication', 'Concepts', 'Prototyping', 'Research', 'Technical', 'Visualization'], 'Team Role': ['Critic', 'Facilitator', 'Implementer', 'Innovator', 'Leader', 'Strategist'] };
     var AN = [['Koala', '#8B8880'], ['Wombat', '#74513A'], ['Cockatoo', P.yellow], ['Emu', P.blue], ['Kookaburra', P.green], ['Platypus', P.red]];
     var MATES = [
@@ -185,29 +18,214 @@
       [4, 'Service design & facilitation.', 'Empathetic', 'Communication', 'Facilitator'],
       [5, 'Data viz & product thinking.', 'Calm', 'Concepts', 'Strategist']
     ];
-    var tc = P.h('div', { 'class': 'tc' }, root), me = P.h('div', { 'class': 'me' }, tc), cs = P.h('div', { 'class': 'cs' }, tc), tm = P.h('div', { 'class': 'tm' }, tc);
-    var mine = { av: '#141414', Personality: null, Strengths: null, 'Team Role': null }, team = [], gb = {};
-    Object.keys(G).forEach(function (g) {
-      P.h('h5', { text: g }, me); var box = P.h('div', { 'class': 'gp' }, me); gb[g] = [];
-      G[g].forEach(function (t) { var b = P.h('button', { type: 'button', text: t, 'aria-pressed': 'false' }, box); gb[g].push(b); b.addEventListener('click', function () { mine[g] = mine[g] === t ? null : t; draw(); }); });
-    });
-    var mb = MATES.map(function (m, i) {
-      var b = P.h('button', { type: 'button', 'aria-pressed': 'false' }, cs), nm = P.h('b', {}, b); P.h('i', { style: 'background:' + AN[m[0]][1] }, nm); nm.appendChild(document.createTextNode(AN[m[0]][0]));
-      P.h('span', { text: m[1] }, b); var em = P.h('em', {}, b); [m[2], m[3], m[4]].forEach(function (t) { P.h('u', { text: t }, em); });
-      b.addEventListener('click', function () { var k = team.indexOf(i); if (k >= 0) team.splice(k, 1); else { if (team.length >= 3) team.shift(); team.push(i); } draw(); });
+
+  const image=name=>'../Assets/classroom/'+name.toLowerCase()+'.webp';
+  const labels=[
+    'A grid gives different elements a common alignment.',
+    'Align the type and illustration along the same edges.',
+    'Try six columns, then twelve. Watch the width of each strip.',
+    'A baseline grid keeps rows of type aligned.',
+    'Narrow layouts need fewer columns and room at the edges.',
+    'Let one element cross the grid to draw attention.'
+  ];
+  const grid=Studio.state.layout={n:3,g:8,m:20,progress:0};
+  Studio.linkViews({
+    lecture:['lecture','Try the lesson'],terms:['kerning','Explore the glossary'],team:['team','Build a team']
+  });
+  P.mount('proto',root=>{
+    root.innerHTML=`
+    <div class="co-lesson">
+      <div class="co-sheet">
+        <div class="co-grid" aria-hidden="true"></div>
+        <div class="co-slide">
+          <div class="co-kicker"><span>CoLab</span>Interaction design</div>
+          <strong>Grid<br>systems</strong>
+          <div class="co-bird"><img src="${image('Kookaburra')}" alt="CoLab’s kookaburra"></div>
+          <div class="co-rule"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <section class="co-config"><h3></h3><p></p><div class="co-sliders"></div></section>
+    </div>
+    <div class="co-player">
+      <button type="button" class="co-play"><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M5 3 17 10 5 17Z"/><path d="M5 3H9V17H5ZM12 3H16V17H12Z"/></svg></button>
+      <span class="co-position">00:00</span>
+      <input class="co-time" type="range" min="0" max="765" step="1" value="0" aria-label="Lecture position">
+      <span>12:45</span><span class="co-speed">34×</span>
+    </div>
+    <div class="co-chapters" role="group" aria-label="Lecture chapters"></div>`;
+    const $=s=>root.querySelector(s),sheet=$('.co-sheet'),play=$('.co-play'),seek=$('.co-time');
+    let t=0,chapter=-1,playing=false;
+    const bars=Array.from({length:12},()=>P.h('i',{},$('.co-grid')));
+    const time=s=>[Math.floor(s/60),Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':');
+    const chapters=CH.map(([name,at],i)=>{
+      const b=P.h('button',{type:'button',text:name},$('.co-chapters'));
+      P.h('span',{text:time(at)},b);
+      b.onclick=()=>{playing=false;chapter=-1;set(at);Studio.show('lecture')};
       return b;
     });
-    P.h('h5', { text: 'Team' }, tm); var sl = P.h('div', { 'class': 'sl' }, tm), slots = [0, 1, 2, 3].map(function () { return P.h('i', {}, sl); });
-    var cv = {};
-    ['Strengths', 'Team Role'].forEach(function (g) { P.h('h5', { text: g }, tm); var box = P.h('div', { 'class': 'cv' }, tm); G[g].forEach(function (t) { cv[t] = P.h('i', {}, box); P.h('span', { text: t }, box); }); });
-    function draw() {
-      Object.keys(G).forEach(function (g) { gb[g].forEach(function (b) { b.setAttribute('aria-pressed', mine[g] === b.textContent ? 'true' : 'false'); }); });
-      var has = {}; if (mine.Strengths) has[mine.Strengths] = 1; if (mine['Team Role']) has[mine['Team Role']] = 1;
-      mb.forEach(function (b, i) { var on = team.indexOf(i) >= 0; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) { has[MATES[i][3]] = 1; has[MATES[i][4]] = 1; } });
-      var youIn = mine.Personality || mine.Strengths || mine['Team Role'];
-      slots.forEach(function (s, i) { var c = i === 0 ? (youIn ? '#141414' : '') : (team[i - 1] != null ? AN[MATES[team[i - 1]][0]][1] : ''); s.style.background = c; s.style.borderStyle = c ? 'solid' : 'dashed'; s.style.borderColor = c || '#BDB9B0'; });
-      for (var t in cv) cv[t].classList.toggle('on', !!has[t]);
+    const knobs=[['n','Columns',1,12],['g','Gutter',0,24],['m','Margin',0,32]].map(([key,title,min,max])=>{
+      const label=P.h('label',{text:title},$('.co-sliders'));
+      const num=P.h('span',{},label);
+      const input=P.range(label,min,max,grid[key],1,title,value=>{
+        playing=false;grid[key]=value;draw();set(t);Studio.show('lecture');
+      });
+      return {key,input,num};
+    });
+    function draw(){
+      const {n,g,m}=grid;
+      // Project the same 640 px slide onto narrow displays.
+      const factor=sheet.clientWidth/640;
+      const gap=Math.min(g*factor,Math.max(0,(sheet.clientWidth-m*factor*2-n*5)/Math.max(1,n-1)));
+      sheet.style.setProperty('--mg',m*factor+'px');sheet.style.setProperty('--gg',gap+'px');
+      sheet.style.setProperty('--n',n);
+      const fraction=(sheet.clientWidth-2*m*factor+gap)/n;
+      const lead=Math.abs(Math.round(n/2)*fraction-gap);
+      sheet.style.setProperty('--lead',P.clamp(lead,sheet.clientWidth*.38,sheet.clientWidth*.58)+'px');
+      bars.forEach((el,i)=>el.hidden=i>=n);
+      for(const {key,input,num} of knobs){
+        input.value=grid[key];num.textContent=grid[key]+(key==='n'?'':' px');Studio.track(input);
+      }
+      sheet.dataset.chapter=chapter;
+      Studio.paint();
+    }
+    function set(at){
+      t=P.clamp(at,0,END);grid.progress=t/END;
+      const index=CH.findLastIndex(x=>x[1]<=t);
+      if(t>=END)playing=false;
+      if(index!==chapter){
+        chapter=index;
+        const [name,,n,g,m]=CH[index];
+        Object.assign(grid,{n,g,m});
+        $('.co-config h3').textContent=name;
+        $('.co-config p').textContent=labels[index];
+        chapters.forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
+        draw();
+      }
+      play.setAttribute('aria-label',playing?'Pause lecture':'Play lecture');
+      play.dataset.playing=String(playing);
+      $('.co-position').textContent=time(t);
+      seek.value=Math.floor(t);seek.setAttribute('aria-valuetext',CH[chapter][0]+', '+time(t));
+      Studio.track(seek);
+    }
+    play.onclick=()=>{playing=!playing;set(t===END?0:t);Studio.show('lecture')};
+    seek.oninput=()=>{playing=false;set(+seek.value);Studio.show('lecture')};
+    seek.onkeydown=e=>{
+      const target={ArrowRight:t+5,ArrowUp:t+5,ArrowDown:t-5,ArrowLeft:t-5,PageDown:CH[Math.max(0,chapter-1)][1],PageUp:CH[Math.min(chapter+1,CH.length-1)][1]}[e.key];
+      if(target==null)return;
+      e.preventDefault();playing=false;set(target);Studio.show('lecture');
+    };
+    new ResizeObserver(draw).observe(sheet);
+    set(0);
+    P.loop(root,dt=>{if(playing&&!root.hidden)set(t+dt*.034)});
+    Studio.onPart(id=>{if(id!=='lecture'&&playing){playing=false;set(t)}});
+  });
+
+  P.mount('proto2',root=>{
+    root.innerHTML=`
+    <div class="co-poster-wrap">
+      <div class="co-poster" aria-hidden="true"><strong>WAVE</strong>
+        <svg viewBox="0 0 360 158" fill="none" preserveAspectRatio="none"></svg>
+        <span>Typography<br>Composition Workshop</span>
+      </div>
+    </div>
+    <section class="co-study">
+      <h3>Typography workshop</h3>
+      <p class="co-copy"></p>
+      <div class="co-definition" aria-live="polite"><h4></h4><p></p></div>
+      <p class="co-help">Select terms to keep their effects on the poster.</p>
+    </section>`;
+    const $=s=>root.querySelector(s),poster=$('.co-poster'),copy=$('.co-copy'),pinned=new Set(),buttons={};
+    for(let i=0;i<7;i++)P.s('path',{d:'M-10 '+(39+15*i)+' C68 '+(-76+i*15)+' 186 '+(180+4*i)+' 365 '+(12+6*i),stroke:i%2?P.ink:'#f26b38','stroke-width':8},$('svg'));
+    let hover=null,last='k';
+    function draw(){
+      for(const [key,btn] of Object.entries(buttons)){
+        poster.classList.toggle('term-'+key,pinned.has(key)||hover===key);
+        btn.setAttribute('aria-pressed',String(pinned.has(key)));
+      }
+      const [en,ch,desc]=T[last];
+      grid.term=[en,ch];grid.kerning=pinned.has('k')||hover==='k';
+      grid.version=(grid.version||0)+1;Studio.paint();
+      const title=$('.co-definition h4');
+      title.textContent=en;P.h('span',{text:ch,lang:'zh-Hant'},title);
+      $('.co-definition p').textContent=desc;
+    }
+    for(const [k,label] of [['','Adjust the '],['k','kerning'],['',' in the title. Use '],['r','visual rhythm'],['',' and '],['n','negative space'],['',' to establish a clear '],['h','hierarchy'],['','.']]){
+      if(!k){copy.append(label);continue}
+      const btn=P.h('button',{type:'button',text:label},copy);
+      buttons[k]=btn;
+      btn.onpointerenter=e=>{if(e.pointerType!=='touch'){hover=last=k;draw()}};
+      btn.onpointerleave=btn.onblur=()=>{hover=null;draw()};
+      btn.onfocus=()=>{hover=last=k;draw()};
+      btn.onclick=()=>{
+        last=k;hover=null;
+        if(pinned.has(k))pinned.delete(k);else pinned.add(k);
+        draw();Studio.show('kerning');
+      };
     }
     draw();
+  });
+
+  P.mount('proto3',root=>{
+    root.innerHTML=`
+      <section class="co-personal"><h3>Your profile</h3><form></form>
+        <section class="co-mix"><h3>Your team</h3><div class="co-slots"></div></section>
+      </section>
+      <section class="co-roster">
+        <header><h3>Classmates</h3><span role="status"></span></header>
+        <div class="co-options"></div>
+      </section>
+      <div class="co-coverage"></div>`;
+    const $=s=>root.querySelector(s),team=[],me={},icons={},badges={};
+    for(const [key,items] of Object.entries(G)){
+      const lab=P.h('label',{text:key==='Team Role'?'Team role':key},$('form'));
+      const select=P.h('select',{'aria-label':key},lab);
+      P.h('option',{text:'Choose…',value:''},select);
+      for(const text of items)P.h('option',{text,value:text},select);
+      select.onchange=()=>{me[key]=select.value;update()};
+    }
+    const options=MATES.map(([idx,bio,trait,skill,role],i)=>{
+      const name=AN[idx][0];
+      const btn=P.h('button',{type:'button',title:bio},$('.co-options'));
+      icons[i]=P.h('img',{src:image(name),alt:'',width:80,height:80},btn);
+      P.h('b',{text:name},btn);P.h('span',{text:trait},btn);
+      P.h('span',{text:skill+' · '+role},btn);
+      btn.setAttribute('aria-description',bio);
+      btn.onclick=()=>{
+        const index=team.indexOf(i);
+        if(index!==-1)team.splice(index,1);else if(team.length<3)team.push(i);
+        update();Studio.show('team');
+      };
+      return btn;
+    });
+    const slots=Array.from({length:4},(_,i)=>P.h('span',{text:i?'':'You'},$('.co-slots')));
+    for(const key of ['Strengths','Team Role']){
+      const row=P.h('div',{},$('.co-coverage'));
+      P.h('b',{text:key==='Team Role'?'Roles':key},row);
+      for(const t of G[key])badges[t]=P.h('span',{text:t},row);
+    }
+    function update(){
+      grid.members=team.map(i=>[AN[MATES[i][0]][0],MATES[i][3],P.paper]);
+      grid.version++;Studio.paint();
+      $('.co-roster header span').textContent=team.length===3?'Team full · select a member to remove':(3-team.length)+' spot'+(team.length===2?'':'s')+' left';
+      options.forEach((btn,i)=>{
+        const on=team.includes(i);
+        btn.setAttribute('aria-pressed',String(on));btn.disabled=!on&&team.length===3;
+      });
+      const values=[me.Strengths,me['Team Role']];
+      for(const m of team)values.push(MATES[m][3],MATES[m][4]);
+      slots.forEach((el,i)=>{
+        if(!i)return;
+        const id=team[i-1];
+        el.replaceChildren();
+        if(id!==undefined){
+          const img=icons[id].cloneNode();img.alt=AN[id][0];el.append(img);
+        }
+      });
+      for(const [name,el] of Object.entries(badges)){
+        el.classList.toggle('covered',values.includes(name));
+        el.setAttribute('aria-label',name+(values.includes(name)?', covered':', open'));
+      }
+    }
+    update();
   });
 })();

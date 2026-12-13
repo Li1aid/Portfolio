@@ -1,0 +1,114 @@
+[data-study=investment]~.workbench .desk{--lit:var(--ink);--dim:var(--mute);--edge:var(--hair);--g:clamp(21px,2.8vw,36px);padding:var(--g)}
+.iv-core{display:grid;grid-template-columns:minmax(0,.408fr) minmax(0,1fr);gap:var(--g)}
+.iv-stats{align-self:center}
+.iv-dial{position:relative;max-width:277px;margin:0 auto 12px;container-type:inline-size}
+.iv-dial svg{display:block;width:100%;height:auto}
+.iv-dial>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.iv-dial span{font-size:clamp(11px,5.8cqw,17px);color:var(--dim)}
+.iv-dial b{font-size:15.5cqw;line-height:1.17;font-weight:565;letter-spacing:-.055em}
+.iv-dial strong{font-size:clamp(11px,5.95cqw,17px);font-weight:550;color:var(--lit)}
+.iv-totals>div,.iv-book header,.iv-exchange,.iv-help,.iv-step,.iv-calendar header{display:flex;align-items:center;justify-content:space-between}
+.iv-totals>div{gap:7px;padding:6px 0;font-size:14px}
+.iv-totals span,.iv-help span,.iv-asset span,.iv-head,.iv-summary,.iv-calendar h3 span{color:var(--dim)}
+.iv-totals b,.iv-row b{font-weight:555}
+.iv-totals>div:last-child b{color:var(--positive)}
+.iv-book{min-width:0}
+.iv-book header{margin-bottom:14px}
+.iv-book h3,.iv-calendar h3{font-weight:565;letter-spacing:-.022em}
+.iv-book h3{font-size:27px}
+.iv-exchange{border:var(--frame)}
+.case .iv-exchange button{font-size:13px;font-weight:550;min-height:35px;min-width:56px;color:var(--ink)}
+.case .iv-exchange button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.case .iv-exchange button[aria-pressed=false]:hover{background:var(--subtle)}
+.iv-row{display:grid;grid-template-columns:minmax(0,1fr) 144px 115px 78px;align-items:center;text-align:right;gap:10px;border-bottom:1px solid var(--edge);min-height:55px}
+.iv-row>:first-child{text-align:left}
+.iv-head{font-size:13px;min-height:31px}
+.iv-head span:nth-child(2){text-align:center}
+.iv-asset{position:relative;padding:6px 0 6px 22px;min-width:0}
+.iv-asset::before{content:'';position:absolute;left:0;top:calc(50% - 5px);width:10px;height:10px;background:var(--market)}
+.iv-asset b{letter-spacing:.012em;display:block}
+.iv-asset span{display:block;font-size:12px;line-height:1.25}
+.iv-step{font-size:14px;white-space:nowrap}
+.case .iv-step button{font-size:21px;line-height:1;height:37px;width:37px;color:var(--ink);border:var(--frame)}
+.case .iv-step button:hover:not(:disabled){background:var(--subtle)}
+.iv-weight{color:var(--dim)}
+.iv-help{font-size:13px;padding-top:5px;gap:14px}
+.case .iv-help button,.case .iv-calendar header button{min-height:39px;font-weight:550;color:var(--lit);white-space:nowrap}
+.case .iv-help button:hover,.case .iv-calendar header button:hover{text-decoration:underline;text-underline-offset:4px}
+.iv-calendar{margin-top:22px;border-top:var(--frame);padding-top:12px}
+.iv-calendar h3{font-size:19px}
+.iv-calendar h3 span{font-size:14px;font-weight:450;letter-spacing:0;margin-left:8px}
+.iv-calendar header button{font-size:14px}
+#iv-days,.iv-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.iv-week{margin:8px 0 5px}
+.iv-week span{font-size:12px;color:var(--dim);padding-left:12px}
+.case #iv-days button{min-height:50px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;gap:4px;color:var(--mute);font-size:14px;border:var(--rule)}
+#iv-days button b{font-weight:540;color:var(--ink)}
+.case #iv-days .plus{color:var(--positive)}
+.case #iv-days .minus{color:var(--negative)}
+.case #iv-days button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink);background:var(--paper);border-color:var(--ink)}
+.case #iv-days button:hover{background:var(--subtle)}
+.iv-calendar .iv-summary{font-size:13px;margin-top:10px}
+@media(max-width:1150px){
+ .iv-row{grid-template-columns:minmax(0,1fr) 135px 106px 65px;gap:7px}
+ [data-study=investment]~.workbench .desk{--g:24px}
+ .case #iv-days button{flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px;min-height:52px;font-size:13px}
+ .iv-totals>div{font-size:13px}
+}
+@media(max-width:920px){
+ .iv-core{grid-template-columns:1fr}
+ .iv-stats{display:flex;align-items:center;gap:8%;justify-content:center}
+ .iv-totals{width:44%}
+ .iv-totals>div{font-size:16px}
+ .iv-dial{width:36%;margin:0;max-width:210px}
+}
+@media(max-width:640px){
+ [data-study=investment]~.workbench .desk{--g:15px;padding-top:20px}
+ .iv-stats{gap:5%;justify-content:space-between}
+ .iv-totals{width:54%}
+ .iv-dial{width:41%}
+ .iv-totals>div{font-size:13px;gap:3px;padding:4px 0;flex-wrap:wrap}
+ .iv-book header{margin:4px 0 6px}
+ .iv-book h3{font-size:21px}
+ .case .iv-exchange button{font-size:12px;min-width:42px}
+ .iv-row{grid-template-columns:minmax(0,1fr) 122px minmax(72px,.97fr);grid-template-rows:auto auto;min-height:56px;font-size:14px;gap:0 4px}
+ .iv-head{font-size:12px;min-height:27px}
+ .iv-head span:last-child,.iv-asset span{display:none}
+ .iv-row>:nth-child(-n+2),.iv-head span:nth-child(3){grid-row:1/-1}
+ .iv-asset{padding-left:15px;font-size:13px}
+ .iv-asset::before{width:8px;height:8px;top:calc(50% - 4px)}
+ .iv-value{align-self:end;font-size:13px;overflow-wrap:anywhere}
+ .iv-weight{grid-column:3;align-self:start;font-size:12px}
+ .iv-step{font-size:13px}
+ .case .iv-step button{width:34px;height:38px}
+ .iv-calendar{padding-top:6px;margin-top:9px}
+ .iv-calendar h3{font-size:17px}
+ .iv-calendar h3 span{font-size:13px}
+ .case .iv-calendar header button{font-size:13px}
+ #iv-days,.iv-week{gap:4px}
+ .iv-week span{padding:0;text-align:center}
+ .case #iv-days button{align-items:center;font-size:13px;padding:7px 0}
+ #iv-days button span{font-size:clamp(10px,2.8vw,12px);line-height:1.2}
+}
+@media(max-width:460px){
+ .iv-totals>div{flex-direction:column;align-items:flex-start}
+ .iv-totals b{font-size:15px;line-height:1.13}
+ .iv-totals span{font-size:12px;line-height:1.2}
+ .iv-totals>div:last-child b{font-size:13px}
+ .iv-dial span,.iv-dial strong{font-size:10px}
+ .iv-dial b{font-size:16cqw}
+ #iv-days button span{display:none}
+ .case #iv-days button{min-height:39px;justify-content:center}
+}
+@media(max-width:360px){
+ [data-study=investment]~.workbench .desk{--g:10px}
+ .iv-step{font-size:12px}
+ .iv-row{grid-template-columns:minmax(0,1fr) 108px minmax(70px,1fr);gap:0 2px}
+ .case .iv-step button{width:30px}
+ .iv-asset{font-size:12px;padding-left:11px}
+ .iv-asset::before{width:6px;height:6px}
+ .case .iv-exchange button{min-width:37px}
+ .iv-dial span,.iv-dial strong{font-size:9px}
+}
+
+.case .iv-exchange button+button{border-left:var(--frame)}

@@ -21,13 +21,12 @@
     }
     c.s = s; c.d = d; c.state = 1; c.last = now; c.iv = interval(s); c.due = now + c.iv * DAY;
   }
-  var now = Date.now(), deck = [], subs = [];
+  var now = Date.now(), deck = [];
   function norm(s) { return s.toLowerCase().replace(/\s+/g, ' ').replace(/^[.,;:!?"'`()\[\]{}]+|[.,;:!?"'`()\[\]{}]+$/g, '').trim(); }
   function add(en, zh, ex, src, made) { deck.push({ en: en, zh: zh, ex: ex, src: src || '', made: made, state: 0, s: 0, d: 0, last: 0 }); }
   [['run into', '偶遇', 'I ran into my old tutor at the station.'], ['sort it out', '把事情解决', 'Leave it with me, I’ll sort it out.'], ['on second thought', '转念一想', 'On second thought, let’s walk.'], ['give it a go', '试一试', 'I’ve never surfed, but I’ll give it a go.'],
    ['catch up', '叙旧', 'Let’s catch up over coffee.'], ['wrap up', '收尾', 'We should wrap up by five.'], ['bear with me', '稍等我一下', 'Bear with me while I find the file.'], ['a heads-up', '提前说一声', 'Thanks for the heads-up.']
   ].forEach(function (c, i) { add(c[0], c[1], c[2], '', now - (5 + i * 0.3) * DAY); });
-  function changed() { subs.forEach(function (f) { f(); }); }
   var S = [
     ['我今天实在不想做饭，咱们点外卖吧。', 'I really don’t feel like cooking today. Let’s just order in.', [['don’t feel like doing', '不想做…', 'I don’t feel like going out tonight.'], ['order in', '点外卖', 'We ordered in and watched a film.']]],
     ['这件事我们改天再聊吧，我得先走了。', 'Let’s pick this up another day. I’ve got to run.', [['pick this up', '回头接着聊', 'Can we pick this up after lunch?'], ['another day', '改天', 'Let’s do it another day.'], ['I’ve got to run', '我得先走了', 'Sorry, I’ve got to run.']]],
@@ -35,149 +34,199 @@
     ['别着急，慢慢来，我们时间很充裕。', 'No rush, take your time. We’ve got plenty of time.', [['no rush', '不着急', 'No rush, send it whenever.'], ['take your time', '慢慢来', 'Take your time, I’ll wait.'], ['plenty of', '很充裕', 'There’s plenty of room.']]]
   ];
 
-  P.mount('proto', function (root) {
-    P.css('ck1', [
-      '#proto .ck{position:absolute;inset:0;padding:20px 22px 0;display:flex;flex-direction:column}',
-      '#proto .in{border:1px solid #141414;background:#fff;padding:14px 16px;font-size:20px;line-height:1.4;min-height:86px}',
-      '#proto .go{margin-top:10px;background:#141414;color:#F7F5F0;width:100%}',
-      '#proto .go:disabled{opacity:.45;cursor:default}',
-      '#proto .rs{margin-top:14px;flex:1;min-height:0;overflow:hidden}',
-      '#proto .en{font-size:19px;font-weight:600;line-height:1.35;letter-spacing:-.015em;margin:0 0 10px}',
-      '#proto .en mark{background:none;color:inherit;box-shadow:inset 0 -2px 0 ' + P.blue + '}',
-      '#proto .bn{display:inline-block;padding:4px 10px;font-size:12px;font-weight:500;margin-bottom:8px}',
-      '#proto .bn.g{background:' + P.green + ';color:#F7F5F0}#proto .bn.x{background:#DAD7CF;color:#141414}',
-      '#proto .ph{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:7px 0;border-top:1px solid #CFCCC4;font-size:14px;animation:ckin .4s both}',
-      '#proto .ph b{font-weight:600}#proto .ph span{color:#6A6862}#proto .ph em{grid-column:1/3;font-size:12.5px;color:#6A6862}',
-      '#proto .ph.dup b,#proto .ph.dup span,#proto .ph.dup em{color:#BDB9B0}',
-      '#proto .dk{border-top:1px solid #141414;padding:12px 0 14px;display:flex;align-items:center;gap:5px}',
-      '#proto .dk i{display:block;width:16px;height:16px;border:1px solid #BDB9B0;transition:background .3s,border-color .3s}',
-      '#proto .dk i.on{background:#141414;border-color:#141414}',
-      '#proto .dk b{margin-left:auto;font-weight:500;font-size:14px}',
-      '@keyframes ckin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
-    ].join(''));
-    var ck = P.h('div', { 'class': 'ck' }, root), inp = P.h('div', { 'class': 'in', lang: 'zh-Hans' }, ck), go = P.h('button', { type: 'button', 'class': 'go' }, ck), rs = P.h('div', { 'class': 'rs', 'aria-live': 'polite' }, ck), dk = P.h('div', { 'class': 'dk' }, ck);
-    var sq = []; for (var i = 0; i < 10; i++) sq.push(P.h('i', {}, dk)); var cnt = P.h('b', { 'class': 'num' }, dk);
-    var idx = 0, shown = false, busy = false;
-    function gate() { sq.forEach(function (s, i) { s.classList.toggle('on', i < deck.length); }); cnt.textContent = deck.length + (deck.length < 10 ? ' / 10' : ' cards'); }
-    function ui() { inp.textContent = S[idx % S.length][0]; go.textContent = busy ? 'Translating…' : shown ? 'Next sentence' : 'Translate'; go.disabled = busy; gate(); }
-    function result() {
-      var s = S[idx % S.length], have = {}, saved = 0, skipped = 0;
-      deck.forEach(function (c) { have[norm(c.en)] = 1; });
-      rs.textContent = '';
-      var en = P.h('p', { 'class': 'en' }, rs), html = s[1];
-      s[2].forEach(function (p) { var key = p[0].replace(' doing', ''); html = html.replace(new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), function (m) { return '<mark>' + m + '</mark>'; }); });
-      en.innerHTML = html;
-      var bn = P.h('span', { 'class': 'bn' }, rs);
-      s[2].forEach(function (p, k) {
-        var dup = have[norm(p[0])];
-        if (dup) skipped++; else { saved++; add(p[0], p[1], p[2], s[0], now); have[norm(p[0])] = 1; }
-        var r = P.h('div', { 'class': 'ph' + (dup ? ' dup' : ''), style: 'animation-delay:' + (120 + k * 90) + 'ms' }, rs);
-        P.h('b', { text: p[0] }, r); P.h('span', { text: p[1], lang: 'zh-Hans' }, r); P.h('em', { text: p[2] }, r);
-      });
-      bn.className = 'bn ' + (saved ? 'g' : 'x');
-      bn.textContent = saved ? 'Saved ' + saved + (saved === 1 ? ' card' : ' cards') + (skipped ? ' · rest already in deck' : '') : 'Already in deck';
-      changed();
+  P.mount('proto',root=>{
+    const start=now;
+    root.innerHTML=`
+    <section class="ch-catch">
+      <header><h3>Catch</h3><span>中文 → English</span></header>
+      <div class="ch-intake">
+        <p>Choose a sentence to translate.</p>
+        <div role="group" aria-label="Chinese sentences"></div>
+        <button type="button" class="solid ch-go">Translate</button>
+      </div>
+      <div class="ch-result" hidden>
+        <p class="ch-orig" lang="zh-Hans"></p>
+        <p class="ch-en" aria-live="polite"></p>
+        <div class="ch-phrases"></div>
+        <div class="ch-again"><button type="button" class="soft ch-next">Next sentence</button>
+          <button type="button" class="solid ch-jump">Review ↓</button>
+          <span class="ch-added" role="status"></span>
+        </div>
+      </div>
+    </section>
+    <section class="ch-review">
+      <header><h3>Review</h3><span class="ch-size"></span></header>
+      <div class="ch-stack">
+        <i></i><i></i><i></i>
+        <div class="ch-empty"><strong></strong><p></p>
+          <button type="button" class="solid" hidden>Skip to that day</button>
+          <div class="ch-bits" aria-hidden="true"></div>
+        </div>
+        <button type="button" class="ch-flash" hidden>
+          <span class="ch-front"><b lang="zh-Hans"></b><small>Tap to reveal</small></span>
+          <span class="ch-back"><b></b><span lang="zh-Hans"></span><em></em></span>
+        </button>
+        <div class="ch-holder"></div>
+      </div>
+      <div class="ch-grade" hidden>
+        <button type="button" class="ch-miss">← Forgot</button>
+        <button type="button" class="ch-flip">Reveal</button>
+        <button type="button" class="ch-good">Easy →</button>
+      </div>
+      <div class="ch-recall">
+        <div class="ch-status"><span>Estimated recall</span><b role="status"></b></div>
+        <svg role="img" aria-label="Recall over the next 90 days"></svg>
+      </div>
+    </section>`;
+    const $=s=>root.querySelector(s),el=(s,t)=>$(s).textContent=t;
+    let choice=0,revealed=false,cur=null,leaving=false,queue=[],history=[],index=0;
+    const demo=Studio.state.cards={sample:S[0],current:null,grade:null,last:null};
+    function capture(){
+      demo.sample=S[choice];demo.grade=null;
+      Studio.show('capture');Studio.paint();
     }
-    go.addEventListener('click', function () {
-      if (busy) return;
-      if (shown) { idx++; shown = false; rs.textContent = ''; ui(); return; }
-      busy = true; ui();
-      setTimeout(function () { busy = false; shown = true; result(); ui(); }, P.reduce ? 0 : 650);
+    Studio.onView(()=>{demo.grade=null;Studio.paint()});
+    const opts=S.map((s,i)=>{
+      const b=P.h('button',{type:'button',lang:'zh-Hans',text:s[0]},$('.ch-intake div'));
+      b.onclick=()=>{choice=i;choose();capture()};
+      return b;
     });
-    subs.push(gate); ui();
-  });
-
-  P.mount('proto2', function (root) {
-    P.css('ck2', [
-      '#proto2 .rv{position:absolute;inset:0;overflow:hidden}',
-      '#proto2 .gl{position:absolute;top:0;height:330px;width:120px;opacity:0;pointer-events:none;transition:opacity .1s}',
-      '#proto2 .gl.l{left:0;background:linear-gradient(90deg,rgba(217,65,44,.55),transparent)}#proto2 .gl.r{right:0;background:linear-gradient(270deg,rgba(31,138,112,.55),transparent)}',
-      '#proto2 .tp{position:absolute;left:22px;right:22px;top:14px;display:flex;justify-content:space-between;font-size:12px;color:#6A6862}',
-      '#proto2 .sg{position:absolute;left:0;right:0;top:44px;height:270px;display:flex;align-items:center;justify-content:center;perspective:1000px;touch-action:pan-y;cursor:grab;outline-offset:-4px}',
-      '#proto2 .dr{width:min(300px,78%);height:250px;will-change:transform}',
-      '#proto2 .fc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1)}',
-      '#proto2 .fc.fl{transform:rotateY(180deg)}',
-      '#proto2 .fa{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:1px solid #141414;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center}',
-      '#proto2 .fa.bk{transform:rotateY(180deg)}',
-      '#proto2 .fa b{font-size:26px;font-weight:600;line-height:1.3;letter-spacing:-.02em}#proto2 .fa span{font-size:15px;color:#6A6862}#proto2 .fa em{font-size:13px;color:#6A6862}',
-      '#proto2 .em{position:absolute;left:0;right:0;top:44px;height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 30px}',
-      '#proto2 .em b{font-size:22px;font-weight:600;letter-spacing:-.02em}#proto2 .em span{font-size:14px;color:#6A6862}',
-      '#proto2 .ax{position:absolute;left:0;right:0;bottom:0;height:190px;border-top:1px solid #141414}',
-      '#proto2 .ax svg{width:100%;height:100%}',
-      '#proto2 .lg{position:absolute;left:22px;bottom:162px;font-size:13px;font-weight:500}'
-    ].join(''));
-    var rv = P.h('div', { 'class': 'rv' }, root), gl = P.h('div', { 'class': 'gl l' }, rv), gr = P.h('div', { 'class': 'gl r' }, rv);
-    var tp = P.h('div', { 'class': 'tp' }, rv), tA = P.h('span', { 'class': 'num' }, tp), tB = P.h('span', { 'class': 'num' }, tp);
-    var sg = P.h('div', { 'class': 'sg', tabindex: '0', role: 'group', 'aria-label': 'Flashcard. Space flips, right arrow grades it remembered, left arrow forgotten.' }, rv), dr = P.h('div', { 'class': 'dr' }, sg), fc = P.h('div', { 'class': 'fc' }, dr);
-    var fF = P.h('div', { 'class': 'fa' }, fc), fB = P.h('div', { 'class': 'fa bk' }, fc);
-    var em = P.h('div', { 'class': 'em' }, rv), eT = P.h('b', {}, em), eS = P.h('span', {}, em), eB = P.h('button', { type: 'button' }, em);
-    var ax = P.h('div', { 'class': 'ax' }, rv), svg = P.s('svg', { viewBox: '0 0 520 190', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, ax), lg = P.h('div', { 'class': 'lg num' }, rv);
-    var day0 = now, queue = [], cur = null, flipped = false, out = false, lastRated = null, hist = [];
-    var XM = 90, AW = 520; function X(d) { return 22 + (AW - 44) * Math.sqrt(Math.min(d, XM) / XM); } function Y(r) { return 50 + (1 - r) / 0.5 * 100; }
-    function build() { queue = deck.filter(function (c) { return curR(c, now) < RET; }).sort(function (a, b) { return curR(a, now) - curR(b, now); }).slice(0, 30); }
-    function plot() {
-      var h = '<line x1="22" x2="' + (AW - 22) + '" y1="' + Y(RET) + '" y2="' + Y(RET) + '" stroke="#141414" stroke-dasharray="3 4" stroke-width="1" vector-effect="non-scaling-stroke"/>';
-      [1, 7, 30, 90].forEach(function (d) { h += '<line x1="' + X(d) + '" x2="' + X(d) + '" y1="160" y2="168" stroke="#141414" vector-effect="non-scaling-stroke"/><text x="' + X(d) + '" y="182" font-size="11" fill="#6A6862" text-anchor="middle">' + d + ' d</text>'; });
-      h += '<line x1="22" x2="' + (AW - 22) + '" y1="160" y2="160" stroke="#141414" vector-effect="non-scaling-stroke"/>';
-      hist.concat(lastRated ? [lastRated] : []).forEach(function (c, i, a) {
-        var lastOne = i === a.length - 1, p = '';
-        for (var d = 0; d <= XM; d += 0.5) { p += (d ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(Math.max(0.5, retr(d, c.s))).toFixed(1); }
-        h += '<path d="' + p + '" fill="none" stroke="' + (lastOne ? (c.g === 1 ? P.red : P.green) : '#CFCCC4') + '" stroke-width="' + (lastOne ? 2 : 1) + '" vector-effect="non-scaling-stroke"/>';
-        if (lastOne) h += '<rect x="' + (X(c.iv) - 4) + '" y="' + (Y(RET) - 4) + '" width="8" height="8" fill="#141414"/>';
+    function choose(){opts.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===choice)))}
+    const flash=$('.ch-flash'),miss=$('.ch-miss'),flip=$('.ch-flip'),good=$('.ch-good'),go=$('.ch-go');
+    const empty=$('.ch-empty'),next=$('.ch-empty button'),chart=$('.ch-recall svg');
+    choose();
+    function focus(node){node.focus({preventScroll:true})}
+    go.onclick=()=>{
+      const [orig,english,phrases]=S[choice];
+      const known=new Set(deck.map(c=>norm(c.en)));
+      $('.ch-intake').hidden=true;$('.ch-result').hidden=false;
+      const rows=$('.ch-phrases');
+      rows.replaceChildren();
+      let marked=english,saved=0;
+      phrases.forEach(([en,zh,ex])=>{
+        const key=norm(en);
+        if(!known.has(key)){saved++;known.add(key);add(en,zh,ex,orig,now)}
+        marked=marked.replace(new RegExp(en.replace(' doing',''),'i'),'<mark>$&</mark>');
+        const row=P.h('div',{},rows);
+        P.h('b',{text:en},row);P.h('span',{lang:'zh-Hans',text:zh},row);P.h('p',{text:ex},row);
       });
-      svg.innerHTML = h;
-      lg.textContent = lastRated ? ({ 1: 'Forgot', 3: 'Good', 4: 'Easy' })[lastRated.g] + ' · back in ' + (lastRated.iv < 10 ? lastRated.iv.toFixed(1) : Math.round(lastRated.iv)) + ' days' : '';
+      el('.ch-orig',orig);$('.ch-en').innerHTML=marked;
+      el('.ch-added',saved?'✓ Saved '+saved+' cards':'Already in deck');
+      if(!cur)build();else render();
+      capture();focus($('.ch-next'));
+    };
+    $('.ch-next').onclick=()=>{
+      choice=(choice+1)%S.length;choose();
+      $('.ch-intake').hidden=false;$('.ch-result').hidden=true;focus(opts[choice]);
+    };
+    $('.ch-jump').onclick=()=>{
+      $('.ch-review').scrollIntoView({block:'start',behavior:P.reduce?'auto':'smooth'});
+      focus(cur?flash:next);
+    };
+    function build(){
+      queue=deck.filter(c=>curR(c,now)<RET).sort((a,b)=>curR(a,now)-curR(b,now)).slice(0,30);
+      index=0;cur=queue[index];revealed=false;render();
     }
-    function face() {
-      fF.textContent = ''; fB.textContent = ''; if (!cur) return;
-      P.h('b', { text: cur.zh, lang: 'zh-Hans' }, fF);
-      P.h('b', { text: cur.en }, fB); P.h('span', { text: cur.zh, lang: 'zh-Hans' }, fB); if (cur.ex) P.h('em', { text: cur.ex }, fB);
-    }
-    function setDrag(x, anim) { dr.style.transition = anim ? 'transform ' + anim : 'none'; dr.style.transform = 'translateX(' + x + 'px) rotate(' + (x / 30) + 'deg)'; dr.style.transformOrigin = 'bottom center'; }
-    function glow(p) { gl.style.opacity = p < 0 ? Math.min(1, -p) : 0; gr.style.opacity = p > 0 ? Math.min(1, p) : 0; }
-    function view() {
-      var dayN = Math.round((now - day0) / DAY);
-      tA.textContent = 'Day ' + dayN; tB.textContent = cur ? (queue.indexOf(cur) + 1) + ' / ' + queue.length : '';
-      var locked = deck.length < 10;
-      sg.style.display = cur && !locked ? '' : 'none'; em.style.display = cur && !locked ? 'none' : '';
-      if (locked) { eT.textContent = 'Translate a few more sentences'; eS.textContent = 'Review opens at 10 cards. Now ' + deck.length + ' / 10'; eB.style.display = 'none'; }
-      else if (!cur) {
-        var next = Math.min.apply(null, deck.map(function (c) { return c.state === 1 ? c.due : c.made + W[2] * DAY; }));
-        eT.textContent = 'Done for today'; eS.textContent = 'The next card is due in ' + Math.max(1, Math.ceil((next - now) / DAY)) + ' days'; eB.style.display = ''; eB.textContent = 'Skip to that day';
-        eB.onclick = function () { now = Math.max(now + DAY, next + 0.6 * DAY); start(); };
+    function render(){
+      const locked=deck.length<10;
+      demo.current=locked?null:cur;
+      const active=!!cur&&!locked;
+      el('.ch-size',locked?deck.length+' / 10 cards':((now===start?'Today':'Day '+(Math.floor((now-start)/DAY)+1))+' · '+(cur?(index+1)+' / '+queue.length+' due':deck.length+' cards')));
+      flash.hidden=!active;empty.hidden=active;$('.ch-grade').hidden=!active;
+      $('.ch-review').classList.toggle('locked',locked);
+      if(!active){
+        const due=Math.min(...deck.map(c=>c.state===1?c.due:c.made+W[2]*DAY));
+        const delay=Math.max(1,Math.ceil((due-now)/DAY));
+        next.hidden=locked;$('.ch-bits').hidden=!locked;
+        el('.ch-empty strong',locked?'Two cards to go':'Done for today');
+        el('.ch-empty p',locked?'Translate a sentence to unlock review.':'Next review in '+delay+' day'+(delay===1?'':'s')+'.');
+        next.onclick=()=>{now+=delay*DAY;build();if(cur){focus(flash);Studio.show('recall')}};
+      }else{
+        $('.ch-front b').textContent=cur.zh;$('.ch-back b').textContent=cur.en;
+        $('.ch-back span').textContent=cur.zh;$('.ch-back em').textContent=cur.ex;
+        flash.classList.toggle('flipped',revealed);
+        flash.setAttribute('aria-label',revealed?cur.en+' · '+cur.zh+'. '+cur.ex:cur.zh+' · Reveal answer');
+        good.textContent=revealed?'Good →':'Easy →';flip.textContent=revealed?'Hide':'Reveal';
       }
-      plot();
+      graph();
     }
-    function start() { build(); cur = queue[0] || null; flipped = false; fc.classList.remove('fl'); face(); setDrag(0); glow(0); out = false; view(); }
-    function grade(g) {
-      if (!cur || out) return; out = true;
-      setDrag(g === 1 ? -700 : 700, '.2s ease-in');
-      setTimeout(function () {
-        rate(cur, g, now); if (lastRated) { hist.push(lastRated); if (hist.length > 6) hist.shift(); }
-        lastRated = { s: cur.s, iv: cur.iv, g: g };
-        var i = queue.indexOf(cur); cur = queue[i + 1] || null; flipped = false;
-        fc.style.transition = 'none'; fc.classList.remove('fl'); face(); setDrag(0); void fc.offsetWidth; fc.style.transition = ''; glow(0); out = false; view();
-      }, P.reduce ? 0 : 200);
+    function graph(){
+      const w=Math.max(220,chart.clientWidth),h=94, X=d=>32+(w-49)*Math.sqrt(Math.min(d,90)/90),Y=r=>6+(1-r)*62;
+      chart.setAttribute('viewBox','0 0 '+w+' '+h);
+      chart.replaceChildren();
+      const line=(x1,x2,y1,y2,dash)=>P.s('line',{x1,x2,y1,y2,stroke:'#bdb9b0','stroke-dasharray':dash||'none'},chart);
+      line(32,w-14,Y(RET),Y(RET),'3 5');line(32,w-14,69,69);
+      for(const r of [0,RET])P.s('text',{x:0,y:Y(r)+4,'font-size':11,fill:P.mute,text:Math.round(r*100)+'%'},chart);
+      for(const d of [1,7,30,90])P.s('text',{x:X(d),y:87,'text-anchor':'middle','font-size':12,fill:P.mute,text:d+'d'},chart);
+      const last=history.at(-1);
+      const series=last?history:[{s:W[2],iv:interval(W[2]),g:3}];
+      for(const rec of series){
+        const col=rec!==series.at(-1)?P.hair:!last?P.ink:rec.g===1?P.red:P.green;
+        let path='';
+        for(let i=0;i<=240;i++){
+          const d=90*(i/240)**2,r=retr(d,rec.s);
+          path+=(i?'L':'M')+X(d).toFixed(2)+' '+Y(r).toFixed(2);
+
+        }
+        P.s('path',{d:path,fill:'none',stroke:col,'stroke-width':rec===series.at(-1)?2.25:1.1,'stroke-linecap':'round'},chart);
+        if(rec===series.at(-1)&&rec.iv<=90)P.s('circle',{cx:X(rec.iv),cy:Y(retr(rec.iv,rec.s)),r:4.5,fill:col,stroke:P.card,'stroke-width':2},chart);
+      }
+      const summary=last?({1:'Forgot',3:'Good',4:'Easy'})[last.g]+' · Next in '+(last.iv===1?'1 day':(last.iv<10?last.iv.toFixed(1):Math.round(last.iv))+' days'):'Example · Good';
+      if($('.ch-status b').textContent!==summary)el('.ch-status b',summary);chart.setAttribute('aria-label','Estimated recall over 90 days. '+summary);
     }
-    function flip() { if (cur && !flipped) { flipped = true; fc.classList.add('fl'); } }
-    var moved = false, TH = 90;
-    P.drag(sg, function (dx, e, dy) {
-      if (out) return; if (!moved && Math.abs(dx) < 8) return;
-      if (!moved && Math.abs(dx) <= Math.abs(dy)) return;
-      moved = true; setDrag(dx); glow(cl(dx / TH, -1, 1));
-    }, function (dx) {
-      if (out) return;
-      if (moved && Math.abs(dx) >= TH) { grade(dx < 0 ? 1 : flipped ? 3 : 4); }
-      else { setDrag(0, '.3s cubic-bezier(.2,.9,.4,1.1)'); glow(0); if (!moved) flip(); }
-      moved = false;
-    }, function () { moved = false; });
-    sg.addEventListener('keydown', function (e) {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); grade(flipped ? 3 : 4); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); grade(1); }
-    });
-    subs.push(function () { if (!cur) start(); else view(); });
-    new ResizeObserver(function () { AW = Math.max(240, ax.clientWidth); svg.setAttribute('viewBox', '0 0 ' + AW + ' 190'); plot(); }).observe(ax);
-    start();
+    function reveal(){
+      if(leaving||flash.hidden)return;
+      revealed=!revealed;render();Studio.show(revealed?'reveal':'recall');
+    }
+    function move(dx,animate=false){
+      flash.style.transition=animate?'transform .21s ease,opacity .18s ease':'none';
+      flash.style.transform='translateX('+dx+'px) rotate('+(P.reduce?0:dx/28)+'deg)';
+      flash.style.opacity=leaving?'0':'1';
+      const glow=Math.min(1,Math.abs(dx)/92);
+      flash.style.setProperty('--edge',dx<0?P.red:P.green);
+      flash.style.setProperty('--strength',leaving||!dx?0:glow);
+      miss.classList.toggle('hot',dx<-25);good.classList.toggle('hot',dx>25);
+    }
+    function grade(g){
+      if(leaving||flash.hidden||!cur)return;
+      leaving=true;demo.last=cur;demo.grade=g;
+      const inside=$('.ch-grade').contains(document.activeElement)||document.activeElement===flash;
+      move((g===1?-1:1)*flash.clientWidth*.8,true);Studio.show(g===1?'forgot':'good');
+      setTimeout(()=>{
+        rate(cur,g,now);history.push({iv:cur.iv,s:cur.s,g});if(history.length>7)history.shift();
+        cur=queue[++index];revealed=false;leaving=false;
+        flash.classList.add('instant');move(0);render();
+        void flash.offsetWidth;flash.classList.remove('instant');
+        if(!cur&&inside)focus(next);
+      },P.reduce?0:200);
+    }
+    const right=()=>grade(revealed?3:4);
+    miss.onclick=()=>grade(1);good.onclick=right;flip.onclick=reveal;
+    let drag=null,ignore=false;
+    flash.onclick=e=>{if(!ignore||!e.detail)reveal()};
+    flash.onkeydown=e=>{
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();if(e.key==='ArrowLeft')grade(1);else right();
+      }
+    };
+    flash.onpointerdown=e=>{
+      if(!e.isPrimary||e.button||leaving)return;
+      ignore=false;drag={x:e.clientX,y:e.clientY,id:e.pointerId};flash.setPointerCapture(e.pointerId);
+    };
+    flash.onpointermove=e=>{
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x;
+      if(!ignore&&Math.abs(dx)>Math.max(7,Math.abs(e.clientY-drag.y)))ignore=true;
+      if(ignore)move(P.clamp(dx,-flash.clientWidth,flash.clientWidth));
+    };
+    flash.onpointerup=e=>{
+      if(drag?.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x;drag=null;
+      if(ignore&&Math.abs(dx)>Math.min(86,flash.clientWidth*.23)){if(dx<0)grade(1);else right()}
+      else move(0,true);
+    };
+    flash.onpointercancel=()=>{drag=null;move(0,true)};
+    for(let i=0;i<10;i++)P.h('i',{},$('.ch-bits'));
+    new ResizeObserver(graph).observe(chart);build();
   });
 })();
