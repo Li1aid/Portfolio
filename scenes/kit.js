@@ -279,10 +279,10 @@ window.MiniKit=(()=>{
     geo.setIndex(index);
     return geo;
   }
-  const editions={
-    colab:['01','COLAB'],gyn:['02','GYN RESEARCH'],chunks:['03','CHUNKS'],
-    portfolio:['04','PORTFOLIO'],anno:['05','ANNO'],vivid:['06','VIVIDXPERIENCE'],
-    whisper:['07','WHISPER FIELD'],investment:['08','INVESTMENT'],lightwell:['09','LIGHTWELL']
+  const plaqueNames={
+    lightwell:'LIGHTWELL',vivid:'VIVIDXPERIENCE',whisper:'WHISPER FIELD',
+    anno:'ANNO',colab:'COLAB',gyn:'GYN RESEARCH',
+    chunks:'CHUNKS',portfolio:'PORTFOLIO',investment:'INVESTMENT'
   };
   // A shadow is inset below the perimeter, so it follows the diorama through
   // a full turn and doesn't draw a grey outline around the objects above.
@@ -317,17 +317,16 @@ window.MiniKit=(()=>{
     layer(.164,.026,-.457,.37,.009,brass);
     layer(.327,.053,-.482,.305,.017,rubber);
     root.add(bed(T,w,d));
-    const [number,name]=editions[id];
-    const width=1.106+name.length*.116, z=d/2, y=-.295;
+    const name=plaqueNames[id];
+    const width=.842+name.length*.116, z=d/2, y=-.295;
     const badge=(a,h,depth,m,at)=>put(new T.RoundedBoxGeometry(a,h,depth,3,.025),m,0,y,at);
     badge(width+.053,.327,.065,rubber,z-.026);
     badge(width,.294,.05,satin,z+.021);
-    // Screen-print the number and stamp the enamel square.
+    // Screen-print the name and stamp the enamel square.
     const label=document.createElement('canvas');label.height=112;label.width=Math.round(width*400);
     const c=label.getContext('2d');c.scale(400,400);c.translate(width/2,.14);c.textBaseline='middle';
-    const word=number+'   '+name;
     c.scale(.001,.001);c.font='680 143px "Inter Tight",Arial,sans-serif';c.letterSpacing='13px';
-    c.fillStyle='#24231f';c.textAlign='center';c.fillText(word,69,5,1000*(width-.635));
+    c.fillStyle='#24231f';c.textAlign='center';c.fillText(name,76,5,1000*(width-.726));
     c.fillStyle=enamel||(['colab','anno','vivid','whisper','lightwell'].includes(id)?'#2247c9':'#d9412c');
     c.fillRect(-width*500+277,-51,99,99);
     const lettering=new T.CanvasTexture(label);
@@ -489,7 +488,7 @@ window.MiniKit=(()=>{
     'scenes/colab.js':'d9e9816b7f',
     'scenes/gyn.js':'c141d6985a',
     'scenes/chunks.js':'b14f36d975',
-    'scenes/portfolio.js':'59ec4574f5',
+    'scenes/portfolio.js':'f4c229e739',
     'scenes/anno.js':'7c62d11d84',
     'scenes/vivid.js':'eb08fa8358',
     'scenes/whisper.js':'c5ea767dc7',
@@ -500,24 +499,24 @@ window.MiniKit=(()=>{
     'model/ANNO.glb.gz':'2880e35018',
     'model/Vivid.glb':'72aef67a0d',
     'model/Vivid.glb.gz':'786a283d1b',
-    'Assets/mini/colab.webp':'75f1466434',
-    'Assets/mini/gyn.webp':'24fdbe8cae',
-    'Assets/mini/chunks.webp':'9e5cb60162',
-    'Assets/mini/portfolio.webp':'428814bb44',
-    'Assets/mini/anno.webp':'6a044b66a2',
-    'Assets/mini/vivid.webp':'764736ada2',
-    'Assets/mini/whisper.webp':'3193517d3a',
-    'Assets/mini/lightwell.webp':'3cf2eb3b9e',
-    'Assets/mini/investment.webp':'39748957cc',
-    'Assets/mini/thumb/colab.webp':'7db3f43574',
-    'Assets/mini/thumb/gyn.webp':'149cce3e57',
-    'Assets/mini/thumb/chunks.webp':'fd888eed34',
-    'Assets/mini/thumb/portfolio.webp':'31540d480e',
-    'Assets/mini/thumb/anno.webp':'af61f48258',
-    'Assets/mini/thumb/vivid.webp':'ecd775cd90',
-    'Assets/mini/thumb/whisper.webp':'c2087833bd',
-    'Assets/mini/thumb/lightwell.webp':'6a517745bd',
-    'Assets/mini/thumb/investment.webp':'de91be003e'
+    'Assets/mini/colab.webp':'4fcb07b42a',
+    'Assets/mini/gyn.webp':'fa927207e6',
+    'Assets/mini/chunks.webp':'9bc3789ade',
+    'Assets/mini/portfolio.webp':'0b335bcb0c',
+    'Assets/mini/anno.webp':'0bcb661fcb',
+    'Assets/mini/vivid.webp':'f205f58283',
+    'Assets/mini/whisper.webp':'7253e206cd',
+    'Assets/mini/lightwell.webp':'4a66484e76',
+    'Assets/mini/investment.webp':'aa88e4d32b',
+    'Assets/mini/thumb/colab.webp':'1dd82dcba7',
+    'Assets/mini/thumb/gyn.webp':'f07ad3f672',
+    'Assets/mini/thumb/chunks.webp':'779707c4e9',
+    'Assets/mini/thumb/portfolio.webp':'f44d09495d',
+    'Assets/mini/thumb/anno.webp':'f5c9c819e9',
+    'Assets/mini/thumb/vivid.webp':'906f73dbfd',
+    'Assets/mini/thumb/whisper.webp':'e072524382',
+    'Assets/mini/thumb/lightwell.webp':'f462832b43',
+    'Assets/mini/thumb/investment.webp':'b06c61c6f9'
   };
   const asset=path=>{
     const embedded=window.StudioAssets?.[path];

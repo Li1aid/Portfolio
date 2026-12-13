@@ -2,7 +2,7 @@
    Always show the same miniature, including during loading or context loss. */
 const Gallery=(()=>{
   'use strict';
-  const keys=['start','colab','gyn','chunks','portfolio','anno','vivid','whisper','investment','lightwell','contact'];
+  const keys=['start','lightwell','vivid','whisper','anno','colab','gyn','chunks','portfolio','investment','contact'];
   const projects=new Set(keys.slice(1,-1));
   const monitor=window!==parent&&new URLSearchParams(location.search).get('view')==='timeline';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');

@@ -211,8 +211,8 @@ window.MiniProjects.portfolio=function (T,Kit) {
   vx(counter,ink,0,0,.057,.905,.264,.06,.023);
   const number=texture(316,80,()=>{});
   print(counter,number,0,0,.091,.864,.219);
-  const labels=['CoLab','Gyn','Chunks','Portfolio','ANNO','Vivid','Whisper','Invest','Lightwell'];
-  const colors=[cobalt,vermilion,vermilion,vermilion,cobalt,cobalt,cobalt,vermilion,cobalt];
+  const labels=['Lightwell','Vivid','Whisper','ANNO','CoLab','Gyn','Chunks','Portfolio','Invest'];
+  const colors=[cobalt,cobalt,cobalt,cobalt,cobalt,vermilion,vermilion,vermilion,vermilion];
   const lastFrame=labels.length-1,step=408/labels.length;
   let logged=-1;
   function mark(index){

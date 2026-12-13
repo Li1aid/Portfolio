@@ -33,12 +33,11 @@
       </div>`;
     const $=s=>root.querySelector(s);
     const labels=['Opening',...[...document.querySelectorAll('.cs-run a')].map(a=>a.getAttribute('aria-label')),'Contact'];
-    labels[6]='vividXperience';labels[7]='Whisper Field';
     const stage=$('.ts-screen'),range=$('input'),toggle=$('.ts-action'),items=[...root.querySelectorAll('dd')];
     const prev=$('.ts-step button'),next=$('.ts-step button:last-child');
     const pic=P.h('iframe',{tabindex:'-1','aria-hidden':'true',title:'Homepage timeline',inert:'',scrolling:'no'},stage);
     const dest=location.protocol==='file:'?'*':location.origin;
-    let v=.5,idx=5,playing=false,loaded=false,visible=false,stop=5;
+    let v=.5,idx=labels.indexOf('ANNO'),playing=false,loaded=false,visible=false,stop=idx;
     function send(data={}){
       if(loaded)pic.contentWindow.postMessage({type:'timeline:seek',visible:visible&&!root.hidden,...data},dest);
     }
