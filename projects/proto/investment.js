@@ -1,5 +1,4 @@
-/* The figures are an isolated example. There is no connection to a broker,
-   market feed, statement or production dashboard. */
+/* Portfolio demo with fixed prices and exchange rates. */
 P.mount('proto',root=>{
   'use strict';
     const H = [
@@ -28,7 +27,7 @@ P.mount('proto',root=>{
           <div><span>Invested</span><b></b><strong></strong></div>
         </div>
         <div class="iv-totals">
-          <div><span>Total pool</span><b></b></div>
+          <div><span>Total</span><b></b></div>
           <div><span>Cash left</span><b></b></div>
           <div><span>Open P&amp;L</span><b></b></div>
         </div>
@@ -79,7 +78,7 @@ P.mount('proto',root=>{
       if(delta<0&&h.q===0||delta>0&&delta*h.px*fx[h.c]>free+.00001)return;
       if(delta>0)h.cost=(h.q*h.cost+delta*h.px)/(h.q+delta);
       h.q=Math.max(0,h.q+delta);
-      display(h.s+' · '+h.q.toLocaleString('en-AU')+(i===4?' g':'')+' · '+pct(cash(h))+' of pool');
+      display(h.s+' · '+h.q.toLocaleString('en-AU')+(i===4?' g':'')+' · '+pct(cash(h)));
       Studio.show('pool');
     }
     inc.onclick=()=>adjust(h.lot);dec.onclick=()=>adjust(-h.lot);
@@ -110,10 +109,10 @@ P.mount('proto',root=>{
       const h=H[i],amt=cash(h);
       num.textContent=h.q.toLocaleString('en-AU');value.textContent=amount(amt);weight.textContent=pct(amt);
       dec.disabled=h.q===0;inc.disabled=free+.00001<h.lot*h.px*fx[h.c];
-      inc.title=inc.disabled?'Insufficient sample cash':'Add '+h.lot.toLocaleString('en-AU')+' for '+amount(h.lot*h.px*fx[h.c]);
+      inc.title=inc.disabled?'Insufficient cash':'Add '+h.lot.toLocaleString('en-AU')+' for '+amount(h.lot*h.px*fx[h.c]);
     });
     chooser.forEach((b,i)=>b.setAttribute('aria-pressed',String(names[i]===currency)));
-    const note=currency==='CNY'?'Adjust quantities with − and +.':'Sample rate · 1 '+currency+' = '+fx[currency].toFixed(2)+' CNY';
+    const note=currency==='CNY'?'':'1 '+currency+' = '+fx[currency].toFixed(2)+' CNY';
     $('.iv-help span').textContent=status||note;
     Studio.paint();
   }
@@ -129,11 +128,14 @@ P.mount('proto',root=>{
     const n=Math.sin((2026*372+5*31+d)*12.9898)*43758.5453;
     return (n-Math.floor(n)-.44)*2600;
   }
+  function showDay(d){
+    const val=dayValue(d);
+    $('.iv-summary').textContent=d+' May · '+(val===null?'Weekend':signed(val));
+  }
   function selectDay(d){
     model.day=d;model.highlight=true;
     for(const b of root.querySelectorAll('[data-day]'))b.setAttribute('aria-pressed',String(+b.dataset.day===d));
-    const val=dayValue(d);
-    $('.iv-summary').textContent=d+' May · '+(val===null?'Weekend':signed(val))+' · Sample history';
+    showDay(d);
     Studio.show('calendar');Studio.paint();
   }
   function calendar(){
@@ -151,8 +153,7 @@ P.mount('proto',root=>{
       if(v!==null)P.h('span',{text:signed(v)},btn);
       btn.onclick=()=>selectDay(day);
     }
-    const v=dayValue(model.day);
-    $('.iv-summary').textContent=model.day+' May · '+(v===null?'Weekend':signed(v))+' · Sample history';
+    showDay(model.day);
   }
   cal.onclick=()=>{month=!month;calendar();Studio.show('calendar')};
   display();calendar();

@@ -1,4 +1,4 @@
-/* A reversible instrument for the site's One Pool prototype. No market data is fetched. */
+/* Allocation dial with a calendar on the reverse. */
 window.MiniProjects.investment=function(T,Kit){
   'use strict';
   const C=Kit.palette;
@@ -30,7 +30,7 @@ window.MiniProjects.investment=function(T,Kit){
     });
     return print(p,map,x,y,z,w,h);
   };
-  // Sample quantities, prices and rates are the same as in projects/proto/investment.js.
+  // Initial holdings match projects/proto/investment.js.
   const pool=100000;
   const markets=[
     {name:'USD',mark:'US$',ink:C.silver,led:C.pearl,value:10*140*7.1},
@@ -197,7 +197,6 @@ window.MiniProjects.investment=function(T,Kit){
   needle.moveTo(-.085,1.985);needle.lineTo(.085,1.985);needle.lineTo(0,1.709);needle.closePath();
   mesh(pointer,marker,new T.ExtrudeGeometry(needle,{depth:.022,bevelEnabled:false}),0,0,.552);
 
-  // On the obverse the figure is a share of the sample pool, never a live quote.
   const readoutMap=texture(512,512,()=>{});
   print(forward,readoutMap,0,0,.464,2.29,2.29);
   function digits(index){
@@ -205,13 +204,12 @@ window.MiniProjects.investment=function(T,Kit){
     const c=image.getContext('2d'),w=image.width;
     const m=index?markets[index-1]:{name:'Invested',value:invested};
     c.clearRect(0,0,w,image.height);
-    c.textAlign='center';c.fillStyle=C.silver;
-    c.font='530 48px "Inter Tight",Arial';c.fillText('Sample pool',w/2,142);
-    c.fillStyle=C.porcelain;c.font='590 142px "Inter Tight",Arial';c.fillText(pct(m.value),w/2,300,w-69);
-    c.fillStyle=C.paper;c.font='550 65px "Inter Tight",Arial';c.fillText(m.name,w/2,401);
+    c.textAlign='center';
+    c.fillStyle=C.porcelain;c.font='590 142px "Inter Tight",Arial';c.fillText(pct(m.value),w/2,263,w-69);
+    c.fillStyle=C.paper;c.font='550 65px "Inter Tight",Arial';c.fillText(m.name,w/2,361);
     readoutMap.needsUpdate=true;
   }
-  // Reverse face: same deterministic gain/loss calendar as the sample prototype.
+  // Reverse face uses the same dates as the dashboard.
   const down=mat(C.slate,.43,.18,{emissive:C.slate,emissiveIntensity:.16});
   const up=mat(C.silver,.45,.16);
   disk(back,face,.35,1.979,.079);
@@ -226,8 +224,7 @@ window.MiniProjects.investment=function(T,Kit){
     screw(back,platinum,carbon,sin(a)*1.744,cos(a)*1.744,.402,.065,'z',-a);
   }
   tx(back,'Daily P&L',0,1.441,.414,2.161,.492);
-  tx(back,'May 2026',0,-1.275,.414,1.62,.342);
-  tx(back,'Sample',0,-1.582,.416,1.149,.225,C.fog,477);
+  tx(back,'May 2026',0,-1.36,.414,1.62,.342);
   const square=.375, top=.67, dates=[];
   const weekdays=texture(698,64,(c,w,h)=>{
     c.fillStyle=C.silver;c.font='620 38px "Inter Tight",Arial';c.textAlign='center';
@@ -267,8 +264,7 @@ window.MiniProjects.investment=function(T,Kit){
     box(selected,marker,sign*square/2,0,.46,.039,square,.013);
     box(selected,marker,0,sign*square/2,.46,square,.039,.013);
   }
-  // Four currencies share the same physical scale. Each stack represents its
-  // fraction of the sample pool. Unassigned cash is hatched on the dial.
+  // Coin stacks share a scale. Hatching marks cash on the dial.
   const vault=group(stage,2.625,0,-1.282);
   shadow(stage,2.571,.122,-1.235,5.347,3.02,.95);
   body(vault,graphite,0,.266,0,4.585,.294,2.036,.136);
@@ -632,5 +628,5 @@ window.MiniProjects.investment=function(T,Kit){
     selected.position.set((k%7-3)*square,top-floor(k/7)*square,0);
     compose(views,action,dt,still,x,progress,overview);
   }
-  return {scene,camera,orbitCenter,animated:()=>animating,actions:[['pool','One pool'],['currency','Currencies'],['calendar','P&L calendar']],update};
+  return {scene,camera,orbitCenter,animated:()=>animating,actions:[['pool','Allocation'],['currency','Currencies'],['calendar','P&L calendar']],update};
 };
