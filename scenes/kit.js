@@ -143,6 +143,72 @@ window.MiniKit=(()=>{
         `);
     };
   }
+  // RoundedBoxGeometry expands each face into triangles to bevel the edges.
+  // Restore the box's per-face grid afterwards. Keep separate normal and UV
+  // seams across faces, with one reusable remap for each subdivision level.
+  const boxGrids=new Map();
+  function rounded(T,w,h,d,n,r){
+    const shape=new T.RoundedBoxGeometry(w,h,d,n,r);
+    if(shape.index)return shape;
+    let grid=boxGrids.get(n);
+    if(!grid){
+      const steps=n*2+1;
+      const ref=new T.BoxGeometry(1,1,1,steps,steps,steps);
+      const indices=ref.index.array;
+      const from=new Uint32Array(ref.attributes.position.count);
+      for(let i=0;i<indices.length;i++)from[indices[i]]=i;
+      grid={indices,from};boxGrids.set(n,grid);
+      ref.dispose();
+    }
+    const {indices,from}=grid;
+    if(indices.length!==shape.attributes.position.count)return shape;
+    for(const [name,attr] of Object.entries(shape.attributes)){
+      const size=attr.itemSize;
+      const data=new Float32Array(size*from.length);
+      for(let i=0;i<from.length;i++){
+        const src=from[i]*size;
+        for(let j=0;j<size;j++)data[i*size+j]=attr.array[src+j];
+      }
+      shape.setAttribute(name,new T.BufferAttribute(data,size));
+    }
+    shape.setIndex(new T.BufferAttribute(indices,1));
+    return shape;
+  }
+  // Keep the indices on cylinders, tubes and spheres. A mixed batch needs
+  // a linear index only on the pieces that came without one.
+  function transformed(T,o,indexed){
+    o.updateMatrix();
+    const g=o.geometry.clone().applyMatrix4(o.matrix);
+    if(indexed&&!g.index){
+      const n=g.attributes.position.count;
+      const ids=n<65536?new Uint16Array(n):new Uint32Array(n);
+      for(let i=0;i<n;i++)ids[i]=i;
+      g.setIndex(new T.BufferAttribute(ids,1));
+    }
+    return g;
+  }
+  // Use vertex colours for small painted castings. Normals and all indexed
+  // vertices are preserved. Only independent, static meshes belong here.
+  function tintBatch(T,parent,finish,accept=()=>true){
+    const parts=parent.children.filter(o=>o.isMesh&&!o.children.length&&o.material.color&&!o.material.map&&accept(o.material));
+    if(!parts.length)return;
+    const geos=parts.map(o=>{
+      const geo=transformed(T,o,true);
+      const size=geo.attributes.position.count;
+      const color=new T.BufferAttribute(new Float32Array(size*3),3);
+      const {r,g,b}=o.material.color;
+      for(let j=0;j<size;j++)color.setXYZ(j,r,g,b);
+      geo.setAttribute('color',color);geo.deleteAttribute('uv');
+      return geo;
+    });
+    const shape=T.mergeGeometries(geos,false);
+    for(const geo of geos)geo.dispose();
+    if(!shape)return;
+    parent.remove(...parts);
+    const piece=new T.Mesh(shape,finish);parent.add(piece);
+    return piece;
+  }
+
   function configure(renderer){
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=window.THREE.PCFShadowMap;
@@ -276,17 +342,16 @@ window.MiniKit=(()=>{
     return root;
   }
 
-  function studio(T,opts={}){
-    const {id,top,yaw=-.39,elevation=.43,span=13.1,target=1.64}=opts;
-    const scene=new T.Scene(), camera=new T.OrthographicCamera(-span/2,span/2,span/3.1,-span/3.1,.05,100);
+  // ANNO keeps its individually matched photographic camera and lights,
+  // while sharing the same bench of geometry and finishing tools.
+  function parts(T,scene,stage){
     const add=(p,o,x=0,y=0,z=0)=>{(p||scene).add(o);o.position.set(x,y,z);return o};
-    const stage=add(scene,new T.Group());
     const group=(p=stage,x=0,y=0,z=0)=>add(p,new T.Group(),x,y,z);
     const mat=(color,roughness=.4,metalness=.1,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
     const flat=(color,extra={})=>new T.MeshBasicMaterial({color,...extra});
     const mesh=(p,m,g,x=0,y=0,z=0)=>add(p,new T.Mesh(g,m),x,y,z);
     function box(p,m,x,y,z,w,h,d,r=0,n=2){
-      const g=r>0?new T.RoundedBoxGeometry(w,h,d,n,Math.min(r,Math.min(w,h,d)/2)):new T.BoxGeometry(w,h,d);
+      const g=r>0?rounded(T,w,h,d,n,r):new T.BoxGeometry(w,h,d);
       return mesh(p,m,g,x,y,z);
     }
     function ball(p,m,x,y,z,rx,ry=rx,rz=rx,n=20){
@@ -323,10 +388,8 @@ window.MiniKit=(()=>{
       }
       for(const members of batches.values()){
         if(members.length<2)continue;
-        const geos=members.map(o=>{
-          o.updateMatrix();const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
-          return g.applyMatrix4(o.matrix);
-        });
+        const indexed=members.some(o=>o.geometry.index);
+        const geos=members.map(o=>transformed(T,o,indexed));
         const g=T.mergeGeometries(geos,false);
         geos.forEach(geo=>geo.dispose());
         if(!g)continue;
@@ -335,6 +398,48 @@ window.MiniKit=(()=>{
         parent.remove(...members);
       }return parent;
     }
+    // The dial, optical barrel, editing deck and card dispenser all use
+    // small turned parts. Coordinates describe a local axis through the part.
+    function axial(p,m,x,y,z,r,h,axis='z',segments=24,r0=r){
+      const part=cylinder(p,m,x,y,z,r,r0,h,segments);
+      if(axis==='z')part.rotation.x=Math.PI/2;
+      if(axis==='x')part.rotation.z=-Math.PI/2;
+      return part;
+    }
+    function hoop(p,m,x,y,z,r,wire,axis='z',segments=48,sides=6){
+      const part=mesh(p,m,new T.TorusGeometry(r,wire,sides,segments),x,y,z);
+      if(axis==='y')part.rotation.x=-Math.PI/2;
+      if(axis==='x')part.rotation.y=Math.PI/2;
+      return part;
+    }
+    function screw(p,metal,recess,x,y,z,r,axis='z',twist=.46){
+      // The head sits in a dark countersink. The slot faces the visible side.
+      const sign=axis.startsWith('-')?-1:1;
+      const k=axis.slice(-1);
+      const dx=k==='x'?r*sign:0,dy=k==='y'?r*sign:0,dz=k==='z'?r*sign:0;
+      axial(p,recess,x,y,z,r,.13*r,k,12);
+      axial(p,metal,x+dx*.105,y+dy*.105,z+dz*.105,r*.824,.2*r,k,12);
+      const slot=box(p,recess,x+dx*.213,y+dy*.213,z+dz*.213,r*1.17,r*.199,r*.035);
+      if(k==='y')slot.rotation.x=-Math.PI/2;
+      if(k==='x')slot.rotation.y=Math.PI/2;
+      slot.rotateZ(twist);
+    }
+    function collar(p,m,x,y,z,r,h,axis='x',count=36,depth=.013,thick=.012){
+      for(let j=0;j<count;j++){
+        const a=j*Math.PI*2/count,c=Math.cos(a)*r,s=Math.sin(a)*r;
+        if(axis==='x')box(p,m,x,y+c,z+s,h,depth,thick).rotation.x=a;
+        if(axis==='y')box(p,m,x+s,y,z+c,thick,h,depth).rotation.y=a;
+        if(axis==='z')box(p,m,x+c,y+s,z,depth,thick,h).rotation.z=a;
+      }
+    }
+    return {axial,hoop,screw,collar,mat,flat,mesh,box,group,ball,cylinder,tube,texture,print,shadow,merge};
+  }
+  function studio(T,opts={}){
+    const {id,top,yaw=-.39,elevation=.43,span=13.1,target=1.64}=opts;
+    const scene=new T.Scene(), camera=new T.OrthographicCamera(-span/2,span/2,span/3.1,-span/3.1,.05,100);
+    const add=(p,o,x=0,y=0,z=0)=>{(p||scene).add(o);o.position.set(x,y,z);return o};
+    const stage=add(scene,new T.Group());
+    const tools=parts(T,scene,stage);
     scene.environment=room(T);
     const hemi=new T.HemisphereLight(0xfffdf6,0xb9b2ab,.52);
     scene.add(hemi);
@@ -343,6 +448,9 @@ window.MiniKit=(()=>{
     const rim=add(scene,new T.DirectionalLight(0xe5edff,1.35),5.2,5.7,-5.5);
     const fill=add(scene,new T.DirectionalLight(0xf1f6ff,.24),4,.6,5);
     const plinth=pedestal(T,scene,id,top,10.4,6.4,opts.enamel);
+    // Collapse the base layers that share a finish. Transparent labels and
+    // the soft contact shadow keep their separate draw order.
+    if(id!=='vivid')tools.merge(plinth);
     function view(o={}){
       const az=(o.yaw??yaw)+(o.x||0)*.045+(o.progress||0)*.18;
       const e=o.elevation??elevation,b=o.target??target,w=o.span??span;
@@ -353,16 +461,59 @@ window.MiniKit=(()=>{
         camera.left=-w/2;camera.right=w/2;camera.top=w/3.1;camera.bottom=-w/3.1;camera.updateProjectionMatrix();
       }
     }
+    // Camera moves are described in scene units: heading, pitch, visible width,
+    // height of the subject and the X/Z pivot. Dragging orbits that subject.
+    const orbitCenter=new T.Vector3();
+    let frame;
+    function compose(views,action,dt,still,x,progress,overview=0){
+      const goal=views[action]||views.home;
+      if(!frame||still||!dt)frame=goal.slice();
+      else{
+        const damp=1-Math.exp(-dt*5.15);
+        for(let i=0;i<6;i++){
+          const d=goal[i]-frame[i];
+          frame[i]=Math.abs(d)<.0001?goal[i]:frame[i]+d*damp;
+        }
+      }
+      const fit=i=>frame[i]+overview*(views.home[i]-frame[i]);
+      view({yaw:frame[0],elevation:fit(1),span:fit(2),target:fit(3),x,progress});
+      orbitCenter.set(fit(4),0,fit(5));
+      camera.position.add(orbitCenter);
+    }
+
     view();
-    return {scene,stage,camera,plinth,view,mat,flat,mesh,box,group,ball,cylinder,tube,texture,print,shadow,merge,lights:{hemi,key,rim,fill}};
+    return {scene,stage,camera,plinth,view,compose,orbitCenter,...tools,lights:{hemi,key,rim,fill}};
   }
   const root=new URL('../',document.currentScript.src || location.href);
   const revisions={
+    'scenes/colab.js':'d9e9816b7f',
+    'scenes/gyn.js':'c141d6985a',
+    'scenes/chunks.js':'b14f36d975',
+    'scenes/portfolio.js':'04d8a3c528',
+    'scenes/anno.js':'7c62d11d84',
     'scenes/vivid.js':'eb08fa8358',
+    'scenes/whisper.js':'c5ea767dc7',
+    'scenes/investment.js':'710adf189d',
+    'model/ANNO.glb':'9bc9fb62a3',
+    'model/ANNO.glb.gz':'2880e35018',
     'model/Vivid.glb':'72aef67a0d',
     'model/Vivid.glb.gz':'786a283d1b',
+    'Assets/mini/colab.webp':'75f1466434',
+    'Assets/mini/gyn.webp':'24fdbe8cae',
+    'Assets/mini/chunks.webp':'9e5cb60162',
+    'Assets/mini/portfolio.webp':'8f333a5266',
+    'Assets/mini/anno.webp':'6a044b66a2',
     'Assets/mini/vivid.webp':'764736ada2',
-    'Assets/mini/thumb/vivid.webp':'ecd775cd90'
+    'Assets/mini/whisper.webp':'3193517d3a',
+    'Assets/mini/investment.webp':'efe6e99c27',
+    'Assets/mini/thumb/colab.webp':'7db3f43574',
+    'Assets/mini/thumb/gyn.webp':'149cce3e57',
+    'Assets/mini/thumb/chunks.webp':'fd888eed34',
+    'Assets/mini/thumb/portfolio.webp':'03daa2cbc8',
+    'Assets/mini/thumb/anno.webp':'af61f48258',
+    'Assets/mini/thumb/vivid.webp':'ecd775cd90',
+    'Assets/mini/thumb/whisper.webp':'c2087833bd',
+    'Assets/mini/thumb/investment.webp':'2259c04c6b'
   };
   const asset=path=>{
     const embedded=window.StudioAssets?.[path];
@@ -392,5 +543,5 @@ window.MiniKit=(()=>{
     }
     return loader.loadAsync(asset(path));
   }
-  return {studio,room,asset,loadModel,configure,prepare,pedestal,surface,slab,palette};
+  return {studio,parts,tintBatch,room,asset,loadModel,configure,prepare,pedestal,surface,slab,palette};
 })();

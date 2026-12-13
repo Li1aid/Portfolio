@@ -5,6 +5,24 @@
   const img=area.querySelector('img'),title=hero.querySelector('h1').textContent;
   const nav=document.getElementById('study-actions');
   let action=Studio.action,visible=true;
+  // Keep the same canvas and orbit as the controls enter the viewport. The
+  // desktop zoom only scales the element, never reallocating WebGL on scroll.
+  const room=hero.closest('.workroom');
+  if(room){
+    const wide=matchMedia('(min-width:1140px)');
+    let frame=0,previous=-1;
+    const fit=()=>{
+      frame=0;
+      const value=wide.matches?Math.min(1,Math.max(0,1-scrollY/Math.min(288,innerWidth*.17))):0;
+      if(previous===value)return;
+      previous=value;
+      exhibit.style.setProperty('--grow',value*value*(3-2*value));
+    };
+    const queue=()=>{if(!frame)frame=requestAnimationFrame(fit)};
+    addEventListener('scroll',queue,{passive:true});
+    addEventListener('resize',queue);
+    fit();
+  }
   const select=id=>{
     action=Studio.action=id;
     document.dispatchEvent(new CustomEvent("studio:view",{detail:id}));
@@ -40,7 +58,7 @@
   }).observe(exhibit);
   new ResizeObserver(update).observe(area);
   Studio.refresh=id=>{
-    if(Viewer.open){if(key==='vivid')Viewer.refresh(id);return}
+    if(Viewer.open){if(key==='vivid'||!id)Viewer.refresh(id);return}
     if(id&&id!==action){
       action=id;
       for(const btn of nav.children)btn.setAttribute('aria-pressed',String(id===btn.dataset.action));

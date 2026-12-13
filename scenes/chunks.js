@@ -2,7 +2,7 @@
    One phrase travels from the phone, to the deck, to the other side of a flip. */
 window.MiniProjects.chunks = function (T, Kit) {
   'use strict';
-  const {scene,camera,stage,view,mesh,group,mat,flat,box,ball,cylinder,texture,print,shadow,merge} =
+  const {scene,camera,stage,compose,orbitCenter,screw,hoop,axial,collar,tube,mesh,group,mat,flat,box,ball,cylinder,texture,print,shadow,merge} =
     Kit.studio(T,{id:'chunks',yaw:-.325,elevation:.359,target:1.88,span:13.25});
   const {PI,sin,cos}=Math;
   const graphite=mat(0x252629,.37,.52), gasket=mat(0x111214,.39,.27), rubber=mat(0x363839,.74,.07),
@@ -104,7 +104,8 @@ window.MiniProjects.chunks = function (T, Kit) {
       } else {
         const graded=state>=3,missed=state===5,glow=missed?'#ad3525':'#1f8a70';
         type(c,graded?'Reviewed':'Review',316,104,17,graded?(missed?'#c52e2d':green):blue,650,'right');
-        for(let i=0;i<10;i++)pill(c,21+30*i,132,27,5,2.5,i<=(graded?2:1)?graded?glow:blue:'#cfccc4');
+        const count=totalFor(),space=300/count,index=indexFor(state)??0;
+        for(let i=0;i<count;i++)pill(c,21+space*i,132,space-3,5,2.5,i<=index?(graded?glow:blue):'#cfccc4');
         for(let i=2;i>=0;i--)pill(c,18+8*i,170+10*i,304-16*i,330,20,['#fff','#cfccc4','#e1dfd6'][i]);
         if(graded){
           pill(c,134,223,72,72,36,glow);
@@ -143,9 +144,11 @@ window.MiniProjects.chunks = function (T, Kit) {
   // Create the large Retina artwork on demand. Only the visible map lives on the LCD.
   const results=['Good','Easy','Forgot'];
   const screens=[];
+  const indexFor=state=>state>=3&&demo?.grade?demo.lastIndex:demo?.index;
+  const totalFor=()=>demo?.due||10;
   const rendered=[];
   function screen(n,phrase=selected(n)){
-    const key=phrase.en;
+    const key=phrase.en+'|'+(indexFor(n)??0)+'|'+totalFor();
     if(rendered[n]!==key){
       screens[n]?.dispose();
       screens[n]=phoneArtwork(n,phrase);rendered[n]=key;
@@ -167,7 +170,7 @@ window.MiniProjects.chunks = function (T, Kit) {
   disc(spine,graphite,0,.94,-.046,.73,.138,56);
   disc(spine,titanium,0,.94,-.14,.365,.101,56);
   for(let i=0;i<3;i++)disc(stand,i===1?indicator:titanium,-.18+.18*i,.367,1.4,.037,.014,18);
-  merge(spine);
+
   const phone=group(stand,0,3.04,-.117);phone.rotation.x=-.245;phone.scale.setScalar(.957);
   rounded(phone,titanium,0,0,0,2.64,5.4,.302,.414,.056,10);
   rounded(phone,chamfer,0,0,.111,2.61,5.37,.093,.404,.031,9);
@@ -196,6 +199,58 @@ window.MiniProjects.chunks = function (T, Kit) {
     disc(phone,titanium,a-.051,b+.065,-.463,.032,.006,18);
   }
   disc(phone,porcelain,.257,2.327,-.325,.118,.018);disc(phone,rubber,.251,1.43,-.325,.124,.018);
+  // Magnetic cradle. The support is recessed into the charging pad, so the
+  // phone is still supported when the model is turned all the way around.
+  const nickel=Kit.surface(mat(0xc1c2bd,.324,.719),'brushed');
+  const anodized=Kit.surface(mat(0x48505a,.436,.518),'brushed');
+  const pearl=mat(0xe4e0d2,.284,.288),bushing=mat(0x876c48,.277,.62);
+  for(const s of [-1,1]){
+    const sx=s*.936;
+    box(stand,graphite,sx,.568,.748,.375,.264,.434,.09);
+    box(stand,nickel,sx,.622,.81,.356,.251,.381,.1);
+    box(stand,rubber,sx,.69,.88,.301,.171,.245,.06);
+    screw(stand,titanium,rubber,s*1.389,.528,-.675,.066,'y',s*.715);
+    for(const y of [-1.755,1.797]){
+      for(const d of [-1,1])box(phone,rubber,s*1.288,y,d*.122,.041,.035,.035).rotation.y=-s*d*PI/4;
+    }
+    screw(phone,titanium,gasket,s*.317,-2.708,0,.032,'-y');
+    for(const z of [-.528,.528]){
+      screw(spine,titanium,gasket,s*.442,z-.1,-.145,.061,'-z',s);
+    }
+    for(const x of [.49,.757]){
+      box(stand,rubber,s*x,.319,-1.402,.171,.062,.037,.018,1);
+    }
+  }
+  // Rear hinge, concentric optical barrels, lens highlights and microphone.
+  hoop(spine,nickel,0,.94,-.128,.639,.033,'z',40);
+  hoop(spine,titanium,0,.94,-.194,.318,.019,'z',36);
+  screw(spine,chamfer,graphite,0,.94,-.197,.164,'-z');
+  for(let i=-3;i<=3;i++)box(spine,titanium,i*.118,-.778,-.153,.052,.309,.032,.014,1);
+  for(const [x,y] of [[.838,2.17],[.838,1.568],[.256,1.878]]){
+    hoop(phone,titanium,x,y,-.44,.237,.014,'z',30);
+    hoop(phone,lip,x,y,-.463,.128,.007,'z',26);
+    disc(phone,glassblue,x+.039,y-.058,-.469,.022,.007,10);
+  }
+  disc(phone,gasket,.152,1.283,-.327,.025,.011,12);
+  for(const x of [-.32,0,.32])rounded(stand,gasket,x,.317,-1.408,.251,.102,.026,.05,.008,3);
+  for(const x of [-.32,0,.32])rounded(stand,titanium,x,.317,-1.425,.179,.037,.021,.017,.006,3);
+  // Stitched stone-grey work surface.
+  const desk=group(stage);
+  const felt=Kit.surface(mat(0xc5bbae,.778,.025),'leather');
+  pad(desk,lip,0,.018,0,9.962,.037,5.996,.492,.017);
+  pad(desk,felt,0,.047,0,9.893,.05,5.91,.467,.017);
+  for(const dir of [-1,1]){
+    for(let i=-30;i<=30;i++)box(desk,paper,i*.142,.074,dir*2.811,.088,.004,.012);
+    for(let i=-16;i<=16;i++)box(desk,paper,dir*4.782,.074,i*.144,.012,.004,.085);
+  }
+  merge(desk);
+  // Each component, including its contact shadow, sits on the felt.
+  stage.position.y=.071;desk.position.y=-.071;
+  const statusLamp=flat(0xd2b389);
+  rounded(stand,gasket,0,.379,1.411,.989,.128,.035,.063,.012);
+  rounded(stand,statusLamp,0,.38,1.437,.375,.031,.014,.015,.004);
+  for(const x of [-.334,.334])disc(stand,lip,x,.38,1.435,.024,.015,12);
+  merge(spine);
   merge(phone);merge(stand);
   // A powder-coated steel file, with a curved lip and ten distinct index cards.
   const kraft=Kit.surface(mat(0xbbae95,.63,.03),'paper');
@@ -222,12 +277,19 @@ window.MiniProjects.chunks = function (T, Kit) {
     const book=group(file,0,y,z);
     book.rotation.x=-.163+.016*i;
     const m=i===0||i===4||i===7?[kraft,bluePage,warm][i===7?2:i===4?1:0]:i%2?porcelain:greyPage;
-    rounded(book,m,0,0,0,3.884,1.648,.11,.169,.018,4);
+    rounded(book,m,0,0,0,3.884,1.648,.104,.169,.018,4);
+    for(const u of [-1,1]){
+      const stock=i%2?greyPage:paper;
+      box(book,stock,0,.821,u*.024,3.556,.01,.016);
+      box(book,stock,u*1.89,.273,0,.062,.86,.092);
+    }
     if(i===0||i===4||i===7){
       const k=i===0?0:i===7?2:1,shift=(k-1)*1.18;
       rounded(book,m,shift,.869,0,.964,.317,.099,.121,.018,6);
       const glyph=texture(256,56,c=>caption(c,['A – G','H – P','Q – Z'][k],128,45,44,'#28251f',670));
-      print(book,glyph,shift,.912,.052,.725,.16);
+      rounded(book,lip,shift,.919,.05,.891,.194,.026,.065,.01,3);
+      rounded(book,m,shift,.917,.063,.826,.146,.021,.037,.009,3);
+      print(book,glyph,shift,.915,.077,.666,.149);
     }
     if(i===9){
       const ruled=texture(768,170,c=>{
@@ -237,6 +299,11 @@ window.MiniProjects.chunks = function (T, Kit) {
       });
       print(book,ruled,0,.38,.057,3.702,.807);
     }
+  }
+  // The paper edges stay fixed; only the visible label faces require alpha.
+  for(const book of file.children.slice()){
+    if(!book.isGroup)continue;
+    for(const piece of book.children.slice())if(piece.isMesh&&!piece.material.transparent)file.attach(piece);
   }
   // Scoop in the front panel, like a classic desktop card file.
   const outline=new T.Shape();
@@ -257,6 +324,59 @@ window.MiniProjects.chunks = function (T, Kit) {
     rounded(file,under,dir*1.77,.843,1.332,.041,.51,.012,.021,.004);
     rounded(file,under,dir*1.94,.843,1.332,.041,.51,.012,.021,.004);
   }
+  // Two indexed rollers follow the carriage. The sliding brass stops and
+  // winding springs stay on their rails as a card is raised for review.
+  const rollers=[],followers=[];
+  for(const s of [-1,1]){
+    const x=s*2.18;
+    const axle=group(file,s*2.375,1.256,-.184);
+    rollers.push(axle);
+    axial(file,anodized,s*2.317,1.256,-.184,.349,.087,'x',36);
+    axial(axle,nickel,0,0,0,.272,.124,'x',32);
+    collar(axle,chamfer,0,0,0,.274,.098,'x',34,.021,.021);
+    axial(axle,graphite,s*.076,0,0,.216,.048,'x');
+    hoop(axle,fastener,s*.112,0,0,.167,.02,'x',32);
+    screw(axle,chamfer,gasket,s*.118,0,0,.091,s<0?'-x':'x');
+    box(axle,pearl,s*.115,.139,0,.02,.072,.029);
+    merge(axle);
+    for(const u of [-1,1]){
+      const px=x+s*.139;
+      screw(file,titanium,gasket,px,1.486,u*.927,.062,s<0?'-x':'x',s*u*.893);
+      screw(file,nickel,gasket,s*1.896,.677,u<0?-1.337:1.345,.068,u<0?'-z':'z',.68*u);
+      box(file,anodized,x,1.866,u*.86,.253,.17,.337,.068);
+      box(file,nickel,x,1.964,u*.86,.124,.089,.26,.034);
+      screw(file,titanium,graphite,x,2.015,u*.863,.046,'y',.704*s);
+    }
+    axial(file,titanium,x,1.916,0,.046,1.721);
+    const spring=[];
+    for(let j=0;j<=120;j++){
+      const a=j*PI/5;spring.push([x+.079*cos(a),1.917+.079*sin(a),-.736+j*.00417]);
+    }
+    tube(file,nickel,spring,.016,94,5);
+    const guide=group(file,x,1.916,-.029);
+    followers.push(guide);
+    axial(guide,fastener,0,0,0,.104,.264);
+    for(const z of [-.087,0,.087])hoop(guide,bushing,0,0,z,.106,.011,'z',19);
+    box(guide,nickel,-s*.197,.029,0,.286,.085,.172,.04);
+    box(guide,nickel,-s*.322,-.093,0,.049,.284,.172,.023);
+    merge(guide);
+    for(let j=0;j<14;j++)box(file,titanium,x+s*.141,.678,.065*(j-6.5),.019,j%3?.091:.162,.021);
+    for(let j=0;j<4;j++)box(file,titanium,s*(1.589+.112*j),.931,1.337,.03,.287,.017,.008,1);
+    box(file,lip,1.548*s,1.783,1.261,.641,.058,.087,.028);
+    box(file,rubber,1.548*s,1.821,1.261,.493,.029,.071,.012);
+    for(let j=0;j<7;j++)box(file,gasket,s*(1.122+j*.102),1.296,-1.328,.039,.368,.015,.007,1);
+  }
+  rounded(file,anodized,0,1.236,-1.364,1.482,.846,.143,.164,.032);
+  for(const dir of [-1,1]){
+    for(const y of [1.514,.95])screw(file,chamfer,gasket,dir*.56,y,-1.439,.049,'-z',dir*.591);
+    box(file,fastener,dir*.27,1.344,-1.444,.061,.568,.064,.029);
+  }
+  for(const i of [-1,1])hoop(file,lip,0,1.784+i*.061,-1.198,.199,.022,'y',28);
+  // A captive, spring-loaded register shows the actual grade on the drawer.
+  for(const dir of [-1,1]){
+    box(file,nickel,dir*1.142,.879,1.388,.181,.362,.189,.057);
+    screw(file,fastener,rubber,dir*1.142,.879,1.496,.054);
+  }
   merge(file);
 
   // The reminder side shows Chinese first. A turn reveals the corresponding English.
@@ -267,7 +387,10 @@ window.MiniProjects.chunks = function (T, Kit) {
     const right=front?ink:green;
     c.fillStyle='#c3bbae';c.fillRect(38,404,957,2.5);
     if(front){c.fillStyle='#f2c12e';c.fillRect(41,360,Math.min(848,phrase.zh.length*66),14)}
-    pill(c,21,19,126,13,6.5,right);
+    // Edge registration marks repeat on both sides of the stock.
+    pill(c,21,22,112,12,6,right);
+    for(let j=0;j<4;j++)pill(c,150+18*j,21,7,14,3.5,'#b0a89b');
+    for(let j=0;j<4;j++)pill(c,241+16*j,21,6,14,3,'#d0c8ba');
     speaker(c,940,68,1.91,right);
     if(front){
       fit(c,phrase.en,34,250,126,956,ink,666);
@@ -282,16 +405,35 @@ window.MiniProjects.chunks = function (T, Kit) {
   const front=print(card,cardFace(true,phraseOnCard),0,0,.089,3.903,2.117);
   const back=print(card,cardFace(false,phraseOnCard),0,0,-.089,3.903,2.117);back.rotation.y=PI;
   function writeCard(phrase){
-    if(phrase.en===phraseOnCard.en)return;
+    if(phrase.en===phraseOnCard.en&&phrase.zh===phraseOnCard.zh&&phrase.ex===phraseOnCard.ex)return;
     phraseOnCard=phrase;
     for(const plane of [front,back]){
       plane.material.map.dispose();plane.material.map=cardFace(plane===front,phrase);
     }
   }
+  // Slim metal frame, paper edge and a central pivot with two captive tabs.
+  for(const s of [-1,1]){
+    box(card,chamfer,0,-1.114,.082*s,.793,.119,.064,.028);
+    for(const z of [-1,1])screw(card,titanium,rubber,.287*z,-1.114,.122*s,.03,s<0?'-z':'z',s*z);
+    box(card,fastener,0,-1.169,.084*s,.419,.119,.061,.019);
+    for(const dy of [-1,1])box(card,lip,2.071*s,.761*dy,0,.043,.143,.166,.019);
+    box(card,lip,2.078*s,0,0,.048,1.354,.168,.02);
+    for(let j=-2;j<=2;j++)box(card,anodized,2.104*s,.102*j,0,.012,.032,.094,.005,1);
+  }
+  axial(card,titanium,0,-1.19,0,.146,.074,'y');
+  hoop(card,fastener,0,-1.226,0,.134,.021,'y',28);
+  // Small clasps act as physical page stops. They do not cross the print area.
+  for(const x of [-1.476,1.476]){
+    box(card,nickel,x,1.137,0,.272,.126,.201,.022);
+    for(const s of [-1,1])box(card,titanium,x,1.136,.103*s,.222,.041,.015,.007,1);
+  }
   merge(card);
   // A jointed flip-card stand. A pivot at the middle of the lower edge
   // stays on the axis of the two-sided card through its entire half-turn.
-  const standRoot=new T.Vector3(2.027,2.666,-1.66);
+  const standRoot=new T.Vector3(2.338,2.666,-1.66);
+  const liftCap=group(stage);
+  for(let i=0;i<4;i++)hoop(liftCap,i%2?nickel:lip,0,.036*i,0,.107,.018,'y',18);
+  merge(liftCap);
   const standEnd=new T.Vector3(),upAxis=new T.Vector3(0,1,0),pinDir=new T.Vector3();
   const carrier=group(), socket=cylinder(carrier,graphite,0,0,0,.105,.125,1,24);
   const slide=cylinder(carrier,chamfer,0,0,0,.068,.068,1,24);
@@ -306,6 +448,8 @@ window.MiniProjects.chunks = function (T, Kit) {
     pinDir.subVectors(standEnd,standRoot);
     const length=pinDir.length();pinDir.normalize();
     for(const part of [slide,socket])part.quaternion.setFromUnitVectors(upAxis,pinDir);
+    liftCap.quaternion.copy(socket.quaternion);
+    liftCap.position.copy(standRoot).lerp(standEnd,.54);
     socket.scale.y=.62*length;socket.position.copy(standRoot).lerp(standEnd,.31);
     slide.scale.y=.394*length;slide.position.copy(standRoot).lerp(standEnd,.799);
   }
@@ -336,11 +480,30 @@ window.MiniProjects.chunks = function (T, Kit) {
       }
     });
     print(key,top,0,.43,0,1.054,.813).rotation.x=-PI/2;
+    const band=flat(i===0?0xf9ebde:i===2?0xd4e8de:0x414850);
+    for(const dx of [-1,1]){
+      for(let j=0;j<3;j++)box(key,band,dx*(.287+.077*j),.171,.501,.019,.062,.009);
+      screw(key,titanium,gasket,.61*dx,.101,0,.038,dx===1?'x':'-x');
+    }
+    box(key,band,0,.171,.503,.331,.032,.019,.009,1);
+    merge(key);
     return key;
+  });
+  for(const s of [-1,1]){
+    for(const z of [-.452,.452])screw(keyboard,nickel,gasket,s*2.096,.333,z,.042,'y',s*.568);
+    for(let j=0;j<5;j++)box(keyboard,rubber,s*(1.454+.122*j),.208,.713,.052,.107,.014,.006,1);
+  }
+  rounded(keyboard,gasket,0,.204,.719,1.034,.093,.029,.039,.012);
+  const lampColours=[0xe17759,0xf4ddaa,0x76be9a];
+  const lights=lampColours.map((tint,i)=>{
+    const light=flat(tint);
+    const socket=group(keyboard);
+    rounded(socket,light,(i-1)*.309,.203,.741,.228,.032,.015,.015,.004);
+    return light;
   });
   merge(keyboard);
   const confirm=group(file);
-  const capsule=rounded(confirm,jade,0,0,0,2.853,.794,.187,.395,.077,7);
+  const capsule=rounded(confirm,jade,0,0,0,2.506,.743,.187,.395,.077,7);
   const stamps=results.map((result,i)=>texture(626,165,c=>{
     pill(c,13,13,139,139,69.5,'rgba(255,255,255,.22)');
     if(i===2){
@@ -349,24 +512,34 @@ window.MiniProjects.chunks = function (T, Kit) {
     }else stroke(c,[[48,85],[76,111],[122,55]],16,'white');
     type(c,result,196,125,i===2?108:116,'#fff',670);
   }));
-  const badge=print(confirm,stamps[0],0,0,.098,2.539,.666);
+  const badge=print(confirm,stamps[0],0,0,.098,2.251,.577);
+  let previousCard,animating=true;
   let oldAction='',flip=0,toss=0,review=0,start=0,beforeReveal=false,showPrompt=false;
   const lerp=(a,b,p)=>a+p*(b-a);
-  return {scene,camera,actions:[['capture','Translate'],['recall','Recall'],['reveal','Reveal'],['forgot','← Forgot'],['good','Swipe →']],
+  const views={
+    home:[-.408,.374,13.54,2.089,0,.054],
+    recall:[-.242,.26,6.45,3.816,2.087,-.023],
+    reveal:[-.276,.244,6.384,3.89,2.111,-.055],
+    good:[-.263,.374,13.072,2.247,.141,.112],
+    forgot:[-.225,.368,13.067,2.237,.145,.102]
+  };
+  return {scene,camera,orbitCenter,animated:()=>animating,actions:[['capture','Translate'],['recall','Recall'],['reveal','Reveal'],['forgot','← Forgot'],['good','Swipe →']],
     dispose(){
       // The gallery disposes maps currently on the two meshes.
       for(const map of screens)if(map && map!==lcd.material.map)map.dispose();
       for(const map of stamps)if(map!==badge.material.map)map.dispose();
     },
-    update({time=0,dt=0,x=0,y=0,progress=0,action='home',near=false,still=false}={}){
+    update({time=0,overview=0,dt=0,x=0,y=0,progress=0,action='home',near=false,still=false}={}){
       const home=action==='home', recall=action==='recall', good=action==='good',missed=action==='forgot',grade=good||missed;
       if(time<start)start=time; // A cached scene can be rebound with a fresh clock.
-      if(oldAction!==action){
+      if(oldAction!==action||grade&&demo?.last!==previousCard){
+        previousCard=demo?.last;
         if(grade)beforeReveal=oldAction==='recall'||showPrompt&&!still&&time-start<.72;
         showPrompt=action==='reveal'&&oldAction!=='recall';
         start=time;oldAction=action;
       }
       const age=time-start, tiny=still?0:1, ease=still||!dt?1:1-Math.exp(-dt*7.55);
+      animating=age<1.9||home&&near;
       const hint=home&&near&&tiny&&age>.99 && sin((age-.99)*1.2)>.21;
       const prompt=recall||hint||showPrompt&&tiny&&age<.72;
       if(grade&&demo?.grade)beforeReveal=demo.grade===4;
@@ -384,22 +557,30 @@ window.MiniProjects.chunks = function (T, Kit) {
       toss=lerp(toss,done?(missed?-1:1):0,ease);
       review=lerp(review,+(feature>0),ease);
       const arc=sin(flip*PI);
-      const float=tiny*.018*sin(time*1.91);
+      const lift=sin(PI*Math.min(1,age/.63))*tiny;
+      const feed=.263*lift+.068*review+.07*Math.abs(toss);
+      followers.forEach(stop=>stop.position.z=-.064+feed);
+      rollers.forEach(knob=>knob.rotation.x=-feed*2.44+.716*flip);
+      statusLamp.color.set(0xf4cb7c).multiplyScalar(.794+tiny*.157*cos(time*1.814));
+      const float=tiny*.009*sin(time*1.91)+.122*lift;
       const tray=Math.abs(toss);
-      card.position.set(1.891+.592*toss-.103*review,4.226+float+.231*tray-.06*toss+.116*arc,-.36+.47*review+.256*arc+.653*tray);
+      card.position.set(1.891+.592*toss-.103*review,4.289+float+.272*tray-.011*toss+.219*arc,-.36+.47*review+.256*arc+.653*tray);
       const q=-.227+x*.091-.069*review;
       card.rotation.set(-.193+.035*y,q+PI*flip,-.123+.125*review-.146*toss+tiny*.015*sin(time*1.32),'ZXY');
       support();
       confirm.visible=tray>.015;
       if(confirm.visible){
-        confirm.scale.setScalar(tray*.914);confirm.position.set(0,.865,1.55);
-        confirm.rotation.x=-.046*(1-tray);
+        confirm.scale.set(.844,.771*tray,.621);confirm.position.set(0,.865,1.544);
+        confirm.rotation.x=-.18*(1-tray);
+
       }
       const since=showPrompt&&age>=.72?age-.72:age;
       const hit=still?.12:since<.6?.153*sin(PI*since/.6):0;
       keys[0].position.y=.374-(missed?hit:0);
       keys[1].position.y=.374-((recall||action==='reveal')?hit:0);
       keys[2].position.y=.374-(good?hit:0);
-      view({x,progress,yaw:-.46+.19*review-.052*tray,elevation:.39-.046*review,target:1.869+.114*review+.186*tray,span:13.75-.289*review+.406*Math.abs(progress)});
+      const pressed=missed?0:good?2:recall||action==='reveal'?1:-1;
+      for(let i=0;i<3;i++)lights[i].color.set(lampColours[i]).multiplyScalar(i===pressed?1.31:.355);
+      compose(views,action,dt,still,x,progress,overview);
     }};
 };

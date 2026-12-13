@@ -91,6 +91,7 @@ P.mount('proto',root=>{
     for(const h of H){held+=cash(h);cost+=h.q*h.cost*fx[h.c];byCode[h.c]+=cash(h)}
     free=Math.max(0,total-held);
     const allocation={...byCode,Cash:free};
+    model.goldGrams=H.find(h=>h.s==='AU9999').q;
     if(JSON.stringify(model.values)!==JSON.stringify(allocation)){model.values=allocation;model.rev++}
     const pnl=held-cost;
     const totals=root.querySelectorAll('.iv-totals b');

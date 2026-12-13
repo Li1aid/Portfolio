@@ -130,6 +130,7 @@
     function render(){
       const locked=deck.length<10;
       demo.current=locked?null:cur;
+      demo.index=locked?0:index;demo.due=locked?0:queue.length;
       const active=!!cur&&!locked;
       el('.ch-size',locked?deck.length+' / 10 cards':((now===start?'Today':'Day '+(Math.floor((now-start)/DAY)+1))+' · '+(cur?(index+1)+' / '+queue.length+' due':deck.length+' cards')));
       flash.hidden=!active;empty.hidden=active;$('.ch-grade').hidden=!active;
@@ -189,7 +190,7 @@
     }
     function grade(g){
       if(leaving||flash.hidden||!cur)return;
-      leaving=true;demo.last=cur;demo.grade=g;
+      leaving=true;demo.lastIndex=index;demo.last=cur;demo.grade=g;
       const inside=$('.ch-grade').contains(document.activeElement)||document.activeElement===flash;
       move((g===1?-1:1)*flash.clientWidth*.8,true);Studio.show(g===1?'forgot':'good');
       setTimeout(()=>{

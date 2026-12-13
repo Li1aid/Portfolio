@@ -143,6 +143,7 @@
         btn.setAttribute('aria-pressed',String(pinned.has(key)));
       }
       const [en,ch,desc]=T[last];
+      grid.effects=Object.keys(buttons).filter(key=>pinned.has(key)||hover===key);
       grid.term=[en,ch];grid.kerning=pinned.has('k')||hover==='k';
       grid.version=(grid.version||0)+1;Studio.paint();
       const title=$('.co-definition h4');

@@ -4,6 +4,7 @@ const Gallery=(()=>{
   'use strict';
   const keys=['start','colab','gyn','chunks','portfolio','anno','vivid','whisper','investment','contact'];
   const projects=new Set(keys.slice(1,-1));
+  const monitor=window!==parent&&new URLSearchParams(location.search).get('view')==='timeline';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=n=>Math.max(0,Math.min(1,n));
   const ease=n=>clamp(n)**2*(3-2*clamp(n));
@@ -63,7 +64,7 @@ const Gallery=(()=>{
     entry.dispose?.();
   }
   function trim(){
-    const compact=constrained||document.documentElement.classList.contains('timeline-monitor');
+    const compact=constrained||monitor;
     const limit=compact?2:matchMedia('(max-width:700px)').matches?3:4;
     for(const [id,model] of cache){
       if(cache.size<=limit)break;
@@ -104,7 +105,7 @@ const Gallery=(()=>{
       cache.delete(key);cache.set(key,next);
     }
     if(area!==surface){clearMotion();surface=area}
-    if(action!==feature)wakeUntil=performance.now()+1350;
+    if(!last||action!==feature)wakeUntil=performance.now()+1350;
     action=feature||'home';
   }
   const constrained=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
@@ -150,7 +151,9 @@ const Gallery=(()=>{
   }
   function schedule(){
     if(frame||!available()||reduced.matches)return;
-    if(current.animated&&!current.animated()&&!moving()&&performance.now()>=wakeUntil)return;
+    // The read-only timeline inside the editing desk advances via display().
+    // Paused instruments are woken by actions, drag and prototype edits.
+    if((monitor||current.animated&&!current.animated())&&!moving()&&performance.now()>=wakeUntil)return;
     frame=requestAnimationFrame(t=>{frame=0;render(t)});
   }
   function invalidate(){
@@ -174,8 +177,12 @@ const Gallery=(()=>{
     const blend=1-Math.exp(-delta*10.7);x+=(tx-x)*blend;y+=(ty-y)*blend;
     const {scene,camera,key}=current;
     try{
+      // Move from the detail to the whole object as its far side comes into
+      // view. Preserve the active mechanism and return to it on the next turn.
+      const sweep=Math.abs(direction(angle));
+      const overview=key==='vivid'?0:ease((sweep-.33)/1.4);
       current.update({time:still?1.5:elapsed,dt:delta,x:still?0:x,y:still?0:y,near:near&&!still,
-        progress:home&&!still?progress:0,reveal,action,still});
+        progress:home&&!still?progress:0,reveal,action,still,overview});
       // Orbit the entire miniature around its vertical axis, maintaining the lights.
       if(angle){
         orbitRotation.setFromAxisAngle(up,-angle);
@@ -187,10 +194,11 @@ const Gallery=(()=>{
       }
       // Keep the top edge, the plinth and any extended parts inside the
       // same frame, including when freely turning a close-up.
-      const turn=ease(Math.abs(direction(angle))*1.8);
+      const turn=ease(sweep*1.8);
       const margin=({tray:.055,band:.012,pulse:.047,reading:.005,knight:.04})[action]||0;
       const pullback=action==='tray'?.253:action==='reading'?.225:.158;
-      const zoom=(1-margin)*(1-pullback*turn);
+      const close=(1-margin)*(1-pullback*turn);
+      const zoom=close+overview*(.847+.072*Math.cos(sweep)**2-close);
       if(camera.zoom!==zoom){camera.zoom=zoom;camera.updateProjectionMatrix()}
       if(force||now-shadowAt>=(scale<.9?96:63)){
         renderer.shadowMap.needsUpdate=true;
@@ -250,15 +258,21 @@ const Gallery=(()=>{
         return;
       }
     }
+    const wasNear=near;
     near=e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom;
     tx=near?clamp((e.clientX-b.left)/b.width)*2-1:0;
     ty=near?1-clamp((e.clientY-b.top)/b.height)*2:0;
+    if(wasNear!==near)wakeUntil=performance.now()+1350;
     schedule();
   },{passive:true});
   addEventListener('pointerup',e=>{release(e);if(e.pointerType!=='mouse'){near=false;tx=ty=0}});
   addEventListener('pointercancel',e=>{release(e);near=false;tx=ty=0});
-  addEventListener('blur',()=>{release();near=false;tx=ty=0});
-  document.addEventListener('pointerleave',()=>{near=false;tx=ty=0});
+  function clearHover(){
+    if(!near&&!tx&&!ty)return;
+    near=false;tx=ty=0;schedule();
+  }
+  addEventListener('blur',()=>{release();clearHover()});
+  document.addEventListener('pointerleave',clearHover);
   addEventListener('dragstart',e=>{if(drag)e.preventDefault()});
   addEventListener('click',e=>{
     if(e.detail&&skip?.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();skip=null}

@@ -3,7 +3,7 @@ window.MiniProjects.gyn = function(T, Kit) {
   'use strict';
   const C=Kit.palette;
   const kit = Kit.studio(T,{id:'gyn',top:C.flax,enamel:C.slate,yaw:-.35,elevation:.43,span:12.9,target:1.83});
-  const {stage,scene,camera,view,group,mesh,mat,flat,box,ball,cylinder,tube,texture,print,shadow,merge} = kit;
+  const {stage,scene,camera,group,mesh,mat,flat,box,ball,cylinder,tube,texture,print,shadow,merge,collar,screw,hoop,compose,orbitCenter} = kit;
   const pi = Math.PI, {cos,sin}=Math;
   // Bleached ash, linen and a single family of ink on the three tabs.
   const nickel=mat(C.fog,.35,.71,{envMapIntensity:.72});
@@ -76,6 +76,17 @@ window.MiniProjects.gyn = function(T, Kit) {
   for(const x of [-1.009,1.009])disc(rack,trim,x,.85,2.313,.061,.059);
   const grades=['A','B','C'];
   const covers=gradeInk.map(colour=>Kit.surface(mat(colour,.56,.025),'paper'));
+  const labels=[];
+  function countLabel(map,i,n){
+    if(map.userData.count===n)return;
+    const c=map.image.getContext('2d');
+    c.clearRect(0,0,450,112);
+    c.fillStyle=C.graphite;c.font='570 64px "Inter Tight",Arial';
+    c.fillText(n===1?'1 paper':n+' papers',22,77);
+    c.fillStyle=gradeInk[i];
+    for(let j=0;j<=i;j++)c.fillRect(402-j*23,34,12,43);
+    map.userData.count=n;map.needsUpdate=true;
+  }
   const files=grades.map((g,i)=>{
     const f=group(file,0,.493,.923-i*.78);
     const ink=covers[i];
@@ -89,41 +100,91 @@ window.MiniProjects.gyn = function(T, Kit) {
     }),x,1.705,.126,.596,.596);
     const slip=group(f,0,1.249,.134);
     box(slip,linen,0,-.227,0,1.88,.478,.012);
-    const item=['3 papers','2 papers','1 paper'][i];
-    print(slip,texture(450,112,c=>{
-      c.fillStyle=C.graphite;c.font='570 64px "Inter Tight",Arial';c.fillText(item,22,77);
-      c.fillStyle=gradeInk[i];
-      for(let j=0;j<=i;j++)c.fillRect(402-j*23,34,12,43);
-    }),0,-.228,.01,1.854,.457);
+    const label=texture(450,112,()=>{});
+    labels.push(label);countLabel(label,i,3-i);
+    print(slip,label,0,-.228,.01,1.854,.457);
     merge(f);return f;
   });
-  const clock=group(rack,0,3.215,-1.356);clock.rotation.x=-.21;
-  bevel(clock,enamel,0,0,0,2.817,1.466,1.47,.239);
-  bevel(clock,black,0,.013,.003,2.692,1.34,1.536,.185);
-  bevel(clock,cabinet,0,0,-.312,2.773,1.4,1.008,.21);
-  for(const sign of [-1,1]){
-    across(clock,nickel,sign*1.448,0,-.196,.241,.209);
-    across(clock,pewter,sign*1.538,0,-.196,.192,.045);
-    for(let j=0;j<14;j++){
-      const a=j*2*pi/14;
-      across(clock,trim,sign*1.468,.237*sin(a),-.196+.237*cos(a),.014,.143,8);
+  // Each split flap has two printed faces on one horizontal spindle.
+  // The stack underneath already carries the next upper half.
+  const clock=group(rack,0,3.236,-1.359);clock.rotation.x=-.186;
+  const shroud=mat(C.denim,.32,.21),ceramic=Kit.surface(mat(C.pearl,.319,.18),'porcelain');
+  const polished=mat(C.silver,.182,.83,{envMapIntensity:1.07});
+  const barrelBlue=mat(C.slate,.335,.38),leadType=mat(C.graphite,.514,.16);
+  bevel(clock,ceramic,0,0,0,2.893,1.527,1.536,.268);
+  bevel(clock,pewter,0,0,.06,2.838,1.463,1.496,.253);
+  bevel(clock,black,0,0,.228,2.777,1.407,1.207,.227);
+  bevel(clock,inset,0,0,.821,2.57,1.181,.063,.03);
+  bevel(clock,black,0,0,-.72,2.58,1.235,.144,.068);
+  for(const s of [-1,1]){
+    across(clock,black,s*1.44,0,-.058,.305,.082);
+    across(clock,rim,s*1.505,0,-.058,.269,.128);
+    across(clock,nickel,s*1.548,0,-.058,.233,.194);
+    across(clock,pewter,s*1.645,0,-.058,.192,.046);
+    collar(clock,polished,s*1.592,0,-.058,.233,.115,'x',32,.021,.016);
+    screw(clock,trim,black,s*1.669,0,-.058,.101,s>0?'x':'-x',1.18);
+    for(const y of [-.532,.532])screw(clock,trim,black,s*1.287,y,.833,.037,'z',.69*s);
+    bevel(clock,nickel,s*.904,.781,-.081,.311,.092,.225,.031);
+    bevel(clock,barrelBlue,s*.904,.848,-.081,.268,.062,.18,.027);
+  }
+  for(let i=-11;i<=11;i++)bevel(clock,pewter,.091*i,0,-.798,.036,.638,.019,.008);
+  for(let i=-7;i<=7;i++)box(clock,pewter,.083*i,.766,-.152,.032,.007,.442);
+  // The clock and file stand meet on a foot, behind the index tabs.
+  bevel(rack,shroud,0,2.566,-1.37,2.412,.227,1.52,.09);
+  bevel(rack,trim,0,2.652,-1.37,2.425,.036,1.54,.017);
+  const flapSheet=texture(1440,420,(c,w,h)=>{
+    c.textAlign='center';c.font='600 373px "Inter Tight",Arial';
+    for(let i=0;i<6;i++){
+      for(const half of [0,1]){
+        const y=half*210;
+        const grad=c.createLinearGradient(0,y,0,y+207);
+        grad.addColorStop(0,half?C.midnight:C.graphite);
+        grad.addColorStop(.34,half?C.graphite:C.denim);
+        grad.addColorStop(1,half?C.midnight:C.midnight);
+        c.fillStyle=grad;c.beginPath();c.roundRect(i*240+5,y+5,230,200,14);c.fill();
+      }
+      c.fillStyle=C.porcelain;c.fillText('078591'[i],i*240+120,347,205);
+      c.fillStyle=C.ink;c.fillRect(i*240,207,240,6);
+    }
+  });
+  const flapStock=flat(0xffffff,{map:flapSheet,transparent:true,depthWrite:false,side:T.DoubleSide});
+  const leaves=[];
+  function leaf(parent,upper,z,number){
+    const geo=new T.PlaneGeometry(.579,.528),uv=geo.attributes.uv;
+    for(let j=0;j<4;j++)uv.setXY(j,(number+uv.getX(j))/6,(Number(upper)+uv.getY(j))/2);
+    return mesh(parent,flapStock,geo,0,upper?.264:-.264,z);
+  }
+  for(let i=0;i<4;i++){
+    const x=(i-1.5)*.591+(i<2?-.066:.066);
+    const frame=group(clock,x,0,.883);
+    bevel(clock,black,x,0,.858,.576,1.042,.049,.024);
+    for(const s of [-1,1]){
+      for(let j=0;j<3;j++)box(clock,j===1?shroud:black,x,s*(.536+.014*j),.856-j*.022,.524,.018,.026);
+      bevel(clock,trim,x+s*.278,0,.901,.029,.124,.041,.014);
+    }
+    const old=[0,1,3,4][i],next=[0,2,0,0][i];
+    leaf(frame,true,.009,next);
+    const bottom=leaf(frame,false,.009,old);
+    if(!i)continue;
+    const movable=group(frame);
+    const face=leaf(movable,true,.018,old);
+    const reverse=leaf(movable,false,-.018,next);
+    reverse.position.y=.264;reverse.rotation.x=pi;
+    const edge=box(movable,leadType,0,.262,0,.53,.511,.027,.011,1);
+    leaves.push({movable,bottom,face,reverse,edge,lower:leaf(frame,false,.012,next),delay:(3-i)*.087});
+  }
+  const dots=flat(C.porcelain);
+  for(const y of [-.139,.139])disc(clock,dots,0,y,.916,.038,.021,16);
+  function flip(t,still){
+    for(const {movable,bottom,face,reverse,edge,lower,delay} of leaves){
+      const f=still?1:Math.max(0,Math.min(1,(t-.38-delay)/.454));
+      const phase=f*f*(1.4-.4*f);
+      movable.rotation.x=pi*phase;
+      movable.visible=f<1;bottom.visible=f<1;lower.visible=f===1;
+      face.visible=phase<.5;reverse.visible=!face.visible;
+      edge.visible=phase>.04&&phase<.96;
     }
   }
-  const clockMap=texture(576,232,c=>{
-    c.fillStyle=C.ink;c.fillRect(0,0,576,232);
-    c.textAlign='center';c.font='600 180px "Inter Tight",Arial';
-    for(let i=0;i<4;i++){
-      const x=69+138*i+(i>=2?24:0);
-      const grad=c.createLinearGradient(0,0,0,206);grad.addColorStop(0,C.lead);grad.addColorStop(.52,C.graphite);grad.addColorStop(.53,C.denim);grad.addColorStop(1,C.midnight);
-      c.fillStyle=grad;c.beginPath();c.roundRect(x-65,3,130,226,9);c.fill();
-      c.fillStyle=C.porcelain;c.fillText('0800'[i],x,179,117);
-    }
-    c.fillStyle=C.ink;c.fillRect(0,114,576,4);
-  });
-  print(clock,clockMap,0,0,.78,2.436,.982);
-  const dots=flat(C.porcelain);
-  for(const y of [-.149,.149])disc(clock,dots,0,y,.796,.038,.021,16);
-  for(const x of [-1.22,-.634,.634,1.22])box(clock,nickel,x,0,.805,.038,.156,.046,.012,1);
   // A two-legged easel holds a stack of offset paper.
   board.rotation.x=-.683;
   for(const sign of [-1,1]){
@@ -165,7 +226,7 @@ window.MiniProjects.gyn = function(T, Kit) {
   for(const x of [-.617,.617])disc(clip,pewter,x,-.064,.119,.056,.028);
   const PWIDTH=5.75,PHEIGHT=4.407;
   const brief=window.Studio?.state.brief;
-  // Short titles remain legible through the magnifying glass.
+  // The board and the sample reader use the same catalogue order.
   const subjects=[
     [0,'Endometriosis care','Guideline','Version comparison'],
     [0,'Ovulation induction','Randomised trial','Top general · Q1'],
@@ -188,19 +249,57 @@ window.MiniProjects.gyn = function(T, Kit) {
       };
       const wash=c.createLinearGradient(0,0,w*.78,h);wash.addColorStop(0,C.porcelain);wash.addColorStop(.7,paper);wash.addColorStop(1,C.paper);
       rect(0,0,w,h,wash);
-      txt('Gynaecology',62,82,ui(38),slate);
-      c.textAlign='right';txt(mode===2?'Sample':'Sample papers',mode===2?1149:1318,82,ui(34),muted);c.textAlign='left';
+      txt('Gynaecology',201,82,ui(38),slate);
+      c.textAlign='right';txt(mode===2?'Sample':'Sample papers',mode===2?1100:1318,82,ui(34),muted);c.textAlign='left';
       txt(['Daily Academic Brief','Grade index','Reading card'][mode],56,235,heading(mode?139:115));
       rect(62,267,1256,6,ink);rect(62,279,1256,2,ink);
       if(mode===0){
-        const titles=['Self-sampling for HPV','Sleep in shift workers','Adenomyosis markers'];
-        const notes=['Cohort   /   Ob-Gyn     ·     Q1','Cohort   /   Crosscut     ·     Q1','Basic   /   Crosscut     ·     Q2'];
+        // An original stippled plate sits beneath the articulated loupe.
+        // It is a decorative cell study, independent of the sample papers.
+        const titles=['HPV self-sampling','Shift work and sleep','Adenomyosis'];
+        const notes=['Cohort   /   Ob-Gyn      ·    Q1','Cohort   /   Crosscut   ·    Q1','Basic research           ·    Q2'];
         for(let i=0;i<3;i++){
-          const v=326+225*i;
-          flag(i,67,v,150);
-          txt(titles[i],270,v+65,ui(72));txt(notes[i],271,v+139,ui(45),muted);
-          rect(62,v+188,1256,2,C.silver);
+          const v=338+220*i;
+          flag(i,67,v,122);
+          txt(titles[i],222,v+54,ui(56));txt(notes[i],224,v+109,ui(35),muted);
+          if(i<2)rect(64,v+173,668,2,C.fog);
         }
+        rect(769,316,2,638,C.fog);
+        rect(64,976,1252,3,ink);
+        c.save();c.translate(1024,662);
+        let seed=2917;
+        const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+        function loop(x,y,r,w,stroke,fill){
+          c.beginPath();c.arc(x,y,r,0,pi*2);
+          if(fill){c.fillStyle=fill;c.fill()}
+          if(w){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}
+        }
+        const hatch=(x,y,r,depth,seed)=>{
+          loop(x,y,r,1.43,muted,paper);
+          for(let j=0;j<depth;j++){
+            const a=j*2.399+seed,d=r*Math.sqrt((j+.38)/depth);
+            loop(x+cos(a)*d,y+sin(a)*d,.46+rand()*.86,0,null,slate);
+          }
+        };
+        loop(0,0,207,1.45,muted);
+        for(let i=0;i<113;i++){
+          const a=i*pi*2/113; c.save();c.rotate(a);
+          c.fillStyle=slate;c.fillRect(204,-.73,i%4===0?15:6,1.46);c.restore();
+        }
+        for(let k=0;k<38;k++){
+          const a=k*pi*2/38;
+          hatch(cos(a)*169,sin(a)*169,10+rand()*7,49,k);
+        }
+        loop(0,0,147,3,slate,C.silver);loop(0,0,137,1.8,slate,C.paper);
+        for(let j=0;j<1307;j++){
+          const a=j*2.399,d=135*Math.sqrt(rand());
+          loop(cos(a)*d,sin(a)*d,.55+rand()*.97,0,null,muted);
+        }
+        for(const [x,y,r]of [[-28,-51,57],[58,-23,36],[-57,46,44],[38,57,52]]){
+          hatch(x,y,r,420,x);loop(x-6,y-5,r*.58,2.4,muted,C.fog);
+          loop(x-8,y-5,r*.38,2.2,slate,C.slate);loop(x-12,y-11,r*.096,0,null,paper);
+        }
+        c.restore();
       } else if(mode===1){
         const count=brief?.counts??[3,2,1];
         for(let i=0;i<3;i++){
@@ -234,22 +333,37 @@ window.MiniProjects.gyn = function(T, Kit) {
         rect(62,885,1256,119,slate);txt('TCM transfer     中医学迁移分析',93,963,ui(47),paper);
       }
   }
-  const pages=[0,1,2].map(i=>texture(1380,1058,(c,w,h)=>paintPaper(i,c,w,h)));
-  const versions=pages.map(()=>brief?.version);
+  // One paper texture is shared by the board and the loupe.
+  const paper=texture(1380,1058,(c,w,h)=>paintPaper(0,c,w,h));
+  let version=brief?.version;
 
-  const printStock=Kit.surface(mat(C.silver,.81,.01,{map:pages[0]}),'paper');
-  const page=mesh(board,printStock,new T.PlaneGeometry(PWIDTH,PHEIGHT),0,0,.356);
-  // The glass samples the paper directly beneath its moving centre. The radial
-  // falloff compresses the rim, so text remains continuous as the lens sweeps.
-  const lens=group(board,.02,0,.59),R=1.118;
-  const shadowLens=shadow(board,0,0,.364,3.68,3.68,.57);shadowLens.rotation.x=0;
-  const handleShadow=shadow(board,0,0,.366,2.42,.44,.49);handleShadow.rotation.x=0;
+  const printStock=Kit.surface(mat(C.silver,.81,.01,{map:paper}),'paper');
+  mesh(board,printStock,new T.PlaneGeometry(PWIDTH,PHEIGHT),0,0,.356);
+  // A spring-loaded hinge folds the hand lens to the side when reading.
+  // Its optical centre stays over the same point of the plate as it moves.
+  const hinge=group(board,3.007,-.556,.612);
+  const arm=group(hinge);
+  const lens=group(arm,-1.611,0,0),R=1.048;
+  const shadowLens=shadow(board,1.396,-.565,.366,3.221,3.257,.53);
+  shadowLens.rotation.x=0;
+  for(const s of [-1,1]){
+    bevel(board,pewter,3.006,-.556+s*.293,.331,.327,.251,.636,.084);
+    screw(board,polished,black,3.036,-.556+s*.289,.657,.075);
+    cylinder(hinge,nickel,0,s*.326,0,.128,.128,.27,28);
+    cylinder(hinge,rim,0,s*.216,0,.154,.154,.03,30);
+  }
+  cylinder(hinge,black,0,0,0,.131,.131,.425,28);
+  cylinder(hinge,rim,0,.505,0,.148,.148,.113,24);
+  collar(hinge,polished,0,.505,0,.148,.09,'y',20,.011,.014);
+  screw(hinge,nickel,black,0,.565,0,.085,'y');
   const glass=new T.ShaderMaterial({
-    uniforms:{sheet:{value:pages[0]},pos:{value:new T.Vector2()},span:{value:new T.Vector2(R/PWIDTH,R/PHEIGHT)}},
+    transparent:true,depthWrite:false,side:T.DoubleSide,
+    uniforms:{lift:{value:0},sheet:{value:paper},pos:{value:new T.Vector2()},span:{value:new T.Vector2(R/PWIDTH,R/PHEIGHT)}},
     vertexShader:'varying vec2 st;void main(){st=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:`
     varying vec2 st;
     uniform vec2 pos,span;
+    uniform float lift;
     uniform sampler2D sheet;
     void main(){
       float r=dot(st,st);
@@ -263,24 +377,32 @@ window.MiniProjects.gyn = function(T, Kit) {
       c+=vec3(.098,.11,.122)*reflection;
       float glare=1.-smoothstep(.01,.125,abs(st.x-.56*st.y+.73));
       c+=vec3(.10,.16,.18)*glare*smoothstep(.38,.96,r);
-      gl_FragColor=vec4(c,1.);
+      c=mix(c,vec3(.35,.51,.64)+.36*vec3(reflection)+.22*pow(r,6.),lift);
+      gl_FragColor=vec4(c,1.-lift*(.876-.24*shade-.21*reflection));
       #include <colorspace_fragment>
     }`
   });
   mesh(lens,glass,new T.CircleGeometry(R,80),0,0,.026);
-  const joint=group(lens);joint.rotation.z=-.625;
-  const bezel=mesh(lens,rim,new T.CylinderGeometry(R+.056,R+.056,.192,80,1,true),0,0,0);
+  const bezel=mesh(lens,rim,new T.CylinderGeometry(R+.055,R+.055,.167,80,1,true),0,0,0);
   bezel.rotation.x=pi/2;bezel.material.side=T.DoubleSide;
-  ring(lens,rim,R+.045,.061,.092);ring(lens,nickel,R+.045,.062,-.092);
-  ring(lens,black,R-.016,.029,.032);
-  mesh(lens,flat(C.porcelain,{transparent:true,opacity:.75}),new T.TorusGeometry(R-.074,.02,6,47,.944),0,0,.043).rotation.z=1.695;
-  across(joint,nickel,1.338,0,0,.142,.455);
-  across(joint,rim,1.534,0,0,.204,.184);
-  across(joint,black,1.645,0,0,.188,.109);
-  const lathe=[[0,0],[.15,0],[.181,.038],[.159,.33],[.185,.724],[.213,1.13],[.197,1.229],[.132,1.285],[0,1.285]].map(([r,h])=>new T.Vector2(r,h));
-  const handle=mesh(joint,grip,new T.LatheGeometry(lathe,40),1.678,0,0);handle.rotation.z=-pi/2;
-  for(const k of [1.729,1.793,2.822])across(joint,trim,k,0,0,k>2?.214:.181,.034);
-  across(joint,nickel,2.898,0,0,.19,.103);ball(joint,nickel,2.953,0,0,.061,.186,.186);
+  ring(lens,rim,R+.046,.053,.086);ring(lens,polished,R+.045,.044,-.083);
+  ring(lens,black,R-.009,.03,.038);ring(lens,polished,R-.043,.01,.062);
+  collar(lens,nickel,0,0,0,R+.057,.085,'z',104,.013,.022);
+  across(arm,pewter,-.322,0,0,.109,.485);
+  across(arm,barrel,-.303,0,0,.131,.288);
+  for(const x of [-.444,-.387,-.165])across(arm,polished,x,0,0,.137,.024);
+  across(arm,rim,-.506,0,0,.128,.12);
+  const rimScale=texture(640,640,(c,w,h)=>{
+    c.translate(w/2,h/2);
+    for(let i=0;i<96;i++){
+      c.rotate(pi/48);
+      const l=i%4===0?23:10;
+      c.fillStyle=i%4===0?C.graphite:C.slate;c.fillRect(-1,301-l,2,l);
+    }
+    c.beginPath();c.lineWidth=5;c.strokeStyle=C.porcelain;
+    c.arc(0,0,288,-2.975,-1.515);c.stroke();
+  });
+  const graduations=print(lens,rimScale,0,0,.077,R*2,R*2);
   // Small fountain pen stored in the shallow channel at the front edge.
   // Two saddles under the pen keep its axis level with the cap.
   for(const x of [0,2.86]){
@@ -299,9 +421,56 @@ window.MiniProjects.gyn = function(T, Kit) {
   const nib=cylinder(pen,rim,-2.32,0,0,.019,.108,.47,13);nib.rotation.z=pi/2;nib.scale.z=.574;
   tube(pen,inset,[[-2.509,.018,0],[-2.379,.055,0],[-2.267,.079,0]],.006,6,5);
   ball(pen,black,-2.269,.08,0,.019,.009,.017,10);
+  // Paper stock, adjustable guides, retaining springs and inked page edges.
+  const markers=[];
+  for(let i=0;i<3;i++){
+    const f=files[i];
+    for(const s of [-1,1]){
+      const x=s*.921;
+      bevel(f,nickel,x,.858,.133,.173,.077,.022,.011);
+      screw(f,trim,pewter,x,.858,.151,.032);
+      if(s===1)for(let n=0;n<4;n++)box(f,edge,0,1.41+.009*n,-.11-.058*n,2.066,.011,.034);
+    }
+    const pin=group(f,(i-1)*.664,1.51,.132);
+    blockPin(pin);
+    markers.push(pin);merge(f);
+  }
+  function blockPin(p){
+    bevel(p,rim,0,0,0,.397,.052,.037,.024);
+    bevel(p,linen,0,.015,.018,.356,.015,.012,.006);
+  }
+  for(const s of [-1,1]){
+    const x=1.235*s;
+    bevel(rack,pewter,x,1.404,.717,.105,.045,2.944,.021);
+    for(let i=0;i<20;i++){
+      box(rack,nickel,x,1.43,-.541+i*.133,i%5===0?.092:.046,.009,.012);
+    }
+    bevel(rack,black,x,1.428,.52,.142,.047,.305,.023);
+    bevel(rack,rim,x,1.463,.518,.114,.047,.199,.023);
+    for(let i=0;i<4;i++)box(rack,pewter,x,1.493,.447+.045*i,.093,.01,.015);
+    for(let j=0;j<5;j++)bevel(rack,pewter,x*1.101,.763,.996+.097*j,.018,.586,.03,.009);
+    screw(rack,trim,inset,s*1.013,.85,2.354,.063,'z',s*.718);
+    for(let j=0;j<6;j++)across(clip,pewter,s*(.46+.052*j),.192,-.024,.126,.026);
+    for(const x of [-2.18,2.18]){
+      const l=group(board,x,s*2.31,.075);
+      bevel(l,trim,0,0,.012,.792,.093,.049,.02);
+      for(const e of [-1,1])screw(l,polished,black,e*.324,0,.047,.032,'z',s*.613);
+      merge(l);
+    }
+  }
+  bevel(rack,trim,0,.478,2.331,1.157,.084,.166,.032);
+  for(const s of [-1,1])disc(rack,nickel,s*.557,.481,2.346,.069,.139);
+  hoop(pen,polished,-2.071,0,0,.118,.019,'x',23);
+  collar(pen,trim,-1.861,0,0,.107,.112,'x',26,.008,.01);
+  hoop(pen,trim,2.239,0,0,.166,.014,'x',30);
+  // A pair of bent steel page clips embraces the side of the backing stack.
+  for(const yy of [-2.116,1.93]){
+    tube(board,polished,[[-2.49,yy-.077,.38],[-2.802,yy-.077,.38],[-2.917,yy-.034,.334],[-2.913,yy+.075,.135],[-2.819,yy+.087,.045],[-2.471,yy+.087,.045]],.019,17,6);
+    tube(board,rim,[[-2.82,yy-.078,.38],[-2.207,yy-.077,.38],[-2.146,yy,.38],[-2.213,yy+.065,.38],[-2.738,yy+.064,.38]],.014,21,6);
+  }
   // Only static subassemblies are batched. The lens, paper, and three tabs
   // can move independently without replacing anything in the scene graph.
-  for(const unit of [clip,desk,pen,clock,rack,board,joint,lens])merge(unit);
+  for(const unit of [clip,desk,pen,clock,rack,board,hinge,arm,lens])merge(unit);
   const baffle=flat(C.slate);
   const gradeMarker=group(board,2.232,2.072,.396);
   const ribbon=new T.Shape();
@@ -311,45 +480,46 @@ window.MiniProjects.gyn = function(T, Kit) {
   print(gradeMarker,texture(128,128,c=>{
     c.fillStyle=C.porcelain;c.textAlign='center';c.font='95px Arial';c.fillText('★',64,99);
   }),0,-.112,.008,.424,.424);
-  let g=0,read=0,last=-1;
-  function update({time=0,dt=.04,x=0,y=0,near=false,still=false,progress=0,action='home'}={}){
+  const views={
+    home:[-.33,.443,13.22,1.844,0,.08],
+    grades:[-.204,.421,12.859,1.835,-.042,-.036],
+    reading:[-.075,.621,9.226,2.54,1.55,.027]
+  };
+  let g=0,read=0,last=0,animating=true;
+  function update({time=0,overview=0,dt=.04,x=0,y=0,near=false,still=false,progress=0,action='home'}={}){
     const t=still?1.55:time;
     const next=action==='grades'?1:action==='reading'?2:0;
-    const damp=last<0||still?1:1-Math.exp(-dt*5.4);
+    const damp=!dt||still?1:1-Math.exp(-dt*5.4);
     g+=(+(next===1)-g)*damp;read+=(+(next===2)-read)*damp;
-    if(next&&brief&&versions[next]!==brief.version){
-      const sheet=pages[next];
-      paintPaper(next,sheet.image.getContext('2d'),sheet.image.width,sheet.image.height);
-      sheet.needsUpdate=true;versions[next]=brief.version;
+    if(next!==last||next&&version!==brief?.version){
+      const c=paper.image.getContext('2d');
+      c.save();paintPaper(next,c,paper.image.width,paper.image.height);c.restore();
+      paper.needsUpdate=true;
+      version=brief?.version;last=next;
     }
-    if(next!==last){
-      page.material.map=glass.uniforms.sheet.value=pages[next];
-      last=next;
-    }
-    const lead=(1-g-read);
+    animating=t<1.3||(!next&&near)||Math.abs(g-+(next===1))+Math.abs(read-+(next===2))>.0005;
     const cursor=near&&!still?1:0;
-    const scan=still?-.19:sin(t*.956)*.86;
-    const a=lead*(-.568+scan+.33*x*cursor)+g*(-1.476+.233*sin(t))+read*((brief ? .247 : .58)+.415*sin(t*.816));
-    const b=lead*(-.465+sin(t*.71)*.381+.122*y*cursor)+g*(-.408+.58*cos(.814*t))+read*(-.563+.284*cos(.89*t));
-    lens.position.set(a,b,.58);
-    const theta=-.423+.113*cos(.623*t)-.116*read;
-    joint.rotation.z=theta;
-    glass.uniforms.pos.value.set(.5+a/PWIDTH,.5+b/PHEIGHT);
-    shadowLens.position.set(a+.08,b-.123,.364);
-    handleShadow.position.set(a+2.171*cos(theta)+.063,b+2.171*sin(theta)-.144,.365);
-    handleShadow.rotation.z=theta;
+    const fold=g+read;
+    arm.rotation.y=1.664*g+1.51*read;
+    arm.rotation.z=(still?0:.047*sin(.819*t)-.077*cursor*y)*(1.-fold);
+    glass.uniforms.lift.value=T.MathUtils.smoothstep(fold,0,.45);
+    glass.uniforms.pos.value.set(.5+1.396/PWIDTH,.5+(-.556-1.611*sin(arm.rotation.z))/PHEIGHT);
+    shadowLens.material.opacity=.53*(1-fold)**3;
+    graduations.material.opacity=1-.64*fold;
+    flip(t,still);
     gradeMarker.visible=read>.025&&(!brief||brief.saved);
     gradeMarker.scale.y=Math.max(.002,read);
     for(let i=0;i<3;i++){
-      files[i].position.y=.474+i*.041+g*(.417-.078*i+.08*sin(2.08*t-i))+(2-i)*.016*cursor;
-      files[i].rotation.x=-.123-i*.048+(.148-.14*i)*g;
+      const count=brief?.counts[i]??(3-i);
+      countLabel(labels[i],i,count);
+      markers[i].visible=count>0;
+      files[i].position.y=.474+i*.041+g*(count ? .389-i*.098 : -.368)+(2-i)*.016*cursor;
+      files[i].position.z=.997-i*.717+.061*g;
+      files[i].rotation.x=-.12-i*.025+(.132-.063*i)*g;
       files[i].rotation.z=g*(1-i)*.021;
     }
     dots.color.set(C.porcelain).multiplyScalar(still?.85:.68+.24*cos(t*2*pi));
-    view({x,progress,yaw:-.321-.149*g+.287*read,elevation:.425+.129*g+.183*read,span:13.26+1.17*g-.36*read,target:1.803-.275*g-.118*read});
+    compose(views,action,dt,still,x,progress,overview);
   }
-  function dispose(){
-    for(const map of pages)if(map!==page.material.map)map.dispose();
-  }
-  return {scene,camera,dispose,actions:[['brief','Morning brief'],['grades','Grade index'],['reading','Reading card']],update};
+  return {scene,camera,orbitCenter,animated:()=>animating,actions:[['brief','Morning brief'],['grades','Grade index'],['reading','Reading card']],update};
 };

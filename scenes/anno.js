@@ -5,9 +5,10 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
   const scene = new T.Scene();
   scene.add(model);
   const {sin, cos, PI, max, abs} = Math;
+  const {group,mesh,mat,flat,axial,screw,hoop,collar,cylinder,tube,box,ball,texture,print,merge}=Kit.parts(T,scene,model);
   // Pose calibrated to the original 1351 × 760 ANNO photo (Assets/3.jpg).
   // The 1.55 timeline frame includes a 70 px margin above and below it.
-  const focal = 1980, distance = focal/114, yaw0 = Math.asin(-.65);
+  const focal=1980, distance=focal/114, yaw0=-.657;
   const camera = new T.PerspectiveCamera(360/PI * Math.atan(450/focal), 1.55, .25, 60);
 
   // Build a half-float panoramic light probe once. Its softboxes are fixed
@@ -86,6 +87,69 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
   for(const o of oldBase){o.removeFromParent();o.geometry.dispose();o.material.dispose()}
   const base=Kit.pedestal(T,scene,'anno',0xc9c6bb,10.48,4.16);
   base.position.x=.437;
+  // The four contact points are taken from the centres of the original feet.
+  // A recessed silicone charging surface sits inside the matching edition base.
+  const anodised=Kit.surface(mat(0x73818c,.36,.734),'brushed');
+  const rim=mat(0xc6cbca,.222,.846);
+  const shell=Kit.surface(mat(0xb5bec1,.429,.157),'porcelain');
+  const black=mat(0x121d26,.32,.337);
+  const seal=Kit.surface(mat(0x384551,.69,.082),'leather');
+  const brass=mat(0xc7b693,.23,.731);
+  const glow=flat(0xd3e0e2,{toneMapped:false});
+  const charging=group(base);
+  const padY=.143;
+  function plate(p,m,x,y,z,w,d,h,r,b){
+    if(Math.max(w,d)<.4)return box(p,m,x,y-h/2,z,w,h,d,0);
+    if(w<1.2){
+      // Tiny, rounded insulating shims need fewer bevel rings than the base.
+      const corners=new T.Shape(),a=w/2,c=d/2;
+      corners.moveTo(-a+r,c);corners.lineTo(a-r,c);
+      corners.quadraticCurveTo(a,c,a,c-r);corners.lineTo(a,-c+r);
+      corners.quadraticCurveTo(a,-c,a-r,-c);corners.lineTo(-a+r,-c);
+      corners.quadraticCurveTo(-a,-c,-a,-c+r);corners.lineTo(-a,c-r);
+      corners.quadraticCurveTo(-a,c,-a+r,c);corners.closePath();
+      const shim=new T.ExtrudeGeometry(corners,{curveSegments:5,depth:h-2*b,bevelSegments:1,bevelThickness:b,bevelSize:b});
+      const plate=mesh(p,m,shim,x,y-h+b,z);plate.rotation.x=-PI/2;return plate;
+    }
+    return mesh(p,m,Kit.slab(T,w,d,h,r,b),x,y,z);
+  }
+  plate(charging,anodised,0,.049,0,10.09,3.756,.051,.433,.021);
+  plate(charging,rim,0,.067,0,10.015,3.682,.024,.389,.011);
+  plate(charging,shell,0,.088,0,9.982,3.65,.025,.387,.011);
+  plate(charging,black,0,.093,0,9.37,3.139,.026,.532,.01);
+  plate(charging,seal,0,.099,0,9.286,3.041,.029,.512,.011);
+  for(const sign of [-1,1]){
+    for(const e of [-1,1])screw(charging,rim,black,4.602*sign,.091,e*1.539,.068,'y',e*.679);
+    for(let i=-8;i<=8;i++){
+      plate(charging,anodised,4.78*sign,.092,i*.133,.211,.042,.019,.019,.006);
+    }
+    for(const dx of [-3.62,-3.48,3.48,3.62])plate(charging,anodised,dx,.093,1.67*sign,.067,.172,.019,.031,.006);
+  }
+  plate(charging,black,0,.093,1.663,1.708,.137,.026,.06,.011);
+  for(let i=-2;i<=2;i++){
+    plate(charging,i===0?glow:anodised,.284*i,.099,1.663,.221,.059,.018,.028,.007);
+  }
+  const stations=[[-1.76,.99],[-1.745,-.961],[3.63,1.033],[2.858,-.951]];
+  for(const [px,pz] of stations){
+    const x=px-.917,z=pz-.024;
+    plate(charging,black,x,.112,z,.945,.721,.025,.323,.011);
+    plate(charging,anodised,x,.13,z,.893,.683,.027,.31,.011);
+    plate(charging,rim,x,.135,z,.821,.628,.023,.288,.008);
+    plate(charging,seal,x,padY,z,.788,.593,.019,.274,.009);
+    for(const side of [-1,1]){
+      cylinder(charging,brass,x+.31*side,padY+.002,z,.041,.041,.012,16);
+      for(const d of [-1,1])box(charging,anodised,x+side*.289,padY+.001,z+d*.104,.073,.007,.016);
+    }
+  }
+  // Cooling slots are recessed inside the two ends of the pad.
+  for(let s of [-1,1]){
+    for(let i=0;i<6;i++){
+      const p=box(charging,anodised,s*4.237,.102,(i-2.5)*.15,.328,.006,.032);
+      p.rotation.y=s*.268;
+    }
+  }
+  merge(charging);merge(base);
+
   const key=new T.DirectionalLight(0xfff5e8,1.19);
   key.name='Studio key';key.position.set(-4,9,5);scene.add(key);
   const high=new T.DirectionalLight(0xe0edff,.42);
@@ -153,8 +217,8 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
     const g=object.geometry,attr=g.attributes.position;
     const uv=new Float32Array(attr.count*2);
     for(let i=0;i<attr.count;i++){
-      uv[i*2]=(origin[0]+100*attr.getX(i)-x0)/w;
-      uv[i*2+1]=1-(origin[1]-100*attr.getY(i)-y0)/h;
+      uv[i*2]=(origin[0]+100*attr.getX(i)*object.scale.x-x0)/w;
+      uv[i*2+1]=1-(origin[1]-100*attr.getY(i)*object.scale.y-y0)/h;
     }
     g.setAttribute('uv',new T.BufferAttribute(uv,2));
     const sheet=document.createElement('canvas');
@@ -208,7 +272,7 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
     }
     centre.divideScalar(ring);axis.normalize();
     for(let i=0;i<position.count;i++){
-      point.fromBufferAttribute(position,i).sub(centre);
+      point.fromBufferAttribute(position,i).sub(centre).multiplyScalar(o.scale.x);
       const r=point.length();
       if(r>.157)continue;
       const weight=1-T.MathUtils.smoothstep(r,.071,.157);
@@ -293,10 +357,12 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
   const fit=(parent,name,g,m,x,y,z)=>{
     const piece=new T.Mesh(g,m);piece.name=name;piece.position.set(x,y,z);parent.add(piece);return piece;
   };
+  const wrists=group(model);
   for(const [x,z,r] of [[-1.608,.996,.094],[-1.597,-.96,.093],[3.711,1.041,.085],[2.984,-.97,.099]]){
-    const axle=(radius,l,m)=>fit(model,'Wrist pivot',new T.CylinderGeometry(radius,radius,l,30),m,x,.307,z).rotation.x=Math.PI/2;
+    const axle=(radius,l,m)=>fit(wrists,'Wrist pivot',new T.CylinderGeometry(radius,radius,l,30),m,x,.307,z).rotation.x=Math.PI/2;
     axle(r,.362,carbon);axle(r*.78,.376,steel);axle(r*.59,.383,ceramic);axle(r*.19,.386,carbon);
   }
+  merge(wrists);
   // Three shallow indexed wells travel with the moving carriage. The final
   // capsule disappears on logging and returns on reset, just like the counter.
   const amberShell=new T.MeshStandardMaterial({color:0xe8ad29,metalness:.13,roughness:.34});
@@ -312,6 +378,161 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
       fit(dose,'Capsule end',new T.SphereGeometry(.067,26,14),m,0,0,.114*sign);
     }
   }
+  // Optical elements stay on the original head transform, following the
+  // positions and outward normals of the existing inset lenses.
+  const skull=model.getObjectByName('Head');
+  const trim=group(skull), lens=mat(0x1e3347,.122,.616);
+  const optic=mat(0x101922,.177,.549);
+  const lensEdge=mat(0x384c5c,.266,.727);
+  const glint=flat(0x8caab8,{toneMapped:false});
+  for(const s of [-1,1]){
+    for(let i=0;i<3;i++){
+      const x=[-1.383,-1.315,-1.243][i],y=[-.093,-.046,-.006][i],z=[.495,.522,.549][i];
+      const scope=group(trim,x,y,s*z);
+      scope.rotation.set(-.151*s,s===1?-.484:PI+.484,-.021);
+      axial(scope,optic,0,0,.016,.031,.019,'z',20);
+      hoop(scope,lensEdge,0,0,.026,.027,.006,'z',20);
+      axial(scope,lens,0,0,.032,.018,.012,'z',16);
+      axial(scope,glint,-.006,.005,.039,.004,.004,'z',8);
+      scope.updateMatrix();
+      for(const part of [...scope.children]){
+        part.applyMatrix4(scope.matrix);
+        trim.add(part);
+      }
+    }
+  }
+  merge(trim);
+  const boot=group(model);
+  for(const [x,z,r] of [[-1.608,.996,.094],[-1.597,-.96,.093],[3.711,1.041,.085],[2.984,-.97,.099]]){
+    for(const s of [-1,1]){
+      hoop(boot,rim,x,.307,z+s*.196,r*.754,.007,'z',20);
+      screw(boot,steel,carbon,x,.307,z+s*.198,r*.43,s===1?'z':'-z',.65);
+    }
+  }
+  merge(boot);
+
+  // Each channel is angled to the sloping lower edge of the pearlescent shell.
+  const guides=group(tray);
+  const shutters=[];
+  for(let i=0;i<3;i++){
+    const x=(i-1)*.339,y=(i-1)*.015;
+    for(const s of [-1,1]){
+      box(guides,rim,x+s*.138,y+.03,-.454,.012,.022,.412,.005,1);
+      box(guides,rim,x,y+.03,-.454+s*.218,.264,.021,.015,.006,1);
+    }
+    const label=texture(96,128,(p,w,h)=>{
+      p.font='600 74px "Inter Tight",Arial';p.fillStyle='#f4f5ee';p.textAlign='center';
+      p.fillText(i+1,w*.5,95);
+    });
+    const tile=print(guides,label,x,y+.029,-.461,.163,.216);
+    tile.rotation.x=-PI/2;
+    const flag=group(tray,x,y+.052,-.738);
+    box(flag,black,0,0,0,.243,.036,.051,.018,1);
+    const led=flat(0xe6cf8d,{toneMapped:false});
+    box(flag,led,0,.023,0,.154,.015,.026,.006,1);
+    shutters.push(led);
+    // A narrow raised seam divides the two halves of the sample capsule.
+    hoop(wells[i],ceramic,0,0,.004,.067,.0037,'z',20);
+  }
+  for(const s of [-1,1]){
+    const x=s*.563,y=s*.026;
+    box(guides,anodised,x,y-.01,-.519,.062,.072,.789,.028,2);
+    axial(guides,rim,x,y+.034,-.524,.021,.753,'z',12);
+    box(guides,carbon,x,y+.041,-.277,.081,.041,.12,.017,1);
+    for(const z of [-.309,-.246])screw(guides,steel,black,x,y+.068,z,.017,'y');
+    for(let i=0;i<6;i++)box(guides,rim,x,y+.064,-.698+.047*i,.041,.006,.014);
+  }
+  merge(guides);
+  // The watch comes forward on its release tray, revealing the charging
+  // contacts. The original model supplies the band, case and curved face.
+  const body=model.getObjectByName('Body');
+  const cradle=group(body,.708,3.338,-1.034);
+  const wrist=group(cradle);
+  const original=group(wrist,-.708,-3.338,1.034);
+  for(const part of [...body.children]){
+    if(/^Band_·_(dark_glass|fastening_hole|polished_frame|strap|pulse)/.test(part.name)){
+      if(part.name==='Band_·_pulse')part.visible=false;
+      original.add(part);
+    }
+  }
+  const socket=group(cradle);
+  const vent=Kit.surface(mat(0x2f3943,.573,.12),'matte');
+  box(socket,vent,0,.005,.019,1.424,.493,.038,.018,1);
+  for(const side of [-1,1]){
+    const x=.518*side;
+    for(let j=0;j<3;j++)axial(socket,brass,x,-.063+j*.062,-.009,.024,.037,'z',18);
+    for(let j=0;j<4;j++){
+      const dx=x+side*.039*j;
+      box(wrist,rim,dx,.233,-.02,.018,.033,.017,.008,1);
+      box(wrist,rim,dx,-.233,-.02,.018,.033,.017,.008,1);
+    }
+    for(const y of [-.19,.18]){
+      box(wrist,rim,side*.356,y,-.018,.062,.107,.064,.021);
+      screw(wrist,anodised,black,side*.356,y,-.056,.027,'-z');
+    }
+    axial(wrist,steel,.355*side,0,-.028,.072,.057,'x',24);
+    if(side===1)collar(wrist,anodised,.375,0,-.028,.072,.04,'x',16,.008,.009);
+  }
+  // This is a folded wristband. The two keepers and the clasp must stay on
+  // their own half when the charger moves, including as seen from behind.
+  for(const x of [-.635,-.478]){
+    box(wrist,anodised,x,0,-.028,.071,.552,.085,.029,2);
+    box(wrist,steel,x,0,-.075,.035,.527,.018,.008,1);
+  }
+  box(wrist,carbon,0,.001,.057,1.296,.424,.038,.018);
+  for(const s of [-1,1]){
+    box(wrist,steel,s*.532,.001,.026,.326,.481,.048,.022);
+    box(wrist,vent,s*.523,.001,-.016,.329,.494,.056,.026);
+    for(const y of [-.196,.196])for(let j=0;j<6;j++)box(wrist,anodised,s*(.42+.048*j),y,-.047,.026,.012,.008);
+    if(s===1)for(const dx of [.442,.534,.626]){
+      axial(wrist,black,dx,.012,-.048,.028,.011,'z',18);
+      hoop(wrist,anodised,dx,.012,-.055,.029,.008,'z',16);
+    }
+  }
+  const slides=[];
+  for(const side of [-1,1]){
+    const piston=group(cradle,side*.321,-.054,0);
+    axial(piston,anodised,0,0,-.117,.087,.235);
+    axial(piston,rim,0,0,-.351,.062,.286);
+    hoop(piston,black,0,0,-.226,.081,.012,'z',20);
+    merge(piston);slides.push(piston);
+  }
+  const face=texture(256,264,()=>{});
+  const wristDisplay=print(wrist,face,0,.005,-.066,.546,.562);
+  wristDisplay.rotation.y=PI;
+  let previousWatch=-1;
+  function timepiece(t){
+    const hr=demo?.hr??72,phase=demo?.phase??(t*1.2)%1;
+    const k=hr*60+Math.floor(phase*25);
+    if(k===previousWatch)return;
+    previousWatch=k;
+    const p=face.image.getContext('2d');
+    p.clearRect(0,0,256,264);
+    p.lineCap='round';p.lineJoin='round';p.textAlign='center';
+    p.save();p.translate(128,129);
+    for(let i=0;i<=36;i++){
+      const a=2.39+i*4.65/36;
+      p.fillStyle=i%3?'#8197a5':'#d2dadb';
+      p.rotate(a);p.fillRect(107,-1.25,i%3?5:8,2.5);p.rotate(-a);
+    }
+    p.restore();
+    p.strokeStyle='#526271';p.lineWidth=8;
+    p.beginPath();p.arc(128,129,96,2.39,7.04);p.stroke();
+    p.strokeStyle=demo?.color||'#f4f3ed';p.lineWidth=9;
+    p.beginPath();p.arc(128,129,96,2.39,2.39+4.65*(.47+.51*phase));p.stroke();
+    p.fillStyle='#f3f4f2';p.font='660 '+(hr>99?72:89)+'px "Inter Tight",Arial';
+    p.fillText(hr,128,145);p.font='510 32px "Inter Tight",Arial';p.fillText('bpm',128,181);
+    p.fillStyle='#c7d6d8';p.beginPath();p.arc(128,212,8,0,Math.PI*2);p.fill();
+    face.needsUpdate=true;
+  }
+  function release(amount,t){
+    const f=amount*amount*(3-2*amount);
+    wrist.position.z=-f*.51;
+    wrist.rotation.x=.139*f;
+    for(const part of slides){part.visible=f>.035;part.scale.z=Math.max(.003,f)}
+    if(amount>.01||previousWatch<0||demo)timepiece(t);
+  }
+  merge(socket);merge(wrist);
   const trayZ=tray.position.z;
   const readout=document.createElement('canvas');
   readout.width=384;readout.height=288;
@@ -331,8 +552,10 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
     lastFrame=frame;
     const p=pen;
     const fill=p.createLinearGradient(0,0,360,288);
-    fill.addColorStop(0,'#20262c');fill.addColorStop(1,'#101316');
-    p.fillStyle=fill;p.fillRect(0,0,384,288);
+    fill.addColorStop(0,'#1e2831');fill.addColorStop(1,'#101316');
+    p.fillStyle='#0d141b';p.fillRect(0,0,384,288);
+    p.fillStyle=fill;p.beginPath();p.roundRect(5,5,374,278,29);p.fill();
+    p.strokeStyle='#43515c';p.lineWidth=1.8;p.stroke();
     p.lineCap='round';p.lineJoin='round';
     const phase=demo?.phase??(t*1.2)%1;
     if(kind==='tray') {
@@ -355,7 +578,9 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
       p.font='600 '+(rate>99?89:109)+'px "Inter Tight",Arial';
       p.fillStyle='#f7f5f0';p.fillText(String(rate),126,120,147);
       p.font='570 36px "Inter Tight",Arial';p.fillStyle='#c8c9c7';p.fillText('bpm',278,118);
-      p.strokeStyle=demo?.color||'#f7f5f0';p.lineWidth=10;
+      p.fillStyle='#98a9b62c';
+      for(let i=0;i<22;i++)for(let j=0;j<7;j++)p.fillRect(22+i*16,152+j*16,1.9,1.9);
+      p.strokeStyle=demo?.color||'#f7f5f0';p.lineWidth=8;
       p.save();p.beginPath();p.rect(18,0,348,288);p.clip();p.beginPath();
       for(let i=-1;i<3;i++){
         const unit=208, a=(i-phase)*unit, b=204;
@@ -372,9 +597,10 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
   }
   // The plinth's four contacts share a centre at x=.917. Orbit a little closer to
   // the head so that the projecting snout stays in the frame at every angle.
-  model.position.x=-.48;model.position.z=-.024;
+  model.position.set(-.48,padY,-.024);
+  const orbitCenter=new T.Vector3();
   let attention=0, travel=0, dock=0, pulse=0, tilt=0, quiet=0, last=0, began=-1;
-  function update({time=0,progress=0,x=0,y=0,near=false,action='home',still=false}={}) {
+  function update({time=0,overview=0,progress=0,x=0,y=0,near=false,action='home',still=false}={}) {
     if (began<0 || time-last>.6) began=time;
     const elapsed=time-began;
     const dt=Math.min(.09,max(time-last,0));
@@ -393,6 +619,9 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
     tray.position.z=trayZ+.838*opened;
     wells.forEach((piece,i)=>{piece.visible=opened>.45&&i>=(demo?.doses??2)});
     drawerLED.material.emissive.copy(readyLight).lerp(amber,opened);
+    for(let i=0;i<3;i++)shutters[i].color.set(i<(demo?.doses??2)?0x839994:0xf2c762);
+    release(dock,time);
+    glow.color.set(0xb5ced6).multiplyScalar(still?1:.92+.08*cos(time*1.77));
     screen(action==='tray'?'tray':'pulse',time);
     const greeting=(home || action==='companion')?attention:0;
     const wag=still?0:(1-quiet)*(sin(time*3.43)*.069+greeting*sin(time*9.3)*.143+(demo?.mode==='heard'?.105*sin(time*8.7):0));
@@ -402,14 +631,22 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
     left(.012*breathe, -.034*twitch, .066*twitch+.036*attention+.10*quiet);
     right(-.015*breathe, .021*twitch, .051*twitch-.026*attention-.10*quiet);
     tail(.6*wag, wag, .16*wag);
-    const yaw=yaw0+progress*.18+x*.037+.39*pulse+.38*opened-1.94*dock;
-    const h=1.976+.06*dock+.112*opened;
-    const rise=1.32+.22*pulse+6.98*opened+.62*dock;
-    const radius=distance+.338+Math.max(0,4.86*abs(sin(yaw))+2.08*abs(cos(yaw))-4.56)+.51*opened;
-    camera.position.set(radius*sin(yaw),h+rise,radius*cos(yaw));
-    camera.lookAt(0,h,0);
+    // All four views use the matched perspective lens. Transition the focus
+    // point as well as the camera, so dragging circles the object in view.
+    const side=dock*dock*(3-2*dock);
+    const sum=max(1,side+opened+pulse);
+    const yaw=yaw0*(1-(side+opened+pulse)/sum)-(2.916*side+.127*opened+.226*pulse)/sum+progress*.18+.032*x;
+    const focus=(1-overview)/sum;
+    const w=side*focus,m=opened*focus,r=pulse*focus,rest=1-w-m-r;
+    const height=1.935*rest+3.468*w+3.213*m+3.489*r;
+    const pitch=.158*rest+.267*w+.589*m+.239*r;
+    const length=(distance+2.01)*rest+5.8*w+6.305*m+7.635*r+2.75*sin(PI*max(w,m,r));
+    orbitCenter.set(.158*rest+.239*w+.147*m+.336*r,0,-1.441*w+1.35*m+.995*r);
+    const radius=length*cos(pitch);
+    camera.position.set(radius*sin(yaw),height+length*sin(pitch),radius*cos(yaw)).add(orbitCenter);
+    camera.lookAt(orbitCenter.x,height,orbitCenter.z);
   }
   const amber=readyLight.clone().set('#f2c12e');
   update();
-  return {scene,camera,update,actions:[['companion','Companion'],['pulse','Pulse'],['tray','Medication'],['band','Wristband']]};
+  return {scene,camera,update,orbitCenter,actions:[['companion','Companion'],['pulse','Pulse'],['tray','Medication'],['band','Wristband']]};
 };

@@ -4,7 +4,7 @@ window.MiniProjects.whisper = function (T, Kit) {
   'use strict';
   const studio = Kit.studio(T,{id:'whisper',top:0x393934,
     yaw:.395, elevation:.397, span:13.45, target:1.88 });
-  const {scene,camera,stage,view,mat,flat,box,ball,cylinder,group,tube,texture,shadow,merge} = studio;
+  const {scene,camera,stage,compose,orbitCenter,hoop,screw,axial,collar,mat,flat,box,ball,cylinder,group,tube,texture,shadow,merge} = studio;
   const {sin,cos,PI,max,min,exp,abs,pow} = Math, TAU=2*PI;
   let seed=1957;
   function random() { seed = (Math.imul(seed,1664525) + 1013904223) >>> 0; return seed / 4294967296; }
@@ -19,85 +19,173 @@ window.MiniProjects.whisper = function (T, Kit) {
   const cx=-2.005,W=5.68;
   const frame=group(), walls=[];
   const landscape=texture(4096,768,(p,w,h)=>{
-    // A continuous set of four illustrated ridgelines. Trees are cut against
-    // successively lighter peaks, with one low sun on the principal wall.
-    const color=(...stops)=>{
-      const g=p.createLinearGradient(0,0,0,h);
-      for(const [t,c] of stops)g.addColorStop(t,c);
-      p.fillStyle=g;p.fillRect(0,0,w,h);
-    };
-    const poly=(pts,col)=>{
+    // Each quarter of the panorama is a projection wall. The sky and the
+    // reflected valley are continuous around all four corners of the room.
+    const poly=(points,col)=>{
       p.fillStyle=col;p.beginPath();
-      for(const [x,y] of pts)p.lineTo(x,y);
-      p.closePath();p.fill();
+      for(const [x,y] of points)p.lineTo(x,y);p.closePath();p.fill();
     };
-    color([0,'#474555'],[.19,'#896972'],[.35,'#c28c7f'],[.485,'#ecd2ac'],[.66,'#c59784'],[1,'#3b444e']);
-    for(let i=0;i<305;i++){
-      const x=random()*w,y=random()*h*.28;
-      p.fillStyle='rgba(255,249,228,'+(.34+random()*.5)*(1-y/230)+')';
-      p.beginPath();p.arc(x,y,1+random()*1.3,0,TAU);p.fill();
+    const sun=1572,skyline=392,base=205;
+    const sky=p.createLinearGradient(0,0,0,h);
+    for(const [y,col]of [[0,'#414158'],[107,'#8d6f80'],[226,'#cb8e7d'],[318,'#fab57d'],[390,'#ffe2af'],[501,'#cca88e'],[568,'#616477'],[768,'#2d3942']]){
+      sky.addColorStop(y/h,col);
     }
-    const sun=1556,base=226,glow=p.createRadialGradient(sun,base,30,sun,base,460);
-    glow.addColorStop(0,'#ffdc94ed');glow.addColorStop(.35,'#ffc58a93');glow.addColorStop(1,'#ffc58a00');
+    p.fillStyle=sky;p.fillRect(0,0,w,h);
+    const glow=p.createRadialGradient(sun,base,13,sun,base,412);
+    glow.addColorStop(0,'#ffe8a7');glow.addColorStop(.38,'#ffbf798b');glow.addColorStop(1,'#ffbd7100');
     p.fillStyle=glow;p.fillRect(0,0,w,h);
-    for(let i=0;i<270;i++){
-      const x=random()*w,y=71+random()*268,r=12+random()*115;
-      p.fillStyle='rgba(255,228,196,'+(.035+random()*.148)+')';
-      p.beginPath();p.ellipse(x,y,r,1.2+random()*4.8,-.054,0,TAU);p.fill();
+    for(let i=0;i<414;i++){
+      const x=random()*w,y=random()*h*.33;
+      p.fillStyle='rgba(255,249,228,'+(.37+random()*.6)*(1-y/260)+')';
+      p.beginPath();p.arc(x,y,.67+random()*1.6,0,TAU);p.fill();
     }
-    p.fillStyle='#fff3c2';p.beginPath();p.arc(sun,base,58,0,TAU);p.fill();
-    function ridge(line,base,light,shade,ice) {
-      poly([...line,[w,h],[0,h]],base);
-      for(let i=1;i<line.length-1;i+=2){
-        const [x,y]=line[i], [a,b]=line[i-1],[c,d]=line[i+1], dx=c-a;
-        const l=[x+(a-x)*.32,y+(b-y)*.32],r=[x+(c-x)*.34,y+(d-y)*.34];
-        const f=[x-dx*.033,y+42],mid=[x-dx*.14,y+86],tail=[x+dx*.11,y+172];
-        poly([[a,b],[x,y],f,mid,[a,b+114]],x<sun?shade:light);
-        poly([[x,y],[c,d],tail,[c-dx*.28,d+86],f],x<sun?light:shade);
-        poly([[x,y],[x+dx*.11,y+51],[x+dx*.05,y+68],tail,f],base);
-        if(ice){
-          poly([l,[x,y],r,[x+dx*.135,y+42],[x+dx*.052,y+29],[x+dx*.026,y+56],[x,y+21],f,[x-dx*.05,y+22],[x-dx*.116,y+46]],ice);
+    // Fine wisps formed by several ellipses belonging to one cloud bank.
+    for(let i=0;i<58;i++){
+      const x=random()*w,y=92+random()*227,l=87+random()*158;
+      p.fillStyle=i%3?'#fff3c716':'#7a677313';
+      for(let j=0;j<12;j++){
+        const a=(random()-.5)*1.89;
+        p.beginPath();p.ellipse(x+a*l,y-6*a+random()*7,l*(.12+.28*random()),1.2+random()*5.2*(1-a*a),-.035,0,TAU);p.fill();
+      }
+    }
+    p.fillStyle='#fff6d4';p.beginPath();p.ellipse(sun,base,53,57,0,0,TAU);p.fill();
+    // Signed silhouette samples avoid repeated triangular peaks. Each ridge
+    // has different frequencies and a saddle below the warm light.
+    for(let layer=0;layer<4;layer++){
+      const row=[];
+      for(let x=-3;x<w+7;x+=3){
+        const a=x*TAU/w;
+        const u=x-sun;
+        const mountain=abs(83*sin(a*8-.912*layer)+53*cos(a*19+.393*layer))+abs(25*cos(a*33-.918*layer))+9*cos(a*71)+4*sin(a*188)+3*random();
+        const notch=1-.814*exp(-u*u/32961);
+        const y=338+layer*20-mountain*notch*(1.162-layer*.176);
+        row.push([x,y]);
+      }
+      poly([...row,[w,skyline+5],[0,skyline+5]],['#b1827e','#936f73','#6b616f','#4a505f'][layer]);
+      if(layer<3){
+        for(let i=4;i<row.length-5;i++){
+          const [x,y]=row[i],q=row[i+1];
+          const shade=(row[i-3][1]-row[i+4][1])*(x<sun?-1:1);
+          const d=(1-layer*.22)*(26+39*random());
+          const bend=17*sin(x*.03)+19*cos(x*.051);
+          poly([[x,y],q,[q[0]+bend+2,y+d],[x+bend-3,y+d*.945]],shade>-2?'#f0b09860':'#3b465838');
+          if(y<236+layer*8){
+            const drop=min((237-y+12*random())*.786,58);
+            poly([[x,y],q,[q[0]+bend*.401+1,y+drop],[x+bend*.401-3,y+drop*.79]],shade>0?'#ffe3bbd9':'#dfb4a5bc');
+          }
         }
       }
     }
-    for(let layer=0;layer<2;layer++){
-      let path=[[0,370+layer*75]];
-      const count=layer===0?20:12;
-      for(let i=0;i<count;i++){
-        const dx=w/count, x=(i+.3+random()*.4)*dx;
-        let y=220+random()*134+layer*59+51*cos((x-sun)*TAU/1024);
-        if(abs(x-sun)<220)y+=73;
-        path.push([x,y],[(i+1)*dx,388+layer*45+random()*72]);
-      }
-      path[path.length-1][1]=path[0][1];
-      if(!layer)ridge(path,'#a4817e','#d1ab94','#7a6a70','#f4d7bf');
-      else ridge(path,'#6a6069','#957677','#484755','#f5d5c6');
+    const water=401;
+    // Trim the inverse reflections to the lake and add fine broken highlights.
+    p.save();p.globalAlpha=.78;
+    p.translate(0,water);p.scale(1,-.65);p.drawImage(p.canvas,0,0,w,water,0,-water,w,water);
+    p.restore();
+    const fog=p.createLinearGradient(0,293,0,614);
+    for(const [at,c]of [[0,'#d6b39300'],[.285,'#fbc3a550'],[.334,'#ffe8b390'],[.391,'#ffc99840'],[1,'#324551de']])fog.addColorStop(at,c);
+    p.fillStyle=fog;p.fillRect(0,295,w,397);
+    for(let i=0;i<3361;i++){
+      const x=w*random(),y=random()*194,r=1+random()*(9+y*.17);
+      p.fillStyle=i%2?'#fedaba41':'#393f5a47';
+      p.fillRect(x,water+y,r,.4+random()*1.932);
+    }
+    for(let i=0;i<382;i++){
+      const f=random(),s=f*64;
+      p.fillStyle='rgba(255,230,169,'+(.227+.673*random())*(1-.73*f)+')';
+      p.fillRect(sun+(random()-.6)*(80+s*2),water+f*183,1+random()*(9+s*.24),1.87+random());
     }
     function fir(x,y,H,paint) {
-      p.fillStyle=paint;p.fillRect(x-H*.011,y-H,H*.022,H*1.11);
+      p.fillStyle=paint;p.fillRect(x-H*.011,y-H,H*.019,H*1.056);
       p.beginPath();
-      for(let i=0;i<14;i++){
-        const span=(.029+i*.009)*(random()*.5+.7)*H,cy=y-H*(1-i*.064);
-        p.moveTo(x,cy-H*.06);p.lineTo(x-span,cy+H*.093);p.lineTo(x,cy+H*.064);p.lineTo(x+span,cy+H*.11);
+      for(let i=0;i<12;i++){
+        const span=(.021+i*.01)*(random()*.53+.75)*H,cy=y-H*(1-i*.074);
+        p.moveTo(x,cy-H*.066);p.lineTo(x-span,cy+H*.098);p.lineTo(x,cy+H*.078);p.lineTo(x+span,cy+H*.11);
       }
       p.fill();
     }
     for(let j=0;j<3;j++){
-      const ink=['#474852','#353840','#232e31'][j];
-      const ground=x=>435+j*103+58*sin(x*TAU/1024-1.3)+37*cos(x*TAU/512)+25*sin(x*TAU/2048);
+      const ink=['#464553','#363945','#253139'][j];
+      const ground=x=>{
+        const u=x-sun;
+        return 439+65*j+47*sin(x*TAU/1024-1.3+j)+31*cos(x*TAU/512+j*2)+27*sin(x*TAU/2048)+103*exp(-u*u/(49012+j*5056));
+      };
       const line=[];
-      for(let x=0;x<=w;x+=8)line.push([x,ground(x)]);
+      for(let x=0;x<=w;x+=7)line.push([x,ground(x)]);
       poly([...line,[w,h],[0,h]],ink);
-      for(let x=0;x<w;x+=5+random()*16)fir(x,ground(x)+12,26+pow(random(),2.3)*(74+j*40),ink);
+      for(let x=0;x<w;x+=6+random()*8)fir(x,ground(x)+8,18+pow(random(),2.5)*(68+j*27),ink);
     }
-    for(const [x,H] of [[840,520],[1096,480],[1270,260],[1865,300],[1970,486],[2091,345],[698,377],[483,424],[2640,485],[3318,317],[3760,386]])fir(x,752,H,'#172224');
-    // A sparse foreground, with warmer tips along the edge of the grass.
-    for(let i=0;i<1300;i++){
-      let x=random()*w, y=h-random()*36;
-      poly([[x,h],[x+4,y-9],[x+5,h]],random()<.5?'#32453a':'#242f29');
-    }
+    p.fillStyle='#213135';p.fillRect(0,710,w,58);
   });
   landscape.anisotropy=4;
+  // Freestanding foreground cutouts occupy the slim dark reveal between the
+  // projection and the grass. Different depths produce parallax as you orbit.
+  const pinePaint=new T.ShaderMaterial({
+    uniforms:{night},side:T.DoubleSide,
+    vertexShader:`
+      attribute vec3 color;
+      varying vec3 bough;
+      void main(){
+        bough=color;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 bough;uniform float night;
+      void main(){
+        vec3 c=mix(bough,bough*vec3(.44,.68,1.19),night);
+        gl_FragColor=vec4(c,1.);
+        #include <colorspace_fragment>
+      }`
+  });
+  function forest(wall,index){
+    const pos=[],colors=[],indices=[];
+    const swatch=new T.Color();
+    function vertex(x,y,z,color,f){
+      pos.push(x,y,z);swatch.set(color).multiplyScalar(f);
+      colors.push(swatch.r,swatch.g,swatch.b);
+      return pos.length/3-1;
+    }
+    function tri(a,b,c){indices.push(a,b,c)}
+    function pine(x,y,z,h,palette,turn){
+      const width=h*(.079+.038*random());
+      const lean=.061*(random()-.5);
+      const trunk=0x352e30;
+      const t=vertex(x-.014,y,z,trunk,.71),v=vertex(x+.013,y,z,trunk,1);
+      tri(t,v,vertex(x+lean,y+h,z,trunk,1));
+      for(let i=0;i<16;i++){
+        const u=i/16,cy=y+h*(1-.807*u),cz=z+.011*i/16;
+        const dx=width*(.196+u*.851);
+        for(const s of [-1,1]){
+          const tint=s===turn?palette[1]:palette[0];
+          const d=dx*(.783+.374*random())*s,bend=h*(.083+.044*random());
+          const a=vertex(x+lean*(1-u),cy,cz,tint,1.19);
+          const b=vertex(x+d*.821,cy-.651*bend,cz+d*.035,tint,.92);
+          const c=vertex(x+d,cy-bend,cz,tint,.73);
+          const d0=vertex(x+d*.692,cy-bend*.803,cz+.009,tint,.832);
+          const e=vertex(x+d*.51,cy-bend*1.087,cz+.011,tint,.723);
+          const f=vertex(x,cy-bend*1.41,cz+.009,tint,.598);
+          tri(a,b,d0);tri(b,c,d0);tri(d0,e,f);tri(a,d0,f);
+        }
+      }
+    }
+    for(let row=0;row<2;row++){
+      const z=.074+row*.122,paint=row?[0x1b2a2b,0x32453c]:[0x253038,0x3d4541];
+      for(let j=0;j<19;j++){
+        const x=-2.52+j*.277+(random()-.5)*.069;
+        const gap=index===1?1-.813*exp(-x*x/1.386):.901;
+        const h=.466+(.881+.343*row)*pow(random(),1.571)*gap;
+        pine(x,.201+.117*(1-row),z,h,paint,index===1?x>0?-1:1:1);
+      }
+    }
+    const silhouettes=[[[-2.09,2.044],[-1.301,1.76],[1.61,2.12],[2.43,2.789]],
+      [[-2.384,2.368],[-1.913,1.991],[1.761,1.686],[2.231,2.506]],
+      [[-2.233,2.536],[-1.493,1.739],[1.269,1.83],[2.253,2.283]],
+      [[-2.21,2.373],[-1.48,1.872],[.808,2.002],[2.197,2.392]]];
+    for(const [x,h]of silhouettes[index])pine(x,.156,.274,h,[0x16272b,0x35443d],x>0?-1:1);
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);
+    mesh(wall,geo,pinePaint);
+  }
   const panoGeo=new T.PlaneGeometry(W-.008,3.93);
   const panel = new T.ShaderMaterial({
     uniforms:{mapP:{value:landscape},twilight:night,t:uTime},
@@ -125,7 +213,11 @@ window.MiniProjects.whisper = function (T, Kit) {
         vec2 f=fract(u)-.5;
         float star=(1.-smoothstep(.021,.134,length(f)))*smoothstep(.922,.981,seed);
         moon+=vec3(.983,.996,1.)*star*sky*(.68+.29*sin(t*.86+seed*178.));
-        vec3 col=mix(c,moon,twilight);
+        // Fine horizontal sparkles follow the reflected sun, confined to water.
+        float lake=smoothstep(.281,.391,y)*(1.-smoothstep(.462,.475,y));
+        vec2 glint=vec2(coord.x-.3838,0.);
+        lake*=exp(-dot(glint,glint)*2100.)*pow(.5+.5*cos(y*387.+sin(t*1.23+coord.x*578.)*2.),5.);
+        vec3 col=mix(c,moon,twilight)+lake*mix(vec3(.131,.116,.084),vec3(.15,.22,.239),twilight);
         col*=.94+.048*sin(t*.81+coord.x*7.);
         col+=.013*smoothstep(.8,1.,y)*vec3(.46,.65,1.);
         gl_FragColor=vec4(col,1.);
@@ -163,12 +255,34 @@ window.MiniProjects.whisper = function (T, Kit) {
     for(const x of [-1.36,1.36]){
       for(let j=0;j<5;j++)box(wall,smoked,x,3.60+.061*j,-.192,1.641,.026,.012,.004,1);
     }
+    // Track shoes clamp to the top beam. Lens stops are independent of the
+    // picture, avoiding a high-contrast stripe over the panoramic projection.
+    for(const x of [-1.815,0,1.815]){
+      for(const u of [-1,1]){
+        box(wall,trim,x+u*.17,4.112,.211,.042,.173,.064,.021,1);
+        screw(wall,brass,smoked,x+u*.17,4.147,.246,.023);
+      }
+      const lens=hoop(wall,brass,x,3.943,.453,.075,.011,'z',24);lens.rotation.x=.254;
+      for(const u of [-1,1])box(wall,brass,x+.31*u,4.089,.116,.109,.054,.044,.017,1);
+    }
+    for(const x of [-2.727,2.727]){
+      for(const y of [.198,1.534,2.726,3.993])screw(wall,trim,smoked,x,y,.08,.04);
+    }
+    for(const u of [-1,1]){
+      box(wall,post,u*2.762,2.084,.038,.077,4.105,.101,.026,1);
+      box(wall,brass,u*2.756,2.132,.096,.013,3.936,.013);
+    }
+    box(wall,gunmetal,0,4.199,-.031,5.742,.108,.249,.019,1);
+    for(let j=-34;j<=34;j++)box(wall,smoked,.079*j,4.259,-.046,.036,.012,.142);
+    forest(wall,i);
     merge(wall); walls.push([wall,nx,nz]);
   }
+  const bearing=new T.Vector3();
   const before=scene.onBeforeRender;
   scene.onBeforeRender=function(renderer,s,cam,...other){
     if(before)before.call(this,renderer,s,cam,...other);
-    for(const [wall,nx,nz] of walls)wall.visible=cam.position.x*nx+cam.position.z*nz>0;
+    cam.getWorldDirection(bearing);
+    for(const [wall,nx,nz] of walls)wall.visible=bearing.x*nx+bearing.z*nz<-.0001;
   };
   box(frame,post,cx,.041,0,5.945,.095,5.925,.04);
   box(frame,mat(0x263128,.93,.0),cx,.09,0,5.649,.05,5.641,.024);
@@ -212,6 +326,8 @@ window.MiniProjects.whisper = function (T, Kit) {
       vec3 green=mix(vec3(.024,.044,.031),vec3(.181,.285,.106),a*.78);
       green=mix(green,green*vec3(.31,.56,.92),night);
       float fog=pool(root-vec2(-2.13,0.),2.05);
+      float wave=sin(length(away)*13.-t*2.)*.5+.5;
+      g+=wave*pool(away,1.294)*.084*focus;
       float wash=1.-.72*pool(root-vec2(-3.51,1.13),.69)-.65*pool(root-vec2(-.61,1.42),.6)-.59*pool(root-vec2(-2.05,-.82),.39);
       grass=green*(.33+h*.67)*(.36+.96*fog+.09*wind)*wash;
       grass+=g*mix(vec3(.172,.391,.139),vec3(.568,.794,.372),h*h)*(.38+h*.65);
@@ -284,6 +400,7 @@ window.MiniProjects.whisper = function (T, Kit) {
   // Each figure is a small painted casting with its own silhouette. The hip,
   // knee, foot and shoulder landmarks are shared by the seated and standing poses.
   const soles=mat(0x504e4a,.64,.05), pupil=mat(0x2c2827,.4,.03);
+  const painted=Kit.surface(mat(0xffffff,.649,.041,{vertexColors:true}),'matte');
   function person(x,z,yaw,size,coat,skin,pose) {
     const indoor=x<.87, sit=pose===2, reach=pose===1||pose===3, long=pose===1||pose===4;
     const o=group(stage,x,indoor?.131:.103,z);
@@ -303,7 +420,7 @@ window.MiniProjects.whisper = function (T, Kit) {
       segment(mix(foot,knee,.094),mix(foot,knee,.16),.068,.069,dark);
       ball(o,dark,...knee,.083,.079,.081,12);
       const toe=ball(o,shoes,foot[0],.068,foot[2]+.044,.078,.061,.136,14);
-      const sole=box(o,soles,foot[0],.019,foot[2]+.046,.147,.038,.246,.019,2);
+      const sole=box(o,soles,foot[0],.019,foot[2]+.046,.147,.038,.246,.019,1);
       toe.rotation.y=sole.rotation.y=s*.126;
       const shoulder=[s*.172,hip+.377,hZ*.6], lifted=reach&&s===1;
       const elbow=[s*(lifted?.38:.226),hip+(lifted?.583:.158),lifted?.125:sit?.046:.012];
@@ -340,6 +457,14 @@ window.MiniProjects.whisper = function (T, Kit) {
       tube(o,coat,[[-.129,hip+.46,-.056],[0,hip+.473,-.15],[.129,hip+.46,-.056]],.025,10,7);
       tube(o,coat,[[-.119,hip+.092,.114],[-.078,hip+.152,.135],[0,hip+.166,.142],[.078,hip+.152,.135],[.119,hip+.092,.114]],.008,10,5);
     }
+    if(!sit){
+      // Piping, soft cuffs and the two stitch channels on the hood.
+      for(const s of [-1,1]){
+        tube(o,coat,[[s*.064,hip+.451,.102],[s*.069,hip+.374,.149],[s*.077,hip+.26,.141]],.007,8,5);
+        ball(o,trim,s*.077,hip+.256,.144,.011,.019,.011,8);
+      }
+      tube(o,coat,[[-.121,hip+.418,-.122],[0,hip+.414,-.212],[.121,hip+.418,-.122]],.012,8,5);
+    }
     const head=group(o,0,hY,hZ);
     head.rotation.x=sit?-.042:reach?-.36:-.244;
     head.rotation.y=reach?.241:-.072;
@@ -362,16 +487,27 @@ window.MiniProjects.whisper = function (T, Kit) {
       cap.rotation.x=.149;
       ball(head,coat,0,.212,-.021,.021,.013,.021,8);
     }
+    for(const s of [-1,1]){
+      ball(head,shoes,.051*s-.003,.005,.134,.0036,.0042,.0024,6);
+      ball(head,hair,s*.054,.028,.123,.023,.006,.006,8).rotation.z=s*.082;
+    }
+    tube(head,hair,[[-.024,-.059,.129],[0,-.063,.133],[.024,-.059,.129]],.0031,6,4);
+    if(long){
+      for(let n=0;n<4;n++){
+        const a=n*PI*.5;
+        ball(head,hair,.039*cos(a),.113+.036*sin(a),-.157,.047,.054,.059,11);
+      }
+    }
     head.updateMatrix();
     for(const part of [...head.children]){part.applyMatrix4(head.matrix);o.add(part)}
-    o.remove(head);merge(o);return o;
+    o.remove(head);Kit.tintBatch(T,o,painted);return o;
   }
 
 
   person(-2.01,-.818,-2.921,1.08,milk,warm,1);
   person(-3.61,1.21,2.393,.961,blue,stone,2);
   const strand=group(), garden=group();
-  const flagstone=mat(0x494843,.76,.04),inlay=mat(0x716554,.45,.23);
+  const flagstone=Kit.surface(mat(0x484845,.68,.05),'stone'),inlay=mat(0x716554,.45,.23);
   box(garden,smoked,2.978,.038,0,3.912,.076,5.877,.037,1);
   for(let i=0;i<4;i++)for(let j=0;j<6;j++)
     box(garden,flagstone,1.514+.974*i,.078,-2.4315+.9726*j,.963,.05,.963,.018,1);
@@ -386,8 +522,8 @@ window.MiniProjects.whisper = function (T, Kit) {
     }
     box(strand,post,2.967,3.93,2.698*s,3.566,.09,.09,.03,1);
     box(strand,brass,2.967,3.882,2.698*s,3.56,.016,.08);
-    for(let j=0;j<4;j++){
-      const x=1.404+j*1.046;
+    for(let j=0;j<3;j++){
+      const x=1.81+j*1.157;
       box(strand,brass,x,3.919,2.698*s,.097,.121,.118,.022,2);
       cylinder(strand,gunmetal,x,3.992,2.698*s,.026,.026,.025,12);
     }
@@ -395,22 +531,81 @@ window.MiniProjects.whisper = function (T, Kit) {
   }
   for(let i=0;i<11;i++)for(let x of [1.187,4.741])
     cylinder(garden,i%2===1?gold:inlay,x,.109,-2.152+i*.43,.029,.029,.014,10);
+  // Floor guides and low troughs separate the two installations without
+  // putting a barrier across the entrance. The dotted lights stay at foot level.
+  const planter=mat(0x353b3b,.521,.415),fillet=mat(0xc4a173,.271,.715);
+  const mulch=mat(0x2c332b,.831,.014);
+  const fernPosition=[],fernColor=[],fernFace=[];
+  function grassLeaf(x,y,z,a,d,h,hue){
+    const start=fernPosition.length/3,v=new T.Color(hue);
+    const w=.013+.014*random();
+    for(let i=0;i<=3;i++){
+      const u=i/3,slip=u*u*d,step=w*(1-u*u*.941);
+      for(const s of [-1,1]){
+        fernPosition.push(x+slip*cos(a)-s*step*sin(a),y+h*(sin(u*2.031)*.83+.144*u),z+slip*sin(a)+s*step*cos(a));
+        const f=.39+.766*u;fernColor.push(v.r*f,v.g*f,v.b*f);
+      }
+      if(i<3){const j=start+2*i;fernFace.push(j,j+1,j+2,j+1,j+3,j+2)}
+    }
+  }
+  for(const x of [1.189,4.746]){
+    for(const z of [-1.938,-.965,0,.965,1.938]){
+      box(garden,planter,x,.177,z,.348,.153,.936,.048,1);
+      box(garden,mulch,x,.252,z,.313,.038,.878,.018,1);
+      for(const s of [-1,1])box(garden,fillet,x+.167*s,.226,z,.018,.028,.904);
+      for(let j=0;j<16;j++){
+        const b=z+(random()-.5)*.745,dx=x+(random()-.5)*.136,h=.062+.203*random();
+        for(let i=0;i<6;i++)grassLeaf(dx,.261,b,i*TAU/6+random(),.032+.12*random(),h*(.684+.545*random()),[0x637055,0x768260,0x3c5041,0x545d40][i%4]);
+      }
+    }
+    for(let i=0;i<6;i++){
+      const z=(i-2.5)*.957;
+      cylinder(garden,brass,x,.259,z,.067,.074,.082,12);
+      cylinder(garden,gold,x,.305,z,.052,.053,.028,12);
+    }
+  }
+  const leaves=new T.BufferGeometry();
+  leaves.setAttribute('position',new T.Float32BufferAttribute(fernPosition,3));
+  leaves.setAttribute('color',new T.Float32BufferAttribute(fernColor,3));
+  leaves.setIndex(fernFace);leaves.computeVertexNormals();
+  mesh(garden,leaves,mat(0xffffff,.788,.016,{side:T.DoubleSide,vertexColors:true}));
+  // A small brass socket locates each fabric flower on the three-by-three plan.
+  const poolRings=[];
+  for(let i=0;i<9;i++){
+    const x=1.81+(i%3)*1.157,z=(Math.floor(i/3)-1)*1.58;
+    hoop(garden,inlay,x,.109,z,.358,.009,'y',32,5);
+    for(let j=0;j<6;j++){
+      const a=TAU*j/6;
+      box(garden,inlay,x+.327*sin(a),.11,z+.327*cos(a),.018,.008,.053).rotation.y=a;
+    }
+    const live=group(stage,x,.117,z);
+    hoop(live,fillet,0,0,0,.319,.011,'y',32,5);
+    poolRings.push(live);
+  }
+  for(const z of [-2.698,2.698])for(const x of [1.189,4.746]){
+    for(const y of [.193,.343,3.779,3.935])hoop(strand,fillet,x,y,z,y<1?.091:.067,.021,'y',16,5);
+    const s=x>2?-1:1;
+    tube(strand,brass,[[x,3.593,z],[x+s*.094,3.738,z],[x+s*.341,3.91,z]],.022,8,6);
+    for(let i=0;i<3;i++){
+      const a=i*TAU/3;
+      cylinder(strand,brass,x+.122*cos(a),.142,z+.122*sin(a),.025,.025,.029,10);
+    }
+  }
   merge(garden);
   const demo=window.Studio?.state.field;
   // Read the touch pad in plan view. The same grid indexes each visitor,
   // both contact shadows and the flowers illuminated by their presence.
-  const visitors=demo?Array.from({length:9},(_,i)=>{
+  const visitors=Array.from({length:9},(_,i)=>{
     const x=1.81+(i%3)*1.157,z=(Math.floor(i/3)-1)*1.58;
     return [x,z,[.8,.24,-.898,.831,-.735,-1,.64,-.731,.23][i],
         [.93,.86,.928,.962,1,.94,.85,1.087,.98][i],
         [blue,rose,milk,rose,blue,milk,milk,blue,rose][i],i%2?warm:stone,
         [3,4,0,4,0,1,0,3,4][i]];
-  }):[
-    [2.026,-.352,.831,.962,rose,stone,4],
-    [3.334,1.179,-.731,1.087,blue,warm,3],
-    [3.918,-1.224,-.898,.928,milk,warm,0]
-  ];
-  const party=visitors.map(args=>{
+  });
+  const initial=[false,false,true,true,false,false,false,true,false];
+  const occupied=i=>demo?demo.guests[i]:initial[i];
+  const party=visitors.map((args,i)=>{
+    if(!demo&&!initial[i])return null;
     const [x,z]=args;
     const guest=person(...args);
     const footprint=shadow(stage,x,.113,z,1.04,.823,.88);
@@ -421,14 +616,14 @@ window.MiniProjects.whisper = function (T, Kit) {
   // The six-lobed pendants are instanced thin curved petals, not billboard
   // flowers. As someone approaches, they open radially from a hanging bud.
   const petalGeo=new T.BufferGeometry(), positions=[], indices=[], st=[];
-  for(let j=0;j<=8;j++){
-    const u=j/8,breadth=.009+.112*pow(sin(PI*pow(u,1.24)),.58);
-    for(let i=0;i<=4;i++){
-      const v=i*.5-1;
-      positions.push(v*breadth,.063*sin(PI*u)-.026*v*v-.025*u,.322*u+.018);
+  for(let j=0;j<=12;j++){
+    const u=j/12,breadth=.012+.149*pow(max(0,sin(PI*pow(u,1.306))),.592);
+    for(let i=0;i<=6;i++){
+      const v=i/3-1;
+      positions.push(v*breadth,.064*sin(PI*u)-.044*v*v*sin(PI*u)-.096*u+.054*pow(u,6.),.414*u+.022);
       st.push(v*.5+.5,u);
-      if(i<4&&j<8){
-        const n=j*5+i;indices.push(n,n+5,n+1,n+1,n+5,n+6);
+      if(i<6&&j<12){
+        const n=j*7+i;indices.push(n,n+7,n+1,n+1,n+7,n+8);
       }
     }
   }
@@ -436,19 +631,30 @@ window.MiniProjects.whisper = function (T, Kit) {
   petalGeo.setAttribute('uv',new T.Float32BufferAttribute(st,2));
   petalGeo.setIndex(indices);petalGeo.computeVertexNormals();
   const lamps=[],radius=5.396;
-  for(let row=0;row<4;row++){
-    const x=1.404+row*1.046, sag=.579+.121*(row%2), before=2.698;
+  // Three spans over the same nine spaces as the interactive plan. Each
+  // visitor has a large fixture, with two smaller buds between the rows.
+  for(let row=0;row<3;row++){
+    const x=1.81+row*1.157,sag=row===1?.64:.526,before=2.698;
     const y=z=>3.91+sag*(Math.cosh(z/before*1.42)-Math.cosh(1.42))/(Math.cosh(1.42)-1);
-    tube(strand,post,Array.from({length:9},(_,i)=>[x,y(before-i*radius/8),before-i*radius/8]),.016,26,6);
-    const count=row%2?5:6;
-    for(let i=0;i<count;i++){
-      const z=before-radius*(i+.5)/count,drop=.288+random()*.293,cy=y(z)-drop;
-      cylinder(strand,brass,x,cy+drop*.5,z,.011,.011,drop,7);
-      cylinder(strand,brass,x,cy+.037,z,.035,.077,.134,9);
-      cylinder(strand,gunmetal,x,cy+.111,z,.029,.041,.05,12);
-      cylinder(strand,gold,x,cy-.018,z,.083,.081,.024,18);
-      ball(strand,gold,x,cy-.034,z,.094,.127,.094,16);
-      lamps.push({x,z,y:cy-.034,phase:random()*TAU,light:.5});
+    tube(strand,post,Array.from({length:13},(_,i)=>[x,y(before-i*radius/12),before-i*radius/12]),.018,36,6);
+    for(let j=-2;j<=2;j++){
+      const z=j*.79,main=j%2===0,drop=main?.286+.051*(row+1)+.091*cos(2.122*(j+row)):.152+.059*row;
+      const cy=y(z)-drop,scale=main?1:.595;
+      cylinder(strand,brass,x,cy+drop*.5,z,.012,.012,drop,8);
+      axial(strand,brass,x,y(z),z,.041,.093,'z',12);
+      cylinder(strand,gunmetal,x,cy+.119,z,.036,.046,.092,12);
+      cylinder(strand,brass,x,cy+.051,z,.041,.102*scale,.128,14);
+      hoop(strand,fillet,x,cy+.057,z,.072*scale,.014,'y',18,5);
+      hoop(strand,fillet,x,cy-.022,z,.103*scale,.013,'y',18,5);
+      const core=group(stage,x,cy-.045,z);
+      const glow=flat(0xffebbd);
+      ball(core,glow,0,-.071*scale,0,.087*scale,.169*scale,.087*scale,12);
+      for(let i=0;i<6;i++){
+        const a=i*TAU/6,u=.074*scale*cos(a),v=.074*scale*sin(a);
+        cylinder(strand,fillet,x+u,cy-.107*scale,z+v,.007,.007,.191*scale,6);
+        cylinder(strand,gold,x+u,cy-.211*scale,z+v,.014,.023,.04*scale,7);
+      }
+      lamps.push({x,z,y:cy-.034,phase:random()*TAU,light:.5,scale,glow});
     }
   }
   merge(strand);merge(frame);
@@ -463,11 +669,14 @@ window.MiniProjects.whisper = function (T, Kit) {
     fragmentShader:`
     varying vec3 tint; varying vec2 st;
     void main(){
-      float edge=pow(abs(st.x*2.-1.),2.);
-      float vein=pow(max(0.,cos(19.*(st.x-.5)+.8*st.y)),26.);
-      vec3 c=tint*(.61+.39*st.y-.29*edge+.09*vein)+.12*edge;
-      c+=vec3(.085,.072,.047)*smoothstep(.927,.999,st.y);
-      c=mix(vec3(1.,.85,.56),c,smoothstep(.1,.77,st.y));
+      // Curled silk with a translucent rib and fine radiating veins.
+      float d=abs(st.x*2.-1.);
+      float edge=smoothstep(.82,.995,d);
+      float rib=exp(-.002*pow(94.5*d,2.));
+      float vein=pow(max(0.,cos(39.*d+st.y*10.+sin(4.*st.y))),13.);
+      float shade=.51+.46*st.y-.25*d*d+.08*vein+.085*rib;
+      vec3 c=mix(vec3(1.,.686,.317),tint*shade,smoothstep(.02,.81,st.y));
+      c+=vec3(.102,.071,.044)*(smoothstep(.903,.987,st.y)+.67*edge);
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`
@@ -536,8 +745,14 @@ window.MiniProjects.whisper = function (T, Kit) {
   const tmp=new T.Object3D(), tint=new T.Color(), beam=new T.Color(),petalColors=[0xedac78,0xe8ae68,0xffc798,0xede0bf].map(c=>new T.Color(c));
   const rainbow=[0xcb7253,0xeea362,0xf3d69a,0xf4e3bb,0x9dbabc,0xb2948f].map(c=>new T.Color(c));
   let bloom=.18,first=true,hold=0;
+  const views={
+    home:[.33,.397,13.551,1.882,0,.058],
+    grass:[.336,.701,10.057,1.753,-2.014,.377],
+    night:[.28,.329,11.432,1.94,-.976,-.232],
+    bloom:[.203,.326,9.79,2.02,2.359,.093]
+  };
   const history=[];
-  function update({time=0,dt=0,x=0,y=0,progress=0,action='home',near=false,still=false}={}) {
+  function update({time=0,overview=0,dt=0,x=0,y=0,progress=0,action='home',near=false,still=false}={}) {
     const ease=(a,b,k)=>first||still?b:a+(b-a)*(1-exp(-k*dt));
     const outdoor=action==='bloom', field=action==='grass';
     night.value=ease(night.value,action==='night'?1:outdoor?.48:field?.18:0,3.05);
@@ -554,33 +769,38 @@ window.MiniProjects.whisper = function (T, Kit) {
     touch.value.set(ease(touch.value.x,cx+target.x,7.65),ease(touch.value.y,target.z,7.65));
     hold=t;
     if(demo?.touch&&!near)touch.value.set(cx+demo.touch.x,demo.touch.z);
-    if(demo)party.forEach((parts,i)=>{
-      if(parts[0].visible!==demo.guests[i])for(const part of parts)part.visible=demo.guests[i];
+    party.forEach((parts,i)=>{
+      if(!parts)return;
+      if(parts[0].visible!==occupied(i))for(const part of parts)part.visible=occupied(i);
     });
+    for(let i=0;i<poolRings.length;i++){
+      poolRings[i].visible=occupied(i);
+    }
     const hue=.5+.5*sin(t*.43);
     for(let i=0;i<lamps.length;i++) {
       const a=lamps[i];
-      let f=demo?.044:.17;
+      let f=demo?.018:.143;
       for(let id=0;id<visitors.length;id++) {
-        if(!party[id][0].visible)continue;
+        if(!party[id]?.[0].visible)continue;
         const [px,pz]=visitors[id];
         const r=(px-a.x)**2+(pz-a.z)**2;
-        f+=exp(-r/.978)*(.808+.093*sin(t*.95+a.phase));
+        f+=exp(-r/.553)*(.954+.093*sin(t*.95+a.phase));
       }
       const focus=exp(-((2.94+x*1.62-a.x)**2+(-2.19*y-a.z)**2)*.742);
       const strength=min(1,f+focus*(near?.68:demo?0:.16)+(demo?.035:bloom*(.72+.11*sin(a.phase+t))));
       a.light=ease(a.light,strength,2.48);
       const light=a.light;
+      a.glow.color.set(0xffe4a5).multiplyScalar(.34+light*.99);
       const pal=rainbow[(i+2)%6],q=hue*.82;
       beam.copy(pal).lerp(rainbow[(i+3)%6],q);
       tint.copy(petalColors[i%4]).lerp(beam,bloom).multiplyScalar(.28+.89*light);
       tmp.position.set(a.x,a.y,a.z);
       for(let j=0;j<6;j++){
-        tmp.rotation.set(1.223-light*.887+.081*sin(a.phase+t),TAU*j/6+.13*i+.066*cos(t+a.phase),0,'YXZ');
-        tmp.scale.setScalar(.778+light*.39);
+        tmp.rotation.set(1.296-light*1.209+.046*sin(a.phase+t),TAU*j/6+.13*i+.066*cos(t+a.phase),0,'YXZ');
+        tmp.scale.setScalar((.86+light*.292)*a.scale);
         tmp.updateMatrix();petals.setMatrixAt(i*6+j,tmp.matrix);petals.setColorAt(i*6+j,tint);
       }
-      tmp.rotation.set(0,0,0);tmp.scale.setScalar(.729+light*.613);tmp.updateMatrix();
+      tmp.rotation.set(0,0,0);tmp.scale.setScalar((.613+light*.886)*a.scale);tmp.updateMatrix();
       halo.setMatrixAt(i,tmp.matrix);beam.copy(tint).multiplyScalar(.012+light*.124);halo.setColorAt(i,beam);
       tmp.position.y=.109;tmp.scale.set(1.155,1,1.134);tmp.updateMatrix();
       spill.setMatrixAt(i,tmp.matrix);beam.copy(tint).multiplyScalar(.009+light*.128);spill.setColorAt(i,beam);
@@ -589,10 +809,8 @@ window.MiniProjects.whisper = function (T, Kit) {
     studio.lights.key.intensity=1.29-.624*twilight;
     studio.lights.rim.intensity=1.2-.37*twilight;
     studio.lights.hemi.intensity=.593-.252*twilight;
-    view({x,progress,yaw:.375+.113*bloom-.115*grass+.082*twilight,
-      elevation:.382+.238*grass-.056*bloom-.031*twilight,
-      span:13.67+1.22*grass,target:1.955-.107*grass});
+    compose(views,action,dt,still,x,progress,overview);
     first=false;
   }
-  return {scene,camera,update,actions:[['cube','The Cube'],['grass','Grass'],['night','Nightfall'],['bloom','Canopy']]};
+  return {scene,camera,update,orbitCenter,actions:[['cube','The Cube'],['grass','Grass'],['night','Nightfall'],['bloom','Canopy']]};
 };

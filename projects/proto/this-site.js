@@ -2,6 +2,7 @@
    Scrubbing, clip expansion, parallax and zoom use the homepage's numbers. */
 (()=>{
   'use strict';
+  const edit=Studio.state.edit={};
   Studio.linkViews({
     timeline:['timeline','Try the timeline'],knight:['knight','Move the knight'],signature:['opening','Replay the wordmark']
   });
@@ -62,12 +63,17 @@
       pic.style.transform='scale('+scale+')';
       if(loaded)requestAnimationFrame(()=>send(stop==null?{value:v}:{stop}));
     }
-    new ResizeObserver(fit).observe(stage);
+    new ResizeObserver(()=>requestAnimationFrame(fit)).observe(stage);
     addEventListener('message',e=>{
       if(root.hidden||e.source!==pic.contentWindow||e.data?.type!=='timeline:meter'||(location.protocol==='file:'?!['null','file://'].includes(e.origin):e.origin!==location.origin))return;
-      const [sx,zoom,growth,far,near,i,max]=e.data.meter;
+      const [sx,zoom,growth,far,near,i,max,frame]=e.data.meter;
       if(!labels[i]||!Number.isFinite(max)||max<=0||!Number.isFinite(zoom))return;
       idx=i;
+      const cursor=P.clamp(sx/max,0,1);
+      const position=Number.isFinite(frame)?frame:idx;
+      if(edit.cursor!==cursor||edit.stop!==idx||edit.frame!==position){
+        edit.cursor=cursor;edit.stop=idx;edit.frame=position;Studio.paint();
+      }
       if(!playing){
         v=sx/max;range.value=Math.round(v*1000);Studio.track(range);
         play(false);
@@ -155,6 +161,9 @@
         o.el.style.opacity = op.toFixed(2);
       });
       if (p !== pose) { for (var k in frames) { if (frames[k]) frames[k].style.display = k === p ? '' : 'none'; cells[k].setAttribute('aria-current', k === p ? 'true' : 'false'); } pose = p; }
+      edit.motion=tx/1060;
+      edit.pose=ORDER.indexOf(p);
+      Studio.paint();
       rng.value = Math.round(tx);
       const travel=Math.max(0,1320*scale-st.clientWidth);
       pan=travel*tx/1060;
@@ -172,7 +181,7 @@
     let start=0;
     P.drag(st,dx=>{tx=P.clamp(start+dx/scale,0,1060);draw()},null,()=>{playing=false;start=tx;draw()});
     play.onclick=()=>{if(tx>=1060)tx=0;playing=!playing;draw()};
-    new ResizeObserver(fit).observe(st);
+    new ResizeObserver(()=>requestAnimationFrame(fit)).observe(st);
     let seen=false;
     P.loop(root,dt=>{
       if(!seen){seen=true;if(!P.reduce&&tx===0)playing=true}
@@ -206,6 +215,7 @@
         el.style.fillOpacity=f;el.style.strokeOpacity=u>0?1:0;
         fill.style.transform='scaleX('+u+')';
       });
+      edit.reveal=t/duration;Studio.paint();
       rng.value=Math.round(t/duration*1000);Studio.track(rng);
       rng.setAttribute('aria-valuetext',t.toFixed(2)+' seconds');
       btn.textContent=playing?'Pause':t>=duration?'Replay':'Play';

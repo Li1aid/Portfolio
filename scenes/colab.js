@@ -3,16 +3,12 @@
 window.MiniProjects.colab = async function(T,Kit) {
   'use strict';
   const lesson=window.Studio?.state.layout;
-  const actors=['koala','kookaburra','cockatoo'];
-  if(lesson)actors.push('wombat','emu','platypus');
-  const cast=await Promise.all(actors.map(async name=>{
-    const img=new Image();
-    img.src=Kit.asset('Assets/classroom/'+name+'.webp');
-    try{await img.decode();return img}catch{return null}
-  }));
+  const lecturer=new Image();
+  lecturer.src=Kit.asset('Assets/classroom/kookaburra.webp');
+  try{await lecturer.decode()}catch{}
   const kit=Kit.studio(T,{id:'colab',
     yaw:-.34,elevation:.342,span:13.36,target:1.945});
-  const {scene,camera,stage,view,mat,flat,mesh,group,box,ball,cylinder,tube,texture,shadow,merge,print}=kit;
+  const {scene,camera,stage,compose,orbitCenter,axial,screw,hoop,collar,mat,flat,mesh,group,box,ball,cylinder,tube,texture,shadow,merge,print}=kit;
   const {sin,cos,PI,max,min,exp,abs}=Math,TAU=PI*2;
   const orange=mat(0xdd5b29,.37,.03), brick=mat(0xaa462e,.52,.01),
     marigold=mat(0xdca943,.41,.015),inks=mat(0x273542,.4,.13), slate=mat(0x364758,.38,.12),
@@ -28,6 +24,9 @@ window.MiniProjects.colab = async function(T,Kit) {
   Kit.surface(orange,'leather');Kit.surface(paper,'paper');Kit.surface(milk,'matte');
   Kit.surface(cream,'matte');Kit.surface(brick,'leather');
   const fixed=group();
+  const bisque=Kit.surface(mat(0xffffff,.544,.021,{vertexColors:true}),'matte');
+  const paint=p=>Kit.tintBatch(T,p,bisque,m=>m.metalness<.2&&m.roughness>.32);
+
   function ring(parent,m,x,y,z,r,thick,rx=0,ry=0,rz=0) {
     const o=mesh(parent,m,new T.TorusGeometry(r,thick,7,22),x,y,z);
     o.rotation.set(rx,ry,rz);return o;
@@ -80,6 +79,88 @@ window.MiniProjects.colab = async function(T,Kit) {
     const g=new T.ExtrudeGeometry(s,{depth:d,bevelSize:.021,bevelThickness:.021,bevelSegments:2,curveSegments:6});
     return mesh(p,m,g,x,y,z-d*.5);
   }
+  // The worktop is an inset plywood sandwich. Millimetre marks are printed
+  // once on the cutting surface instead of drawn as hundreds of lines.
+  const birch=Kit.surface(mat(0xcba67e,.57,.058),'wood');
+  const darkWood=Kit.surface(mat(0x855c44,.565,.039),'wood');
+  const brass=Kit.surface(mat(0xb99e69,.295,.665),'brushed');
+  const cutting=Kit.surface(mat(0x5a6e70,.688,.038),'matte');
+  const steel=mat(0x848d91,.262,.736);
+  const brassLight=mat(0xe0c799,.235,.66);
+  const blueGrey=mat(0x41515f,.404,.179);
+  const worktop=group(stage,0,-.152,0);
+  const tray=(p,m,x,y,z,w,h,d,r)=>{
+    const slab=flatCard(p,m,x,y,z,w,d,h,r);slab.rotation.x=-PI/2;slab.position.set(x,y-h*.5,z);return slab;
+  };
+  tray(worktop,darkWood,0,.04,0,9.993,.045,5.967,.391);
+  tray(worktop,birch,0,.087,0,9.935,.071,5.913,.378);
+  tray(worktop,timber,0,.071,0,9.976,.004,5.938,.384);
+  tray(worktop,cutting,0,.125,.079,9.538,.012,5.434,.21);
+  const cmGrid=texture(1152,648,(c,w,h)=>{
+    c.fillStyle='#536668';c.fillRect(0,0,w,h);
+    c.strokeStyle='#bdd0be';c.fillStyle='#f4e2bc';
+    c.beginPath();c.roundRect(16,16,w-32,h-32,18);c.lineWidth=1.5;c.stroke();
+    c.font='600 14px "Inter Tight",Arial';c.textAlign='center';
+    for(let i=0;i<=60;i++){
+      const x=36+18*i;
+      c.globalAlpha=i%5?.159:.352;c.fillRect(x,38,1.3,h-76);
+      c.globalAlpha=.81;
+      c.fillRect(x,19,1.6,i%5?6:12);
+      c.fillRect(x,h-(i%5?25:31),1.6,i%5?6:12);
+      if(i%5===0)c.fillText(String(i),x,h-35);
+    }
+    for(let i=0;i<=32;i++){
+      const y=36+18*i;
+      c.globalAlpha=i%4?.159:.352;c.fillRect(36,y,w-72,1);
+      c.globalAlpha=.71;c.fillRect(19,y,i%4?6:12,1.5);c.fillRect(w-(i%4?25:31),y,i%4?6:12,1.5);
+    }
+  });
+  print(worktop,cmGrid,0,.155,.079,9.456,5.363).rotation.x=-PI/2;
+  for(const s of [-1,1])for(const t of [-1,1])screw(worktop,brass,lead,4.813*s,.149,2.739*t,.061,'y',.59*s*t);
+  stage.position.y=.152;
+  merge(worktop);
+  // A bent sheet-metal pencil pot and a set of hexagonal drawing tools.
+  const pot=group(stage,-4.156,.023,-1.811);
+  shadow(pot,0,.006,0,2.252,2.211,.856);
+  cylinder(pot,inks,0,.058,0,.489,.463,.102,36);
+  cylinder(pot,blueGrey,0,.598,0,.462,.454,1.134,36);
+  cylinder(pot,lead,0,1.172,0,.447,.446,.014,36);
+  for(const y of [.128,1.168])hoop(pot,brass,0,y,0,.456,.038,'y',40);
+  collar(pot,slate,0,.609,0,.46,.84,'y',33,.022,.027);
+  for(const [i,tint]of [orange,marigold,ash,brick,teal,cream].entries()){
+    const a=i*TAU/6;
+    const tool=group(pot,.201*cos(a),1.146,.213*sin(a));
+    const high=.892+.435*(.5+.5*sin(4.51*i));
+    tool.rotation.z=-.197*cos(a);tool.rotation.x=.227*sin(a);
+    cylinder(tool,tint,0,high*.492,0,.081,.081,high,6);
+    cylinder(tool,birch,0,high+.077,0,.019,.081,.193,6);
+    cylinder(tool,i%3===0?lead:tint,0,high+.185,0,.006,.021,.066,10);
+    for(const y of [.151,.214])cylinder(tool,brassLight,0,y,0,.084,.084,.026,8);
+  }
+  for(const tool of [...pot.children])if(tool.isGroup)for(const part of [...tool.children])pot.attach(part);
+  merge(pot);
+  // A pair of working edges and a cut-out centre form the little set square.
+  const set=group(stage,3.857,.049,2.133);set.rotation.y=-.164;
+  const triangle=new T.Shape();
+  triangle.moveTo(-.673,-.508);triangle.lineTo(.673,-.508);
+  triangle.lineTo(.673,.511);triangle.closePath();
+  const aperture=new T.Path();
+  aperture.moveTo(-.207,-.342);aperture.lineTo(.499,.193);
+  aperture.lineTo(.499,-.342);aperture.closePath();triangle.holes.push(aperture);
+  mesh(set,brass,new T.ExtrudeGeometry(triangle,{depth:.038,bevelThickness:.007,bevelSize:.011,bevelSegments:1})).rotation.x=-PI/2;
+  for(let i=0;i<24;i++)box(set,lead,-.581+.051*i,.049,.473,.011,.008,i%5?.052:.098);
+  for(let i=0;i<15;i++)box(set,lead,.62,.049,.369-.055*i,i%5?.041:.093,.008,.012);
+  merge(set);
+  // Two offset paint chips pinned to the same corner at the front of the desk.
+  const samples=group(stage,-4.164,.033,2.283);
+  for(let i=0;i<5;i++){
+    const strip=group(samples,0,i*.049,0);strip.rotation.y=-.083+i*.068;
+    tray(strip,[inks,plumage,ash,cream,orange][i],.743,0,0,1.873,.012,.399,.069);
+    for(let j=0;j<3;j++)box(strip,inks,1.24+.127*j,.028,.003,.061,.008,.197);
+    for(const part of [...strip.children])samples.attach(part);
+  }
+  screw(samples,brassLight,inks,0,.235,0,.104,'y',.64);
+  merge(samples);
   // Clothbound sketchbooks beneath the full-size profile token.
   function book(x,y,z,w,h,d,theta,cloth,bookmark) {
     const o=group(stage,x,y,z);o.rotation.y=theta;
@@ -98,6 +179,20 @@ window.MiniProjects.colab = async function(T,Kit) {
     for(let k=0;k<19;k++)box(o,stitch,-.413*w,h+.001,(k-9)*d*.047,.015,.005,d*.027);
     box(o,bookmark,w*.233,h*.59,d*.5,.122,.024,.374,.011,1);
     for(let i of [-1,1])for(let s of [.67,.721])box(o,gold,-w*.5-.02,h/2,i*d*.5*s,.017,h-.03,.037);
+    // The bookbinding has recessed headbands, brass corner protectors and
+    // a pair of short registration tabs. The upper cover stays clear of the feet.
+    for(const s of [-1,1]){
+      box(o,brass,w*.5-.102,h+.011,s*(d*.5-.046),.212,.027,.096,.011,1);
+      box(o,brass,w*.5-.038,h+.011,s*(d*.5-.123),.082,.027,.221,.011,1);
+      screw(o,brassLight,lead,w*.5-.064,h+.026,s*(d*.5-.072),.031,'y');
+      box(o,honey,-w*.5+.053,h*.5,s*(d*.5-.017),.116,h*.618,.028,.012,1);
+      for(let j=0;j<6;j++)box(o,paper,-w*.5+.064,h*.5+(j-2.5)*.026,s*(d*.5-.004),.091,.01,.011);
+    }
+    for(let j=0;j<3;j++){
+      const tint=[teal,brick,marigold][j];
+      box(o,tint,.504*w,h*.571,.079+(j-1)*.352,.282,.021,.282,.009,1);
+    }
+    for(let j=0;j<17;j++)box(o,stitch,-.507*w,h*.55,(j-8)*.109,.023,.059,.019);
     merge(o);return o;
   }
   shadow(stage,-3.188,.01,.59,4.14,3.54,.65);
@@ -148,7 +243,7 @@ window.MiniProjects.colab = async function(T,Kit) {
       bead(wing,i%2?slate:plumage,s*(.244-.047*Math.abs(t-.48)),-.49-.087*t,
         .053-.192*i,.058,.262,.103,.58+.03*i,0,s*.049,18);
     }
-    merge(wing);wings.push([s,wing]);
+    paint(wing);merge(wing);wings.push([s,wing]);
   }
   const scarf=ring(chest,brick,0,1.879,.069,.656,.127,PI*.5-.032,0,0);
   scarf.scale.y=.986;
@@ -190,7 +285,29 @@ window.MiniProjects.colab = async function(T,Kit) {
     tube(head,black,[[.396*s,-.229,.783],[.403*s,-.208,.945],[.336*s,-.212,1.147],[.273*s,-.218,1.331],[.127*s,-.234,1.614],[.032*s,-.242,1.719]],.015,15,6);
     bead(head,inks,.225*s,.019,.936,.039,.013,.067,.095,.108*s,0,10);
   }
-  merge(head);merge(chest);
+  // The scarf ends in a stitched, folded hem. The ID holder is attached to
+  // its ring, just as it is on the original bird profile.
+  for(let j=0;j<4;j++){
+    const thread=box(chest,stitch,.371+.033*j,1.457,.836,.019,.064,.017,.008,1);
+    thread.rotation.z=.072;
+  }
+  ring(chest,brassLight,0,1.407,.988,.049,.011);
+  for(const sx of [-1,1])for(const sy of [-1,1]){
+    bead(chest,brass,sx*.17,1.234+sy*.127,.974,.019,.018,.016,0,0,0,7);
+  }
+  for(let i=0;i<34;i++){
+    const a=TAU*i/34;
+    box(chest,orange,.748*sin(a),1.902,.069+.745*cos(a),.025,.073,.015).rotation.y=a;
+  }
+  // A softer cream contour on either side of the face meets the brown brow.
+  for(const s of [-1,1]){
+    bead(head,cream,s*.789,-.286,.247,.089,.083,.19,-.296,-s*.323,0,16);
+    bead(head,cream,s*.748,-.321,.324,.089,.067,.157,-.275,-s*.365,0,16);
+    for(let j=0;j<3;j++){
+      bead(chest,fur,s*.345+(j-1)*.116,.066,.555-.044*abs(1-j),.037,.034,.051,0,(j-1)*.172,0,10);
+    }
+  }
+  paint(head);paint(chest);merge(head);merge(chest);
   // The lecture tablet is mounted on a small folding desk easel. The screen
   // is a canvas to preserve the original typesetting at every magnification.
   const board=group(stage,.789,2.348,-1.753);board.rotation.x=-.111;
@@ -247,6 +364,33 @@ window.MiniProjects.colab = async function(T,Kit) {
   cylinder(pencil,silver,0,-1.059,0,.07,.07,.064,16);
   cylinder(pencil,milk,0,1.198,0,.016,.068,.139,16);
   ball(pencil,lead,0,1.268,0,.017,.017,.017,8);
+  for(const x of [-1.619,3.134]){
+    for(const s of [-1,1]){
+      axial(fixed,brass,x+.267*s,2.186,-1.991,.13,.047,'x',22);
+      screw(fixed,brassLight,lead,x+.296*s,2.186,-1.991,.081,s===1?'x':'-x');
+    }
+    for(const z of [-2.619,-1.121])screw(fixed,brass,lead,x,.264,z,.071,'y');
+    for(let j=0;j<7;j++)box(fixed,blueGrey,x-.18+j*.06,.448,-1.162,.021,.045,.167,.009,1);
+    const strap=box(fixed,brass,x,1.488,-2.322,.232,1.174,.044,.02);
+    strap.rotation.x=.326;
+    for(const y of [1.056,1.876])screw(fixed,brassLight,slate,x,y,-2.344+.331*(y-1.488),.05,'-z');
+  }
+  for(const s of [-1,1]){
+    for(let j=0;j<8;j++)axial(mount,lead,3.449*s,.9+j*.11,0,.022,.016,'x',12);
+    box(mount,lead,s*3.452,-.094,0,.021,.298,.105,.011,1);
+    box(mount,steel,s*3.465,-.094,0,.011,.187,.029,.005,1);
+  }
+  for(let j=0;j<4;j++)hoop(pencil,gold,0,-.904+.039*j,0,.069,.008,'y',16);
+  // Retaining clips keep the stylus in the wood tray.
+  for(const x of [.448,2.007])hoop(fixed,lead,x,.377,-1.031,.093,.022,'x',20);
+  for(const sx of [-1.619,3.134]){
+    const x=sx-.789;
+    box(mount,lead,x,-.581,-.217,.363,1.832,.082,.04);
+    box(mount,silver,x,-.581,-.27,.087,1.733,.041,.02);
+    for(const j of [-1,1])screw(mount,brassLight,lead,x,-.581+j*.841,-.294,.056,'-z');
+    box(fixed,blueGrey,sx,2.121,-2.025,.446,.346,.223,.046);
+    for(const dx of [-.16,.16])box(fixed,steel,sx+dx,2.121,-1.973,.066,.296,.13,.02);
+  }
   merge(pencil);merge(mount);
   // The other two avatars are the researcher and implementer from Team-up.
   // Each has its own weighted seat and a badge in its profile colour.
@@ -295,11 +439,101 @@ window.MiniProjects.colab = async function(T,Kit) {
       bead(h,slate,0,-.174,.534,.147,.115,.111);
       bead(h,charcoal,0,-.11,.577,.159,.169,.143,.408);
     }
-    merge(h);merge(body);merge(stool);
+    paint(h);paint(body);merge(h);merge(body);merge(stool);
     const shade=shadow(stage,x,.012,z,scale*2.677,scale*2.322,.759);
     return {o,body,h,shade,x,z,scale};
   }
-  const koala=member(2.614,1.216,.998,'koala'), cockatoo=member(4.095,.132,.857,'cockatoo');
+  const koala=member(2.614,1.216,.998,'koala'), cockatoo=member(4.073,.456,.868,'cockatoo');
+  // Low-relief portraits in the three team sockets. Each is one small
+  // vertex-coloured casting, formed from the features of the six project avatars.
+  const badges=group(board,0,0,.169);
+  const bronze=mat(0x97654a,.457,.08), biscuit=mat(0xce8c5a,.519,.04), aqua=mat(0x478b8b,.419,.04);
+  const porcelain=mat(0xfef3e2,.489,.02),dark=mat(0x593a36,.526,.018);
+  const ceramic=mat(0xffffff,.432,.052,{vertexColors:true});
+  function cameo(kind){
+    const g=group(badges);
+    // Local units on the little round backboard. Y is up, Z is out.
+    const is=k=>kind===k;
+    const koala=is('koala'),bigBird=is('kookaburra'),whiteBird=is('cockatoo');
+    const emu=is('emu'),wombat=is('wombat'),duck=is('platypus');
+    const coat=koala?koalaFur:emu?inks:wombat?biscuit:duck?bronze:porcelain;
+    const collar=koala||bigBird||emu?orange:wombat?slate:aqua;
+    const offset=emu?.129:whiteBird?-.065:.054;
+    const part=(m,x,y,z,w,h,d,tilt=0)=>bead(g,m,x,y,z,w,h,d,0,0,tilt,12);
+    axial(g,brass,0,0,.034,.598,.068,'z',46);
+    axial(g,blueGrey,0,0,.065,.581,.052,'z',46);
+    axial(g,koala||emu?cream:ash,0,0,.09,.558,.033,'z',46);
+    part(coat,0,-.31,.135,.341,.221,.14);
+    part(emu?slate:milk,0,-.378,.195,.223,.145,.13);
+    if(emu)part(aqua,0,-.114,.214,.126,.277,.101);
+    part(collar,0,-.259,.26,.279,.066,.093);
+    part(gold,0,-.332,.345,.056,.055,.032);
+    if(whiteBird||emu)for(let i=-1;i<=1;i++){
+      part(whiteBird?marigold:slate,i*.089,whiteBird?.339:.428,.183,.065,i===0?.199:.158,.068,-i*.352);
+    }
+    for(const s of [-1,1]){
+      if(koala||wombat){
+        part(koala?koalaFur:bronze,s*(koala?.362:.278),koala?.237:.328,.177,
+          koala?.186:.115,koala?.197:.122,.096);
+        part(blush,s*(koala?.366:.272),koala?.234:.327,.244,koala?.131:.072,koala?.139:.081,.069);
+        if(koala)part(cream,.358*s,.241,.299,.076,.104,.036);
+      }
+    }
+    part(coat,0,offset,.212,emu?.315:.395,koala?.312:emu?.282:.336,.218);
+    if(duck)part(bronze,.33,-.287,.12,.214,.118,.065,.518);
+    for(const s of [-1,1]){
+      const x=s*(emu?.126:.167),y=offset+.015;
+      if(bigBird)part(fur,x+.066*s,y,.375,.146,.086,.036,.175*s);
+      if(wombat)part(bronze,x,y,.392,.091,.085,.042);
+      if(emu)part(aqua,x,y-.012,.403,.093,.099,.038);
+      if(koala||duck||wombat)part(pink,x+.059*s,y-.088,.388,.051,.024,.017);
+      if(whiteBird){
+        part(cream,s*.266,y-.102,.342,.12,.095,.085);
+        part(marigold,s*.216,y-.08,.426,.053,.046,.029);
+      }
+      part(eye,x,y,.423,.05,.055,.043);
+      part(white,x-.011,y+.019,.463,.014,.013,.006);
+      part(white,x+.014,y-.014,.463,.006,.005,.004);
+    }
+    if(koala||wombat){
+      part(milk,0,offset-.118,.419,.17,.096,.058);
+      part(koala?slate:dark,0,offset-.086,.471,koala?.077:.101,koala?.105:.059,.054);
+      part(koala?ash:cream,-.026,offset-.056,.519,.028,.013,.006);
+      if(wombat)for(const s of [-1,1])part(cream,.189*s,.169,.401,.054,.017,.021,-.21*s);
+    }else{
+      const bill=duck?marigold:beak;
+      const w=duck?.243:bigBird?.196:emu?.125:.098;
+      part(duck?honey:inks,0,offset-.139,.44,w*.951,.06,duck?.117:.092);
+      part(bill,0,offset-.096,.483,w,whiteBird?.107:.078,duck?.144:.135);
+      if(duck||bigBird)for(const s of [-1,1])part(duck?dark:inks,.054*s,offset-.039,.57,.011,.009,.012);
+    }
+    // A single opaque mesh per portrait keeps the whole roster inexpensive.
+    Kit.tintBatch(T,g,ceramic);
+    return g;
+  }
+  const medals=new Map();
+  function showTeam(profiles,active,amount){
+    badges.visible=amount>.006;
+    if(!badges.visible)return;
+    for(const medal of medals.values())medal.visible=false;
+    for(let i=0;i<3;i++){
+      const profile=profiles[i];
+      if(!profile)continue;
+      const key=profile[0].toLowerCase();
+      let portrait=medals.get(key);
+      if(!portrait){
+        portrait=cameo(key);
+        // Newly selected team members can be made after scene preparation.
+        portrait.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+        medals.set(key,portrait);
+      }
+      portrait.visible=true;
+      portrait.position.set((212+306*i-512)*6.497/1024,.143+(active===i?.063:0),0);
+      portrait.scale.setScalar((active===i?1.0:.952)*amount);
+    }
+  }
+  const examples=[['Koala','Research','#efede7'],['Kookaburra','Communication','#efede7'],['Cockatoo','Technical','#efede7']];
+  const teamCards=()=>lesson?.members??examples;
   // A pocket layout board, with a diagonal grid and metal spiral binding.
   const pad=group(stage,.071,.047,1.241);pad.rotation.y=-.096;pad.scale.x=.895;
   const stationery=group(pad), tiles=[];
@@ -307,7 +541,11 @@ window.MiniProjects.colab = async function(T,Kit) {
   box(stationery,inks,0,0,0,3.411,.081,2.593,.038);
   box(stationery,cream,0,.116,0,3.334,.169,2.521,.076);
   box(stationery,paper,0,.206,0,3.33,.037,2.514,.018);
-  for(let j=0;j<11;j++)ring(stationery,gold,-1.565,.156,-1.004+.201*j,.177,.027);
+  for(let j=0;j<11;j++){
+    const z=-1.004+.201*j;
+    ring(stationery,gold,-1.565,.156,z,.177,.027);
+    cylinder(stationery,inks,-1.399,.227,z,.055,.055,.012,12);
+  }
   const graph=texture(768,528,(p,w,h)=>{
     p.fillStyle='#f7f5f0';p.fillRect(0,0,w,h);p.lineWidth=2;p.strokeStyle='#cfccc4';
     for(let i=0;i<=w;i+=24){
@@ -316,12 +554,44 @@ window.MiniProjects.colab = async function(T,Kit) {
     }
   });
   print(pad,graph,.034,.228,0,3.189,2.299).rotation.x=-PI/2;
+  // The six loose blocks have inset faces. Their printed corners travel
+  // with the physical blocks when the grid is recomposed.
+  const designs=texture(768,512,(c,w,h)=>{
+    const tints=['#e46130','#273542','#bea98c','#526477','#e1cdb1','#a7adb2'];
+    for(let i=0;i<6;i++){
+      c.save();c.translate(i%3*256,Math.floor(i/3)*256);
+      c.beginPath();c.fillStyle=tints[i];c.roundRect(1,1,254,254,21);c.fill();c.beginPath();
+      c.strokeStyle=i===2||i===4||i===5?'#17263788':'#fffcdfbd';c.lineWidth=3;
+      c.beginPath();c.roundRect(13,13,230,230,15);c.stroke();
+      if(i===0){
+        c.fillStyle='#fff4d2';c.font='700 157px "Inter Tight", Arial';c.fillText('Aa',31,183,191);
+      }else if(i===1||i===2){
+        for(let k=0;k<3;k++){
+          c.beginPath();c.lineWidth=11;c.moveTo(39,68+55*k);c.lineTo(k===2?133:209,68+55*k);c.stroke();
+        }
+      }else {
+        for(let k=0;k<3;k++){
+          c.beginPath();c.lineWidth=6;
+          if(i===3)c.arc(128,128,41+19*k,0,TAU);
+          if(i===4)c.rect(67-16*k,67-16*k,92+32*k,92+32*k);
+          if(i===5){c.moveTo(128,61-12*k);c.lineTo(61-13*k,183+11*k);c.lineTo(195+13*k,183+11*k);c.closePath()}
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+  });
+  const chipPrint=flat(0xffffff,{map:designs,transparent:true,depthWrite:false});
   const chipColors=[orange,inks,linen,cobalt,cream,ash];
   const chart=[[1.21,1.095,-.722,-.429],[1.028,.487,.621,-.724],[1.027,.471,.623,-.117],
     [.671,.604,-.901,.656],[.669,.604,-.071,.656],[.667,.604,.768,.656]];
   for(let i=0;i<chart.length;i++){
     const [w,d,x,z]=chart[i],tile=box(pad,chipColors[i],x,.299,z,w,.134,d,.064,2);
     const shade=shadow(pad,x,.233,z,w*1.84,d*1.96,.442);
+    const sheet=new T.PlaneGeometry(w*.92,d*.869);
+    const uv=sheet.attributes.uv;
+    for(let j=0;j<4;j++)uv.setXY(j,(i%3+uv.getX(j))/3,(1-Math.floor(i/3)+uv.getY(j))/2);
+    mesh(tile,chipPrint,sheet,0,.069,0).rotation.x=-PI/2;
     tiles.push({tile,shade,w,d,x,z});
   }
   const pen=group(pad,1.406,.344,.037);pen.rotation.x=PI*.5;pen.rotation.z=-.063;
@@ -368,7 +638,7 @@ window.MiniProjects.colab = async function(T,Kit) {
       label('systems',x+60,279,124,ink);
       const ox=x+w-189;
       circle(ox,198,151,'#f26b38');
-      if(cast[1])q.drawImage(cast[1],ox-177,19,358,358);
+      if(lecturer.naturalWidth)q.drawImage(lecturer,ox-177,19,358,358);
       const wid=(w+gap)/4;
       rect(x,385,2*wid-gap,83,0,ink);
       rect(x+2*wid,385,wid-gap,83,0,'#d7d2c8');
@@ -379,17 +649,34 @@ window.MiniProjects.colab = async function(T,Kit) {
       const term=lesson?.term??['Kerning','字距調整'];
       label(term[0],103,136,56,ink);
       label(term[1],922,133,37,ink,'right',510);
-      const letters=lesson?'WAVE':'Type';let x=lesson?87:146;
+      // Reproduce all four independent settings from the workshop poster.
+      const letters=lesson?'WAVE':'Type',features=lesson?.effects||[];
+      const negative=features.includes('n'),rhythm=features.includes('r'),hierarchy=features.includes('h');
       if(lesson)p=lesson.kerning?1:.35;
+      let x=lesson?(negative?176:94):146;
+      const size=lesson?(negative?195:239):275;
       for(let i=0;i<4;i++){
-        const c=letters[i];label(c,x,392,lesson?236:275,ink);
-        x+=q.measureText(c).width+[54-88*p,49-72*p,58-89*p,0][i];
+        const c=letters[i];label(c,x,lesson?352:392,size,hierarchy?'#c3451b':ink);
+        const gap=lesson?size*(.124-.211*p):[54-88*p,49-72*p,58-89*p,0][i];
+        x+=q.measureText(c).width+gap;
       }
-      rect(110,486,810,8,4,'#d4cfc8');rect(110,486,42+p*736,8,4,acid);
-      circle(152+p*736,490,15,ink);
+      if(lesson){
+        q.save();
+        q.translate(negative?182:96,427);q.scale(negative?.791:1,negative?.74:1);
+        for(let j=0;j<7;j++){
+          q.beginPath();q.moveTo(0,j*12-31);
+          q.bezierCurveTo(218,-136+j*13,427,76+j*13,794,-49+j*12);
+          q.lineWidth=rhythm?(j%2?3:12):7;
+          q.strokeStyle=j%2?ink:acid;q.stroke();
+        }
+        q.restore();
+      }else{
+        rect(110,486,810,8,4,'#d4cfc8');rect(110,486,42+p*736,8,4,acid);
+        circle(152+p*736,490,15,ink);
+      }
     }else if(mode==='team'){
       label('Team-up',56,101,73,snow);
-      const profiles=lesson?.members?.length?lesson.members:[['Koala','Research','#efede7'],['Kookaburra','Communication','#efede7'],['Cockatoo','Technical','#efede7']];
+      const profiles=teamCards();
       for(let i=0;i<3;i++){
         if(!profiles[i]){
           rect(73+306*i,143,278,336,18,'#38424a');
@@ -397,12 +684,10 @@ window.MiniProjects.colab = async function(T,Kit) {
           continue;
         }
         const [animal,skill,bg]=profiles[i];
-        const img=cast[actors.indexOf(animal.toLowerCase())];
         q.save();q.translate(212+306*i,279-(i===active?10:0));
         if(i===active)rect(-146,-143,292,350,23,'#f2c12e');
         rect(-139,-136,278,336,18,bg);
-        if(img)q.drawImage(img,-101,-130,202,202);
-        else label(animal[0],0,21,120,ink,'center');
+        circle(0,-12,92,'#d3cbbe');
         label(animal,0,113,39,ink,'center');
         label(skill,0,166,31,ink,'center',550);
         q.restore();
@@ -418,9 +703,20 @@ window.MiniProjects.colab = async function(T,Kit) {
     sheen.addColorStop(0,'#ffffff23');sheen.addColorStop(.45,'#ffffff00');sheen.addColorStop(.6,'#dcad7d09');sheen.addColorStop(1,'#ffffff00');
     q.fillStyle=sheen;q.fillRect(0,0,1024,576);q.restore();slide.needsUpdate=true;
   }
+  const views={
+    home:[-.269,.435,13.191,1.876,0,.081],
+    lecture:[.151,.208,12.285,2.418,.098,-.427],
+    kerning:[.142,.217,12.286,2.438,.091,-.408],
+    team:[.085,.196,11.835,2.521,.21,-.661]
+  };
   const focus=[0,0,0];
+  // Static desk accessories and binding hardware can share their finishes.
+  for(const part of [samples,pot,set,worktop])for(const mesh of [...part.children]){
+    if(mesh.isMesh&&!mesh.material.transparent)fixed.attach(mesh);
+  }
+  merge(fixed);
   let intro=true,team=0,tutorial=0,grid=0,attention=0,previous='',lastDraw=-5,lastValue=-1;
-  function update({time=0,dt=0,x=0,y=0,progress=0,action='home',near=false,still=false}={}){
+  function update({time=0,overview=0,dt=0,x=0,y=0,progress=0,action='home',near=false,still=false}={}){
     const t=still?1.5:time;
     const response=(a,b,s=5)=>intro||still?b:a+(b-a)*(1-exp(-s*dt));
     const look=near&&!still;
@@ -430,9 +726,11 @@ window.MiniProjects.colab = async function(T,Kit) {
     attention=response(attention,+look,6.5);
     const p=lesson&&action==='lecture'?lesson.progress:still ? .45 : look ? min(1,max(0,.5+.5*x)) : .5+.5*sin(t*1.108);
     const mode=action==='home'?'studio':action;
-    const limit=lesson?.members?.length||3;
-    const active=mode!=='team'||still?-1:look?Math.min(limit-1,x<-.076?0:x<.183?1:2):Math.floor(t*.563)%limit;
-    for(let i=0;i<3;i++)focus[i]=response(focus[i],+(i===active),6.1);
+    const limit=teamCards().length;
+    const active=mode!=='team'||still||!limit?-1:look?Math.min(limit-1,x<-.193?0:x<.193?1:2):Math.floor(t*.563)%limit;
+    showTeam(teamCards(),active,mode==='team'?team:0);
+    const match=teamCards()[active]?.[0];
+    for(let i=0;i<3;i++)focus[i]=response(focus[i],+(match===examples[i][0]),6.1);
     // Reuse the screen texture between gestures, including the entire home view.
     const value=mode==='studio'?0:mode==='team'?active+(lesson?.version||0)*4:
       mode==='lecture'&&lesson?p+lesson.n*10000+lesson.g*100+lesson.m*2:mode==='kerning'&&lesson?lesson.version:p;
@@ -441,6 +739,8 @@ window.MiniProjects.colab = async function(T,Kit) {
     }
     const beat=still?0:sin(2.041*t);
     const teaching=grid+tutorial;
+    // The teaching screen slides along two guide rails, clearing the students.
+    board.position.y=2.348+1.061*team+.834*teaching;
     head.rotation.y=.084*beat+.319*teaching-.424*team+attention*(x*.35-.092);
     head.rotation.x=.024*beat-.118*teaching-.133*y*attention;
     head.rotation.z=.041*beat+.106*attention-.143*focus[1];
@@ -450,7 +750,7 @@ window.MiniProjects.colab = async function(T,Kit) {
       const signal=still?0:sin(t*1.87+1.73*j);
       const nod=focus[j*2];
       a.o.position.x=a.shade.position.x=a.x-.171*team;
-      a.o.position.z=a.shade.position.z=a.z+team*(j===0?.336:.986);
+      a.o.position.z=a.shade.position.z=a.z+team*(j===0?.427:.512);
       a.body.rotation.y=(j===0?-.947:-1.053)+team*.627-teaching*.921+signal*.047;
       a.h.rotation.y=.108*signal+attention*.142*x;
       a.h.rotation.z=(j===0?.064:-.051)*(1+nod*2.4)+.053*signal;
@@ -471,9 +771,8 @@ window.MiniProjects.colab = async function(T,Kit) {
       tile.position.y=.299+lift+(.04+.031*sin(t*2.063+i*.869))*spread;
       shade.scale.x=tile.scale.x;shade.scale.y=tile.scale.z;
     }
-    const yaw=-.335+.292*teaching+.165*team;
-    view({x,progress,yaw,elevation:.341-.094*tutorial+.056*grid-.061*team,target:1.951+.083*tutorial,span:13.38-.464*tutorial+.097*grid});
+    compose(views,action,dt,still,x,progress,overview);
     intro=false;
   }
-  return {scene,camera,actions:[['studio','CoLab'],['lecture','Live grid'],['kerning','Kerning'],['team','Team-up']],update};
+  return {scene,camera,orbitCenter,actions:[['studio','CoLab'],['lecture','Live grid'],['kerning','Kerning'],['team','Team-up']],update};
 };
