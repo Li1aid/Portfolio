@@ -493,7 +493,7 @@ window.MiniKit=(()=>{
     'scenes/anno.js':'7c62d11d84',
     'scenes/vivid.js':'eb08fa8358',
     'scenes/whisper.js':'c5ea767dc7',
-    'scenes/lightwell.js':'61d6fbafd2',
+    'scenes/lightwell.js':'517e291d45',
     'scenes/investment.js':'2d6224cf5d',
     'fly-through/assets/oriel.js':'043851fc8b',
     'model/ANNO.glb':'9bc9fb62a3',
@@ -507,7 +507,7 @@ window.MiniKit=(()=>{
     'Assets/mini/anno.webp':'6a044b66a2',
     'Assets/mini/vivid.webp':'764736ada2',
     'Assets/mini/whisper.webp':'3193517d3a',
-    'Assets/mini/lightwell.webp':'5adbe132a6',
+    'Assets/mini/lightwell.webp':'3cf2eb3b9e',
     'Assets/mini/investment.webp':'39748957cc',
     'Assets/mini/thumb/colab.webp':'7db3f43574',
     'Assets/mini/thumb/gyn.webp':'149cce3e57',
@@ -516,7 +516,7 @@ window.MiniKit=(()=>{
     'Assets/mini/thumb/anno.webp':'af61f48258',
     'Assets/mini/thumb/vivid.webp':'ecd775cd90',
     'Assets/mini/thumb/whisper.webp':'c2087833bd',
-    'Assets/mini/thumb/lightwell.webp':'1db6767605',
+    'Assets/mini/thumb/lightwell.webp':'6a517745bd',
     'Assets/mini/thumb/investment.webp':'de91be003e'
   };
   const asset=path=>{
