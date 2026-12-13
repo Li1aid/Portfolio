@@ -40,3 +40,49 @@
 @media(max-height:520px){
  #model-inspector .vv-dock{margin-bottom:4px}
 }
+
+/* Leave enough room for the stage on short phones. */
+@media(max-width:540px) and (max-height:700px){
+  .case .cs-head{background:var(--paper)}
+  .live[data-study=vivid] #study-view{max-height:clamp(174px,100svh - 389px,42svh)}
+  .vv-player{padding-block:10px 12px}
+  .vv-display{padding-top:29px}
+  .vv-player canvas{height:64px}
+}
+
+@media(min-width:541px) and (max-width:860px) and (min-height:701px){
+  .live .exhibit{scroll-margin-block-start:clamp(2px,100svh - min(39svh,65vw) - 461px,268px)}
+}
+
+/* In landscape the show and its controls fit side by side. */
+@media(min-width:540px) and (max-width:1080px) and (max-height:540px) and (orientation:landscape){
+  .case .cs-head{background:var(--paper)}
+  .case .cs-hero.live[data-study=vivid]{
+    display:grid;grid-template-columns:minmax(0,.865fr) minmax(0,1.135fr);
+    grid-template-areas:"title title" "console model" "meta meta";
+    grid-template-rows:auto auto auto;gap:16px clamp(14px,3vw,27px);
+    padding:76px clamp(16px,3vw,32px) 0;max-width:100%;
+  }
+  .live .cs-col{display:block;max-width:none}
+  .cs-hero[data-study=vivid] h1{font-size:clamp(32px,5.1vw,52px);margin-bottom:13px}
+  .cs-hero.live .cs-sub{font-size:16px;max-width:36em;margin-bottom:0}
+  .case .live .exhibit{
+    width:100%;margin:0;align-self:start;gap:0;scroll-margin-block-start:2px;
+    grid-template-areas:"scene options" "controls controls";
+    grid-template-columns:minmax(0,1fr) 44px;
+  }
+  .live .exhibit-bar{grid-area:options}
+  .live #study-view{grid-area:scene;max-height:calc(100svh - 129px)}
+  .live #study-actions{grid-area:controls;gap:0;font-size:13px}
+  .live #study-actions button{padding-inline:6px}
+  .live .console{align-self:stretch;display:flex;flex-direction:column;justify-content:center;margin:0}
+  .live .cs-meta{margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .vv-player{padding:9px 15px 13px}
+  .vv-display{padding-top:30px}
+  .vv-display strong{font-size:clamp(17px,2.6vw,23px)}
+  .vv-player canvas{height:65px}
+  .case .vv-display .vv-play{width:44px;height:44px}
+  .vv-album{gap:8px;min-height:52px}
+  .vv-strip p{font-size:12px}
+  .case .desk .vv-camera{padding-inline:10px;font-size:13px}
+}
