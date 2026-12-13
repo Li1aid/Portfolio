@@ -2,7 +2,7 @@
    Always show the same miniature, including during loading or context loss. */
 const Gallery=(()=>{
   'use strict';
-  const keys=['start','colab','gyn','chunks','portfolio','anno','vivid','whisper','investment','contact'];
+  const keys=['start','colab','gyn','chunks','portfolio','anno','vivid','whisper','investment','lightwell','contact'];
   const projects=new Set(keys.slice(1,-1));
   const monitor=window!==parent&&new URLSearchParams(location.search).get('view')==='timeline';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,6 +45,8 @@ const Gallery=(()=>{
     const binary={anno:'ANNO',vivid:'Vivid'}[key];
     if(key==='colab'&&location.protocol==='file:')await script('Assets/classroom/offline.js');
     if(binary && location.protocol==='file:')await script('model/'+binary+'.glb.js');
+    if(key==='lightwell'&&typeof DecompressionStream==='function'&&!window.orielBinary)
+      await script('fly-through/assets/oriel.js');
     await script('scenes/'+key+'.js');
   }
   function dispose(entry){

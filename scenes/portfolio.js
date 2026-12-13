@@ -211,6 +211,9 @@ window.MiniProjects.portfolio=function (T,Kit) {
   vx(counter,ink,0,0,.057,.905,.264,.06,.023);
   const number=texture(316,80,()=>{});
   print(counter,number,0,0,.091,.864,.219);
+  const labels=['CoLab','Gyn','Chunks','Portfolio','ANNO','Vivid','Whisper','Invest','Lightwell'];
+  const colors=[cobalt,vermilion,vermilion,vermilion,cobalt,cobalt,cobalt,vermilion,cobalt];
+  const lastFrame=labels.length-1,step=408/labels.length;
   let logged=-1;
   function mark(index){
     if(logged===index)return;
@@ -218,7 +221,7 @@ window.MiniProjects.portfolio=function (T,Kit) {
     const c=number.image.getContext('2d');
     c.clearRect(0,0,316,80);c.font='600 67px "Courier New",monospace';c.textAlign='center';
     c.fillStyle='#ffcc77';c.fillText(String(index+1).padStart(2,'0'),64,62);
-    c.fillStyle='#b8b4ac';c.fillText('/ 10',204,62);number.needsUpdate=true;
+    c.fillStyle='#b8b4ac';c.fillText('/ '+(labels.length+2),204,62);number.needsUpdate=true;
   }
   function spool(dial,amount){
     // Constant cross-sectional area models transfer between the two packs.
@@ -408,14 +411,12 @@ window.MiniProjects.portfolio=function (T,Kit) {
   function tracks(u){
     clear();const c=ctx;
     logo(c,35,31,387);
-    const labels=['CoLab','Gyn','Chunks','Portfolio','ANNO','Vivid','Whisper','Invest'];
-    const colors=[cobalt,vermilion,vermilion,vermilion,cobalt,cobalt,cobalt,vermilion];
-    const frame=7*u,pos=frame*168+16;
+    const frame=lastFrame*u,pos=frame*168+16;
     c.beginPath();c.arc(483,50,15,0,tau);c.fillStyle=black;c.fill();
-    for(let i=0;i<8;i++)rect(c,520+i*51,35,29,29,colors[i]);
+    for(let i=0;i<labels.length;i++)rect(c,520+i*step,35,29,29,colors[i]);
     c.beginPath();c.moveTo(960,31);c.lineTo(977,64);c.lineTo(943,64);c.closePath();
     c.lineWidth=2.7;c.strokeStyle=black;c.stroke();c.fillStyle=yellowInk;c.fill();
-    c.strokeRect(513+Math.round(frame)*51,28,43,43);
+    c.strokeRect(513+Math.round(frame)*step,28,43,43);
     for(let i=-18;i<=70;i++)rect(c,480+i*34-pos,130-(i%5?0:18),2,18+(i%5?0:18),black);
     for(const h of [173,339,370,536])rect(c,0,h,1024,3,black);
     // The active project expands and nudges its neighbours along the ruler.
@@ -429,8 +430,8 @@ window.MiniProjects.portfolio=function (T,Kit) {
       title(c,labels[i],left+8,top+129,min(width-16,labels[i].length*18),35,paper);
       left+=width+12;
     }
-    // The knight occupies the gap above the last four projects on the real page.
-    const lead=left-4*168+24;
+    // The knight runs above the second track, which starts after the first four clips.
+    const lead=left-(labels.length-4)*168+24;
     if(lead<1024){
       const data=poses[1+Math.floor(frame*13)%4];
       for(let k=0;k<data.length;k+=4){
@@ -618,7 +619,7 @@ window.MiniProjects.portfolio=function (T,Kit) {
       const travel=timeline?delta*4.365:(run&&driven!=null?delta*13:dt*live*(run?1.653:.4)+delta*1.62);
       a.rotation.z+=travel/drumA[2];b.rotation.z+=travel/drumB[2];
       for(const wheel of wheels)wheel.rotation.z+=travel/.155;
-      mark(timeline&&edit?.stop!=null?edit.stop:1+Math.round(dial*7));
+      mark(timeline&&edit?.stop!=null?edit.stop:1+Math.round(dial*lastFrame));
       jog.rotation.z=-dial*tau*1.336;
       carriage.position.x=-.071+4.087*(dial-.5);
       for(let i=0;i<2;i++){
@@ -640,14 +641,14 @@ window.MiniProjects.portfolio=function (T,Kit) {
       if(run){
         const k='K'+Math.floor(distance*13);if(lastPaint!==k){landscape(distance*130);lastPaint=k}
       }else if(timeline){
-        const view=edit?.frame??(1+dial*7);
+        const view=edit?.frame??(1+dial*lastFrame);
         const k='T'+Math.round(view*22);
         if(lastPaint!==k){
           if(view<.5)masthead(1);
-          else if(view>8.5){
+          else if(view>labels.length+.5){
             clear();logo(ctx,56,71,640);
             title(ctx,'Contact',41,410,931,277,cobalt);gloss();
-          }else tracks(max(0,min(1,(view-1)/7)));
+          }else tracks(max(0,min(1,(view-1)/lastFrame)));
           lastPaint=k;
         }
       }else{

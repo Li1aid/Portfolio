@@ -1,4 +1,4 @@
-/* Keep all eight on screen. Only the one being inspected uses WebGL. */
+/* Only the active miniature uses WebGL. */
 (()=>{
   const cards=[...document.querySelectorAll('[data-work]')];
   let current,live,timer;

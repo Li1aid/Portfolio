@@ -282,7 +282,7 @@ window.MiniKit=(()=>{
   const editions={
     colab:['01','COLAB'],gyn:['02','GYN RESEARCH'],chunks:['03','CHUNKS'],
     portfolio:['04','PORTFOLIO'],anno:['05','ANNO'],vivid:['06','VIVIDXPERIENCE'],
-    whisper:['07','WHISPER FIELD'],investment:['08','INVESTMENT']
+    whisper:['07','WHISPER FIELD'],investment:['08','INVESTMENT'],lightwell:['09','LIGHTWELL']
   };
   // A shadow is inset below the perimeter, so it follows the diorama through
   // a full turn and doesn't draw a grey outline around the objects above.
@@ -328,7 +328,7 @@ window.MiniKit=(()=>{
     const word=number+'   '+name;
     c.scale(.001,.001);c.font='680 143px "Inter Tight",Arial,sans-serif';c.letterSpacing='13px';
     c.fillStyle='#24231f';c.textAlign='center';c.fillText(word,69,5,1000*(width-.635));
-    c.fillStyle=enamel||(['colab','anno','vivid','whisper'].includes(id)?'#2247c9':'#d9412c');
+    c.fillStyle=enamel||(['colab','anno','vivid','whisper','lightwell'].includes(id)?'#2247c9':'#d9412c');
     c.fillRect(-width*500+277,-51,99,99);
     const lettering=new T.CanvasTexture(label);
     lettering.colorSpace=T.SRGBColorSpace;lettering.anisotropy=8;
@@ -489,11 +489,13 @@ window.MiniKit=(()=>{
     'scenes/colab.js':'d9e9816b7f',
     'scenes/gyn.js':'c141d6985a',
     'scenes/chunks.js':'b14f36d975',
-    'scenes/portfolio.js':'04d8a3c528',
+    'scenes/portfolio.js':'59ec4574f5',
     'scenes/anno.js':'7c62d11d84',
     'scenes/vivid.js':'eb08fa8358',
     'scenes/whisper.js':'c5ea767dc7',
+    'scenes/lightwell.js':'61d6fbafd2',
     'scenes/investment.js':'2d6224cf5d',
+    'fly-through/assets/oriel.js':'043851fc8b',
     'model/ANNO.glb':'9bc9fb62a3',
     'model/ANNO.glb.gz':'2880e35018',
     'model/Vivid.glb':'72aef67a0d',
@@ -501,18 +503,20 @@ window.MiniKit=(()=>{
     'Assets/mini/colab.webp':'75f1466434',
     'Assets/mini/gyn.webp':'24fdbe8cae',
     'Assets/mini/chunks.webp':'9e5cb60162',
-    'Assets/mini/portfolio.webp':'8f333a5266',
+    'Assets/mini/portfolio.webp':'428814bb44',
     'Assets/mini/anno.webp':'6a044b66a2',
     'Assets/mini/vivid.webp':'764736ada2',
     'Assets/mini/whisper.webp':'3193517d3a',
+    'Assets/mini/lightwell.webp':'5adbe132a6',
     'Assets/mini/investment.webp':'39748957cc',
     'Assets/mini/thumb/colab.webp':'7db3f43574',
     'Assets/mini/thumb/gyn.webp':'149cce3e57',
     'Assets/mini/thumb/chunks.webp':'fd888eed34',
-    'Assets/mini/thumb/portfolio.webp':'03daa2cbc8',
+    'Assets/mini/thumb/portfolio.webp':'31540d480e',
     'Assets/mini/thumb/anno.webp':'af61f48258',
     'Assets/mini/thumb/vivid.webp':'ecd775cd90',
     'Assets/mini/thumb/whisper.webp':'c2087833bd',
+    'Assets/mini/thumb/lightwell.webp':'1db6767605',
     'Assets/mini/thumb/investment.webp':'de91be003e'
   };
   const asset=path=>{
