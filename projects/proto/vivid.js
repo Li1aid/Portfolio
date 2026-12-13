@@ -2,8 +2,9 @@
    advance on the same clock. Captured frames stay in this page only. */
 P.mount('proto',root=>{
   'use strict';
-  const chapters=[['harbour','Sydney Harbour'],['sails','Opera House sails'],['bridge','Harbour Bridge'],['drones','Drone bloom']];
-  const length=chapters.length*8;
+  const chapters=[['harbour','Sydney Harbour'],['sails','Opera House sails'],['bridge','Harbour Bridge'],['tower','Sydney Tower Eye'],['drones','Drone bloom']];
+  const secondsPerScene=8,length=chapters.length*secondsPerScene;
+  const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
   root.innerHTML=`
     <div class="vv-player">
       <canvas width="860" height="245" aria-hidden="true"></canvas>
@@ -13,8 +14,8 @@ P.mount('proto',root=>{
           <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/><path d="M6 4H10V20H6ZM14 4H18V20H14Z"/></svg>
         </button>
       </div>
-      <input type="range" min="0" max="32" step=".1" value="0" aria-label="Light show position">
-      <div class="vv-clock"><span>0:00</span><span>0:32</span></div>
+      <input type="range" min="0" max="${length}" step=".1" value="0" aria-label="Light show position">
+      <div class="vv-clock"><span>0:00</span><span>${fmt(length)}</span></div>
     </div>
     <div class="vv-album">
       <button class="soft vv-camera" type="button">
@@ -31,7 +32,6 @@ P.mount('proto',root=>{
   const $=s=>root.querySelector(s),seek=$('input'),toggle=$('.vv-play'),heading=$('strong'),clock=$('.vv-clock span');
   const canvas=$('canvas'),ctx=canvas.getContext('2d'),camera=$('.vv-camera'),strip=$('.vv-strip'),popup=$('dialog');
   const show=Studio.state.show={position:0,seeking:false,playing:!P.reduce};
-  const fmt=t=>'0:'+String(Math.floor(t)).padStart(2,'0');
 
   let inspector,bar;
   let chapter=-1,painted=-1,playingBefore=false,photo,shotId=0,playAfterSeek=false;
@@ -49,6 +49,7 @@ P.mount('proto',root=>{
           case 0:shape=Math.sin(a*1.65+t*.74+k*.19)*27+k*5.5;break;
           case 1:shape=Math.abs(Math.sin(2*a-t*.62+k*.065))*-62+30+k*6;break;
           case 2:shape=89*(2*u-1)**2-53+k*7+Math.cos(3*a-t*2)*4;break;
+          case 3:shape=Math.sin(4*a+.3*t+k*.14)*7+Math.min(1,Math.abs(u-.5)*3.1)*(10+k*11)-4;break;
           default:shape=Math.cos(a*3+t*.68+k*.29)*24+k*13*Math.sin(a*1.5-t*.81);
         }
         const y=h*.36+shape;
@@ -66,7 +67,7 @@ P.mount('proto',root=>{
     slider.value=seek.value;
     slider.setAttribute('aria-valuetext',seek.getAttribute('aria-valuetext'));
     Studio.track(slider);
-    const stamp=bar.querySelector('span'),current=clock.textContent+' / 0:32';
+    const stamp=bar.querySelector('span'),current=clock.textContent+' / '+fmt(length);
     if(stamp.textContent!==current)stamp.textContent=current;
   }
   function play(on){
@@ -76,11 +77,11 @@ P.mount('proto',root=>{
   }
   function render(next,fromModel=false){
     show.position=Math.max(0,Math.min(next,length));
-    const idx=Math.min(chapters.length-1,Math.floor(show.position/8));
+    const idx=Math.min(chapters.length-1,Math.floor(show.position/secondsPerScene));
     if(idx!==chapter){
       chapter=idx;
       const [id,name]=chapters[idx];
-      heading.textContent=name;$('.vv-scene').textContent='Scene 0'+(idx+1)+' / 04';
+      heading.textContent=name;$('.vv-scene').textContent='Scene 0'+(idx+1)+' / 0'+chapters.length;
       if(!fromModel)Studio.show(id);
     }
     const t=fmt(show.position);
@@ -110,7 +111,7 @@ P.mount('proto',root=>{
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
   Studio.onView(id=>{
     const i=chapters.findIndex(c=>c[0]===id);
-    if(i>=0&&i!==chapter){play(false);render(8*i,true)}
+    if(i>=0&&i!==chapter){play(false);render(secondsPerScene*i,true)}
   });
   const exhibit=document.querySelector('.exhibit');
   function sync(){

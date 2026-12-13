@@ -357,8 +357,21 @@ window.MiniKit=(()=>{
     return {scene,stage,camera,plinth,view,mat,flat,mesh,box,group,ball,cylinder,tube,texture,print,shadow,merge,lights:{hemi,key,rim,fill}};
   }
   const root=new URL('../',document.currentScript.src || location.href);
-  const asset=path=>window.StudioAssets?.[path]||new URL(path,root).href;
-  // Both files are byte-for-byte the original Blender exports after decompression.
+  const revisions={
+    'scenes/vivid.js':'eb08fa8358',
+    'model/Vivid.glb':'72aef67a0d',
+    'model/Vivid.glb.gz':'786a283d1b',
+    'Assets/mini/vivid.webp':'764736ada2',
+    'Assets/mini/thumb/vivid.webp':'ecd775cd90'
+  };
+  const asset=path=>{
+    const embedded=window.StudioAssets?.[path];
+    if(embedded)return embedded;
+    const url=new URL(path,root);
+    if(revisions[path]&&url.protocol!=='file:')url.searchParams.set('v',revisions[path]);
+    return url.href;
+  };
+  // Both paths deliver the same GLB after decompression.
   // A small static host need not know how to compress GLB responses.
   async function loadModel(T,name){
     const loader=new T.GLTFLoader();

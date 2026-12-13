@@ -179,7 +179,11 @@ const Gallery=(()=>{
       // Orbit the entire miniature around its vertical axis, maintaining the lights.
       if(angle){
         orbitRotation.setFromAxisAngle(up,-angle);
-        camera.position.applyQuaternion(orbitRotation);camera.quaternion.premultiply(orbitRotation);
+        const pivot=current.orbitCenter;
+        if(pivot)camera.position.sub(pivot);
+        camera.position.applyQuaternion(orbitRotation);
+        if(pivot)camera.position.add(pivot);
+        camera.quaternion.premultiply(orbitRotation);
       }
       // Keep the top edge, the plinth and any extended parts inside the
       // same frame, including when freely turning a close-up.
