@@ -1,0 +1,22 @@
+/* The desktop portfolio ends with the next work. */
+footer .offer,footer .start{display:none}
+footer .end-links[hidden]{display:none}
+footer .project-route{padding:2.2em 0 0}
+footer .project-route:has(a[href="#3d"]){display:grid;grid-template-columns:1fr auto 1fr}
+footer .project-route a:first-child{justify-self:start}
+footer .project-route a:last-child{justify-self:end}
+footer .project-route svg{width:1.12em;height:1.12em}
+@media(max-width:940px){
+  footer .project-route:has(a[href="#3d"]){display:flex;font-size:14px}
+  footer .project-route>a:last-child span:first-child{display:none}
+}
+footer .project-route>a:last-child{transition:color .3s,transform .52s cubic-bezier(.2,.85,.2,1)}
+footer .project-route>a:last-child:hover{transform:translateX(-.3em);color:#a6bdff}
+@media(prefers-reduced-motion:no-preference){
+ .mast,.sequence .intro{animation:light-in .76s cubic-bezier(.18,.81,.2,1) backwards}
+ @keyframes light-in{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+}
+
+.credits .credit-text,footer [href$="#contact"]{display:none}
+.credits{display:block}
+.credits .credit-shot img{width:100%;max-height:84svh;object-fit:cover}

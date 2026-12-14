@@ -1,7 +1,7 @@
 /* Vivid Sydney. Original Blender model of the two halls, Bennelong,
    the foreshore, tower and double steel arch. WebGL adds projected light,
    a turning wheel, ferries, drone choreography and reflected geometry. */
-window.MiniProjects.vivid=async function(T,Kit){
+window.MiniProjects.vivid=async function(T,Kit,opening){
   'use strict';
   const {scene:city}=await Kit.loadModel(T,'Vivid');
   const K=Kit.studio(T,{id:'vivid',top:0x192839,span:13.33,target:1.915,yaw:-.176,elevation:.472});
@@ -375,7 +375,7 @@ window.MiniProjects.vivid=async function(T,Kit){
   const orbitCenter=new T.Vector3();
   let a=0,b=0,d=0,h=0;
   function update({time=0,dt=.016,action='home',x=0,y=0,near=false,progress=0,still=false}={}){
-    const player=window.Studio?.state.show;
+    const player=!opening&&window.Studio?.state.show;
     if(player)time=player.position;
     const ease=still||player?.seeking?1:1-exp(-dt*4.42);
     // Stop moving the camera once a transition has settled. That also
@@ -413,16 +413,20 @@ window.MiniProjects.vivid=async function(T,Kit){
       positions[i*3+2]=-2.477+.146*cos(w)+d*(.685+.23*sin(angle*3));
     }
     geo.attributes.position.needsUpdate=true;
-    // These are close-ups. Their camera pivot follows the landmark on a drag.
-    orbitCenter.set(.639*a-.637*b+2.659*h,0,1.259*a-1.899*b-1.11*h);
+    // Show the complete harbour above the transport controls. Landmark
+    // close-ups in the inspector still orbit the individual buildings.
+    const wide=player&&document.body?.classList.contains('has-story')&&!window.Viewer?.open;
+    if(wide)orbitCenter.set(.19*a-.15*b+.45*h,0,.125*a-.295*b-.16*h);
+    else orbitCenter.set(.639*a-.637*b+2.659*h,0,1.259*a-1.899*b-1.11*h);
     view({x,progress,yaw:-.158+.001*a+.14*b+.871*h+.08*d,elevation:.488-.30*a-.037*b-.367*h-.259*d+.02*y,
-      span:13.85-7.27*a-4.045*b-6.83*h-1.298*d,target:2.012-.924*a-.689*b+.19*h-.13*d});
+      span:wide?13.85-1.27*a-.57*b+.52*h-.24*d:13.85-7.27*a-4.045*b-6.83*h-1.298*d,
+      target:wide?2.012-.28*a-.19*b+.055*h-.03*d:2.012-.924*a-.689*b+.19*h-.13*d});
     camera.position.add(orbitCenter);
   }
   // A small planar reflection pass for the harbour only. Draw the real
   // buildings and vessels, omitting the plinth, water and light sprites.
   const mirror=new T.OrthographicCamera();
-  const target=new T.WebGLRenderTarget(384,248,{depthBuffer:true,stencilBuffer:false});
+  const target=new T.WebGLRenderTarget(opening?696:384,opening?410:248,{depthBuffer:true,stencilBuffer:false});
   const direction=new T.Vector3(),projection=new T.Matrix4();
   uniforms.reflection={value:target.texture};uniforms.reflecting={value:projection};
   mirror.layers.set(1);
@@ -433,8 +437,8 @@ window.MiniProjects.vivid=async function(T,Kit){
   }
   // Compress the reflected height towards the casting plane, keeping a
   // little of the arch in the narrow strip of water below the bridge.
-  const compress=new T.Matrix4().makeScale(1,.413,1);
-  compress.setPosition(0,.587*ocean.position.y,0);
+  const compress=new T.Matrix4().makeScale(1,opening?.76:.413,1);
+  compress.setPosition(0,(opening?.24:.587)*ocean.position.y,0);
   let reflectedAt=-Infinity;
   const lastView=new T.Matrix4(),lastLens=new T.Matrix4();
   function reflect(renderer,c){
@@ -475,7 +479,38 @@ window.MiniProjects.vivid=async function(T,Kit){
     beacon.material.opacity=(.19+.79*Math.pow(.5+.5*sin(uniforms.t.value*4.45),9))*visible;
     pools.forEach((p,i)=>{p.material.opacity=(.238+.113*sin(uniforms.t.value*2.16+i)+b*.33)*visible});
   };
+  // The full-bleed version uses an open sky and continuing water rather
+  // than the cut edges of the miniature. Keep its show clock independent.
+  if(opening){
+    backing.scale.set(2.72,2.88,.25);
+    backing.position.y=6.74;backing.position.z=-3.4;
+    ocean.scale.set(3,1.86,1);ocean.position.z=2.9;
+    formation.visible=false;
+    scene.getObjectByName('Edition base').visible=false;
+    sea.fragmentShader=sea.fragmentShader
+      .replace('if(rounded(q,vec2(5.142,3.141),.432)>0.)discard;','')
+      .replace('c+=reflected*sheen*vec3(.76,.78,.80);','c*=vec3(.35,.23,.57);c+=reflected*sheen*vec3(1.1,.93,1.15);');
+    tile.fragmentShader=tile.fragmentShader
+      .replace('float amount=.259+.621*sails+.105*band;',`
+        vec3 amber=vec3(1.,.248,.114), aqua=vec3(.015,.959,.968);
+        vec3 laser=mix(mix(vec3(.36,.014,.892),vec3(.014,.33,1.),band),mix(aqua,vec3(1.,.07,.41),.5+.5*cos(2.4*a+t)),.5+.5*q);
+        laser+=stroke*pow(fringe,8.)*.41+.18*pow(cos(1.12*a+t)*.5+.5,6.)*amber;
+        work=mix(work,laser,.91);
+        float amount=.83+.11*sails;`);
+    skyMaterial.fragmentShader=skyMaterial.fragmentShader
+      .replace('if(d>0.)discard;','')
+      .replace('c+=vec3(.69,.609,.454)*.68*smoothstep(-.025,-.012,d)*smoothstep(.05,.61,p.y);',`
+        vec2 w=p.xy;
+        float mist=field(w*.75+vec2(.025*t,0.))*.62+field(w*vec2(1.,2.1)-.036*t)*.38;
+        float footwall=exp(-.63*pow(abs(w.y-1.8),1.75));
+        vec3 hazeLight=mix(vec3(.36,.01,.242),vec3(.035,.082,.42),.5+.49*sin(.78*w.x+.19*t));
+        c*=vec3(.42,.25,.64);
+        c+=hazeLight*footwall*(mist*.62+.35);
+        c+=vec3(.26,.04,.68)*mist*exp(-abs(w.y-3.1+.46*cos(w.x*1.01+t*.61))*2.7);
+        c+=vec3(.02,.011,.081)*(1.-smoothstep(4.9,8.5,w.y));
+        c*=1.-smoothstep(4.8,7.8,w.y)*.54;`);
+  }
   update({still:true});
-  return {scene,camera,orbitCenter,update,actions,dispose:()=>target.dispose(),
+  return {scene,camera,orbitCenter,update,actions,formation,dispose:()=>target.dispose(),
     animated:()=>window.Studio?.state.show?.playing??true};
 };

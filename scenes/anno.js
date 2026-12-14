@@ -1,5 +1,5 @@
 // Use the same model for the network and portable, single-file previews.
-window.MiniProjects.anno = async function loadAnno(T,Kit) {
+window.MiniProjects.anno = async function loadAnno(T,Kit,opening) {
   'use strict';
   const {scene:model}=await Kit.loadModel(T,'ANNO');
   const scene = new T.Scene();
@@ -221,7 +221,7 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
       uv[i*2+1]=1-(origin[1]-100*attr.getY(i)*object.scale.y-y0)/h;
     }
     g.setAttribute('uv',new T.BufferAttribute(uv,2));
-    const sheet=document.createElement('canvas');
+    const sheet=Kit.makeCanvas();
     const scale=w>300?2.5:4;
     sheet.width=w*scale;sheet.height=h*scale;
     const p=sheet.getContext('2d');
@@ -292,7 +292,7 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
   // A soft cast shadow with progressively shorter penumbrae at each toe.
   // This layer stays in contact with the feet under the directional light.
   function contacts() {
-    const canvas = document.createElement('canvas');
+    const canvas = Kit.makeCanvas();
     canvas.width = 1048; canvas.height = 416;
     const ctx = canvas.getContext('2d');
     // Clip the light wash to the bevel, even when seen from behind.
@@ -345,7 +345,7 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
       .multiply(turn.setFromAxisAngle(axisZ,z));
   }
   const head = hinge('Head'), left = hinge('Ear_L'), right = hinge('Ear_R'), tail = hinge('Tail');
-  const demo=window.Studio?.state.pulse;
+  const demo=opening?null:window.Studio?.state.pulse;
   const panel=model.getObjectByName('ScreenFace');
   model.traverse(o=>{if(o.name.startsWith('IdleIcon'))o.visible=false});
   const tray=model.getObjectByName('CareTray'), drawerLED=model.getObjectByName('DrawerPulse');
@@ -534,7 +534,7 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
   }
   merge(socket);merge(wrist);
   const trayZ=tray.position.z;
-  const readout=document.createElement('canvas');
+  const readout=Kit.makeCanvas();
   readout.width=384;readout.height=288;
   const pen=readout.getContext('2d');
   const displayTexture=new T.CanvasTexture(readout);
@@ -636,7 +636,10 @@ window.MiniProjects.anno = async function loadAnno(T,Kit) {
     const side=dock*dock*(3-2*dock);
     const sum=max(1,side+opened+pulse);
     const yaw=yaw0*(1-(side+opened+pulse)/sum)-(2.916*side+.127*opened+.226*pulse)/sum+progress*.18+.032*x;
-    const focus=(1-overview)/sum;
+    // Let the silhouette turn in the reading area. Use the closer camera
+    // when the visitor opens the instrument in full screen.
+    const inline=demo&&document.body?.classList.contains('has-story')&&!window.Viewer?.open;
+    const focus=(1-overview)/sum*(inline?.24:1);
     const w=side*focus,m=opened*focus,r=pulse*focus,rest=1-w-m-r;
     const height=1.935*rest+3.468*w+3.213*m+3.489*r;
     const pitch=.158*rest+.267*w+.589*m+.239*r;

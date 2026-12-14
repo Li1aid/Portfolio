@@ -211,8 +211,8 @@ window.MiniProjects.portfolio=function (T,Kit) {
   vx(counter,ink,0,0,.057,.905,.264,.06,.023);
   const number=texture(316,80,()=>{});
   print(counter,number,0,0,.091,.864,.219);
-  const labels=['Lightwell','Vivid','Whisper','ANNO','CoLab','Gyn','Chunks','Portfolio','Invest'];
-  const colors=[cobalt,cobalt,cobalt,cobalt,cobalt,vermilion,vermilion,vermilion,vermilion];
+  const labels=['Chunks','Lightwell','Vivid','Whisper','ANNO','CoLab','Gyn','Portfolio'];
+  const colors=[cobalt,cobalt,cobalt,cobalt,vermilion,vermilion,vermilion,vermilion];
   const lastFrame=labels.length-1,step=408/labels.length;
   let logged=-1;
   function mark(index){
@@ -597,6 +597,7 @@ window.MiniProjects.portfolio=function (T,Kit) {
     timeline:[.275,.458,14.197,2.268,.041,.098],
     knight:[-.123,.221,8.183,3.423,-1.857,.117]
   };
+  const inline={...views,knight:[-.139,.275,13.39,2.307,-.04,.025],archive:[-.024,.257,13.252,2.321,0,.031]};
   let animating=true;
   let transition=-1,mode='',lastPaint='',distance=0,play=0,hero=0,dial=.5,lastCursor=0;
   const glide=(a,b,p)=>a+p*(b-a);
@@ -638,7 +639,14 @@ window.MiniProjects.portfolio=function (T,Kit) {
         knight.position.x=frame===6||frame===7?min(.132,(dial-.5)*1.58):(dial-.5)*2.34;
         knight.position.z=.388+.126*(1-hero);
       }
-      if(run){
+      if(action==='archive'&&edit?.film){
+        const {id,image}=edit.film;
+        if(lastPaint!=='F'+id){
+          clear();
+          ctx.drawImage(image,0,0,displayWidth,displayHeight);
+          gloss();lastPaint='F'+id;
+        }
+      }else if(run){
         const k='K'+Math.floor(distance*13);if(lastPaint!==k){landscape(distance*130);lastPaint=k}
       }else if(timeline){
         const view=edit?.frame??(1+dial*lastFrame);
@@ -655,6 +663,6 @@ window.MiniProjects.portfolio=function (T,Kit) {
         const show=home?1:edit?.reveal??(still?1:min(1,age/1.38));
         const k='O'+Math.round(show*42);if(lastPaint!==k){masthead(show);lastPaint=k}
       }
-      compose(views,action,dt,still,x,progress,overview);
+      compose(edit&&document.body?.classList.contains('has-story')&&!window.Viewer?.open?inline:views,action,dt,still,x,progress,overview);
     }};
 };

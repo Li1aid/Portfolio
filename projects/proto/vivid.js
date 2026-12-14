@@ -29,9 +29,11 @@ P.mount('proto',root=>{
       <img alt="">
       <footer><button type="button">Remove</button><a download>Save PNG ↓</a></footer>
     </dialog>`;
-  const $=s=>root.querySelector(s),seek=$('input'),toggle=$('.vv-play'),heading=$('strong'),clock=$('.vv-clock span');
+  const $=s=>root.querySelector(s),seek=$('input'),toggle=$('.vv-play'),heading=$('strong'),sceneLabel=$('.vv-scene'),clock=$('.vv-clock span');
   const canvas=$('canvas'),ctx=canvas.getContext('2d'),camera=$('.vv-camera'),strip=$('.vv-strip'),popup=$('dialog');
-  const show=Studio.state.show={position:0,seeking:false,playing:!P.reduce};
+  const panorama=document.documentElement.classList.contains('wide-project')&&document.querySelector('.mx-stage');
+  const show=Studio.state.show={position:0,seeking:false,playing:!P.reduce&&!panorama,length,secondsPerScene};
+  let autoplay=false;
 
   let inspector,bar;
   let chapter=-1,painted=-1,playingBefore=false,photo,shotId=0,playAfterSeek=false;
@@ -71,7 +73,9 @@ P.mount('proto',root=>{
     if(stamp.textContent!==current)stamp.textContent=current;
   }
   function play(on){
+    autoplay=false;
     show.playing=on;
+    show.onTransport?.();
     toggle.dataset.playing=String(on);
     toggle.setAttribute('aria-label',on?'Pause light show':show.position===length?'Replay light show':'Play light show');syncDock();
   }
@@ -81,7 +85,7 @@ P.mount('proto',root=>{
     if(idx!==chapter){
       chapter=idx;
       const [id,name]=chapters[idx];
-      heading.textContent=name;$('.vv-scene').textContent='Scene 0'+(idx+1)+' / 0'+chapters.length;
+      heading.textContent=name;sceneLabel.textContent='Scene 0'+(idx+1)+' / 0'+chapters.length;
       if(!fromModel)Studio.show(id);
     }
     const t=fmt(show.position);
@@ -145,9 +149,10 @@ P.mount('proto',root=>{
     };
     new MutationObserver(monitor).observe(inspector,{attributes:true,subtree:true,attributeFilter:['open','hidden']});
     monitor();
+    P.loop(inspector,dt=>{if(inspector.open&&!bar.hidden)advance(dt)});
   });
   function takePhoto(){
-    const src=Gallery.snapshot();if(!src)return;
+    const src=Gallery.snapshot(0,show.backdrop);if(!src)return;
     const button=P.h('button',{type:'button','data-name':'Vivid-'+chapters[chapter][0]+'-'+(++shotId)+'.png'});
     P.h('img',{src,alt:chapters[chapter][1]+' · '+fmt(show.position)},button);
     button.title='Open '+button.querySelector('img').alt;
@@ -163,16 +168,24 @@ P.mount('proto',root=>{
   };
   popup.addEventListener('close',()=>{photo=null;play(playingBefore)});
   popup.addEventListener('click',e=>{if(e.target===popup)popup.close()});
+  // Only one of the three views can advance the playhead at a time.
+  show.cue=(position,run=false)=>{render(position);play(run&&position<length)};
   render(0);play(show.playing);sync();
-  let seen=true;
-  new IntersectionObserver(([e])=>{seen=e.isIntersecting}).observe(exhibit);
-  // Keep the waveform and slider in step with the 30 fps harbour animation.
-  let pendingTime=0;
-  P.loop(document.querySelector('.live'),dt=>{
-    if(!show.playing||document.hidden||(inspector?.open?bar.hidden:!seen)){pendingTime=0;return}
+  let seen=false,pendingTime=0;
+  autoplay=!!panorama&&!P.reduce;
+  new IntersectionObserver(([e])=>{
+    seen=e.isIntersecting;
+    // A visitor who skips the panorama gets a moving model. An explicit
+    // pause or shot selection above always wins over this first preview.
+    if(autoplay&&e.intersectionRatio>=.5)play(true);
+  },{threshold:[0,.5]}).observe(exhibit);
+  function advance(dt){
+    if(!show.playing||document.hidden){pendingTime=0;return}
     pendingTime+=dt;
     if(pendingTime<30)return;
     render(show.position+pendingTime/1000);
     pendingTime=0;
-  });
+  }
+  P.loop(exhibit,dt=>{if(!inspector?.open&&seen)advance(dt)});
+  if(panorama)P.loop(panorama,dt=>{if(!inspector?.open&&!seen)advance(dt)});
 });

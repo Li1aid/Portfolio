@@ -15,7 +15,7 @@
 <meta content="https://aidenyang.me/Assets/vivid.png" property="og:image"/>
 <meta content="Aiden Yang Portfolio" property="og:site_name"/>
 <link rel="stylesheet" href="case.css?v=af62de21a"/>
-<link rel="stylesheet" href="../chat.css"/>
+<link rel="stylesheet" href="../chat.css?v=40dd1e8509"/>
 <!-- Structured Data -->
 <script type="application/ld+json">
 {
@@ -68,18 +68,50 @@
 }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C12E'/%3E%3Cpath d='M2 26L13 6h6l11 20h-7l-2-4H11l-2 4zm11-9h6l-3-6z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../miniatures.css"/>
-<link rel="stylesheet" href="studio.css"/>
+<link rel="stylesheet" href="../miniatures.css?v=c7557945d3"/>
+<link rel="stylesheet" href="studio.css?v=9be3f25010"/>
 <link rel="stylesheet" href="proto/vivid.css?v=f3ed6b2548"/>
 <link rel="preload" as="script" href="../vendor/three.min.js">
+<style>html:not(.wide-project) :is(.mx-opening,.mx-topic,.mx-copy){display:none}</style>
+<script>
+(() => {
+  const wide = matchMedia('(min-width:701px)');
+  if (wide.matches) document.documentElement.classList.add('wide-project');
+  wide.addEventListener('change', () => location.reload());
+})();
+</script>
+<link rel="stylesheet" href="../motion/project.css?v=1c6700aed7" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/details.css?v=ecd785d669" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/vivid.css?v=4b4ee2be8a" media="(min-width:701px)">
 </head>
-<body class="case lane-design">
-<header class="cs-head"><a class="cs-name" href="../index.html" aria-label="Aiden Yang, home"><svg viewBox="0 10 720 52" aria-hidden="true" fill="#141414"><path d="M0.7 59.4 31.6 13.3H51.6L82.8 59.4H63L58.5 52.4H25L20.5 59.4ZM51.5 41.6 41.7 26.5 32 41.6Z"/><path d="M87.5 13.3H105.5V59.4H87.5Z"/><path d="M166.3 13.3Q176 13.3 182.4 15.2Q188.7 17.1 192.3 20.3Q195.9 23.5 197.4 27.7Q198.9 31.8 198.9 36.4Q198.9 40.9 197.2 45Q195.5 49.2 191.8 52.4Q188 55.7 181.8 57.5Q175.5 59.4 166.3 59.4H114.5V13.3ZM132.5 45H165.6Q169.6 45 172.4 44.5Q175.2 43.9 176.9 42.8Q178.6 41.8 179.4 40.1Q180.1 38.5 180.1 36.4Q180.1 34.2 179.4 32.6Q178.6 31 176.9 29.9Q175.2 28.8 172.4 28.3Q169.6 27.7 165.6 27.7H132.5Z"/><path d="M224.1 40V45.7H278.8V59.4H206.1V13.3H278.6V27H224.1V32.8H268.7V40Z"/><path d="M351.5 41.3V13.3H369.5V59.4H351.5L304 31.9V59.4H286V13.3H304Z"/><path d="M469.2 13.3 440.1 47.7V59.4H422.1V47.7L392.9 13.3H414.1L431.1 34.8L448 13.3Z"/><path d="M455.9 59.4 486.8 13.3H506.8L538 59.4H518.2L513.6 52.4H480.2L475.7 59.4ZM506.7 41.6 496.9 26.5 487.1 41.6Z"/><path d="M607.1 41.3V13.3H625.1V59.4H607.1L559.6 31.9V59.4H541.6V13.3H559.6Z"/><path d="M675 60.8Q665.6 60.8 657.8 59.7Q650 58.6 644.3 55.9Q638.6 53.2 635.4 48.5Q632.3 43.8 632.3 36.7Q632.3 29.6 635.5 24.8Q638.6 20 644.6 17.2Q650.5 14.3 658.8 13.1Q667 11.9 677.2 11.9Q690.5 11.9 699.5 14.3Q708.6 16.8 713.3 21.3Q718.1 25.8 718.4 32H699.7Q698.8 30.4 696.5 28.9Q694.2 27.4 689.6 26.5Q685 25.6 677.2 25.6Q667.9 25.6 662.2 26.7Q656.4 27.8 653.8 30.2Q651.1 32.7 651.1 36.7Q651.1 40.2 653.8 42.6Q656.6 44.9 662.6 46Q668.7 47.2 678.6 47.2Q685.6 47.2 690.7 46.5Q695.9 45.9 700.1 44.6Q702.3 44 704.4 43.1H681V35.6H719.4V59.4H705.3Q705.3 57.2 705.9 54.5Q706.5 51.8 707.4 48.7Q707.6 48 707.8 47.3Q703.7 53 697 56.4Q688.2 60.8 675 60.8Z"/></svg></a><nav class="cs-run" aria-label="All works"><a class="d" href="../fly-through/index.html" aria-label="Lightwell"><span></span></a><a class="d" href="vivid.html" aria-label="vividXperience" aria-current="page"><span></span></a><a class="d" href="whisper.html" aria-label="Whisper Field"><span></span></a><a class="d" href="anno.html" aria-label="ANNO"><span></span></a><a class="d" href="colab.html" aria-label="CoLab"><span></span></a><a class="p" href="gyn-dashboard.html" aria-label="Gyn Research Dashboard"><span></span></a><a class="p" href="chunks.html" aria-label="Chunks"><span></span></a><a class="p" href="this-site.html" aria-label="This Portfolio"><span></span></a><a class="p" href="investment.html" aria-label="Investment Assistant"><span></span></a></nav><div class="cs-tools"><button class="ask-aiden" aria-controls="chat" aria-expanded="false" type="button" aria-label="Ask AI Aiden"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 01-1-4C3 7.3 6.8 4 12 4s9 3.3 9 8-3.8 8-9 8c-1.6 0-3-.3-4.3-.9L3 21z" fill="#F2C12E" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 11v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Ask Aiden</span></button><a class="cs-next" href="whisper.html">Whisper Field <span aria-hidden="true">→</span></a></div></header>
+<body data-film="vivid" class="case lane-design">
+<header class="cs-head"><a class="cs-name" href="../index.html" aria-label="Aiden Yang, home"><svg viewBox="0 10 720 52" aria-hidden="true" fill="#141414"><path d="M0.7 59.4 31.6 13.3H51.6L82.8 59.4H63L58.5 52.4H25L20.5 59.4ZM51.5 41.6 41.7 26.5 32 41.6Z"/><path d="M87.5 13.3H105.5V59.4H87.5Z"/><path d="M166.3 13.3Q176 13.3 182.4 15.2Q188.7 17.1 192.3 20.3Q195.9 23.5 197.4 27.7Q198.9 31.8 198.9 36.4Q198.9 40.9 197.2 45Q195.5 49.2 191.8 52.4Q188 55.7 181.8 57.5Q175.5 59.4 166.3 59.4H114.5V13.3ZM132.5 45H165.6Q169.6 45 172.4 44.5Q175.2 43.9 176.9 42.8Q178.6 41.8 179.4 40.1Q180.1 38.5 180.1 36.4Q180.1 34.2 179.4 32.6Q178.6 31 176.9 29.9Q175.2 28.8 172.4 28.3Q169.6 27.7 165.6 27.7H132.5Z"/><path d="M224.1 40V45.7H278.8V59.4H206.1V13.3H278.6V27H224.1V32.8H268.7V40Z"/><path d="M351.5 41.3V13.3H369.5V59.4H351.5L304 31.9V59.4H286V13.3H304Z"/><path d="M469.2 13.3 440.1 47.7V59.4H422.1V47.7L392.9 13.3H414.1L431.1 34.8L448 13.3Z"/><path d="M455.9 59.4 486.8 13.3H506.8L538 59.4H518.2L513.6 52.4H480.2L475.7 59.4ZM506.7 41.6 496.9 26.5 487.1 41.6Z"/><path d="M607.1 41.3V13.3H625.1V59.4H607.1L559.6 31.9V59.4H541.6V13.3H559.6Z"/><path d="M675 60.8Q665.6 60.8 657.8 59.7Q650 58.6 644.3 55.9Q638.6 53.2 635.4 48.5Q632.3 43.8 632.3 36.7Q632.3 29.6 635.5 24.8Q638.6 20 644.6 17.2Q650.5 14.3 658.8 13.1Q667 11.9 677.2 11.9Q690.5 11.9 699.5 14.3Q708.6 16.8 713.3 21.3Q718.1 25.8 718.4 32H699.7Q698.8 30.4 696.5 28.9Q694.2 27.4 689.6 26.5Q685 25.6 677.2 25.6Q667.9 25.6 662.2 26.7Q656.4 27.8 653.8 30.2Q651.1 32.7 651.1 36.7Q651.1 40.2 653.8 42.6Q656.6 44.9 662.6 46Q668.7 47.2 678.6 47.2Q685.6 47.2 690.7 46.5Q695.9 45.9 700.1 44.6Q702.3 44 704.4 43.1H681V35.6H719.4V59.4H705.3Q705.3 57.2 705.9 54.5Q706.5 51.8 707.4 48.7Q707.6 48 707.8 47.3Q703.7 53 697 56.4Q688.2 60.8 675 60.8Z"/></svg></a><nav class="cs-run" aria-label="All works"><a class="p" href="chunks.html" aria-label="Chunks"><span></span></a><a class="d" href="../fly-through/index.html" aria-label="Lightwell"><span></span></a><a class="d" href="vivid.html" aria-label="vividXperience" aria-current="page"><span></span></a><a class="d" href="whisper.html" aria-label="Whisper Field"><span></span></a><a class="d" href="anno.html" aria-label="ANNO"><span></span></a><a class="d" href="colab.html" aria-label="CoLab"><span></span></a><a class="p" href="gyn-dashboard.html" aria-label="Gyn Radar"><span></span></a><a class="p" href="this-site.html" aria-label="This Portfolio"><span></span></a></nav><div class="cs-tools"><button class="ask-aiden" aria-controls="chat" aria-expanded="false" type="button" aria-label="Ask AI Aiden"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 01-1-4C3 7.3 6.8 4 12 4s9 3.3 9 8-3.8 8-9 8c-1.6 0-3-.3-4.3-.9L3 21z" fill="#F2C12E" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 11v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Ask AI</span></button><a class="cs-next" href="whisper.html">Whisper Field <span aria-hidden="true">→</span></a></div></header>
 <main>
+<section class="mx-opening" aria-label="vividXperience">
+  <div class="mx-stage">
+<img class="mx-cover" width="1800" height="1125" data-cover="../motion/covers/vivid.webp?v=c907e9dede" alt="">
+    <canvas class="mx-view" aria-hidden="true"></canvas>
+    <div class="vv-shade"></div>
+    <div class="vv-call" aria-hidden="true">
+      <span class="vv-mark">Vivid Sydney <i></i> Vision Pro</span>
+      <div class="vv-type">vivid<span>X</span>perience</div>
+    </div>
+    <div class="vv-info"><span>Projection mapping</span><br>Sydney Opera House</div>
+    <button class="vv-seed mx-centre" type="button" aria-label="Change the light show">
+      <svg viewBox="0 0 48 21" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 11Q13 -3 24 11T47 11"/><path d="M1 13Q13 5 24 13T47 13"/><path d="M1 9Q13 -8 24 9T47 9"/></svg>
+      <span>Change lights</span>
+    </button>
+    <div class="mx-dock">
+      <a class="mx-scroll" href="#demo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12l7 8 7-8M12 3v17"/></svg>Explore the harbour</a>
+      <button type="button" class="mx-pause" aria-label="Pause motion" title="Pause motion" aria-pressed="false"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 20 20"><path class="stop" fill="currentColor" d="M5 4h3v12H5zm7 0h3v12h-3z"/><path class="play" fill="currentColor" d="M6 3l11 7-11 7Z"/></svg></button>
+    </div>
+  </div>
+</section>
 <section class="cs-hero live" data-study="vivid"><div class="cs-col">
-<p class="cs-tag">Spatial Design · 2024 · IDEA9105</p>
+<p class="cs-tag">Spatial design · 2024</p>
 <h1>vividXperience</h1>
-<p class="cs-sub">Bring the magic of Vivid Sydney into your living room — through Vision Pro.</p>
+<h2 class="mx-topic">Sydney Harbour</h2>
+<p class="cs-sub">A Vision Pro concept for watching Vivid Sydney from home.</p>
 
 </div>
 <figure class="exhibit" id="demo" data-loading>
@@ -93,33 +125,24 @@
 <section id="proto" class="desk console" aria-label="Harbour light show"></section>
 <dl class="cs-meta"><div><dt>Role</dt><dd>UI/UX · Spatial</dd></div><div><dt>Year</dt><dd>2024</dd></div><div><dt>Type</dt><dd>Vision Pro AR/VR</dd></div><div><dt>Tools</dt><dd>Figma · AE</dd></div></dl>
 </section>
-<section class="cs-shots"><img src="../Assets/vivid.png" alt="vividXperience on Vision Pro" decoding="async" fetchpriority="low" loading="lazy"/></section>
+<section class="cs-shots"><img src="../Assets/vivid.png" alt="vividXperience on Vision Pro" width="1672" height="941" decoding="async" fetchpriority="low" loading="lazy"/></section>
 <section class="cs-sec"><div class="cs-col">
-<p class="cs-eye">Overview</p>
-<h2>What is vividXperience?</h2>
-<p>vividXperience is a Vision Pro application that lets users experience the vibrant atmosphere of Vivid Sydney from home. Through immersive AR/VR, users explore digital replicas of light installations, navigate a 3D panoramic map of the festival, and interact with key highlights — making the festival accessible to anyone who can't attend in person.</p>
+<h2>A view from home</h2>
+<p>A map lets viewers choose a landmark before entering a show. In the demo, the same harbour view connects the bridge and the Opera House.</p>
+<p>The Figma prototype also covers event discovery and a photo album shared across devices.</p>
+<a class="cs-link" href="https://www.figma.com/proto/pBlwlGPbSkKHGuwY6FfVLJ/Untitled?node-id=2-466&amp;page-id=0%3A1&amp;t=DlUesGIgp7iuU4Tv-1">Figma prototype <span aria-hidden="true">↗</span></a>
 </div></section>
-<section class="cs-sec"><div class="cs-col">
-<p class="cs-eye">Key Features</p>
-<h2>Four entry points</h2>
-<ol class="cs-list"><li><h3>3D Panoramic Map</h3><p>A bird's-eye view of the festival. Spin, zoom, and tap any landmark to drop into its immersive scene.</p></li><li><h3>Event Discovery</h3><p>Browse light shows, drone performances, and creative workshops by category. Cards animate forward on hover.</p></li><li><h3>Immersive Experience</h3><p>Step inside Vivid Sydney. Tap to summon a sidebar with pause, scene-switch, and a progress bar — without breaking the spell.</p></li><li><h3>Cross-device Album</h3><p>Record AR moments on your phone, then replay them in 3D inside Vision Pro. One album, two devices, one memory.</p></li></ol>
-</div></section>
-<section class="cs-sec"><div class="cs-col">
-<p class="cs-eye">Prototype</p>
-<h2>The real flows are in Figma.</h2>
-<p>This was a prototype-only project. The Figma file is the product, so that is where to try it.</p>
-<a class="cs-link" href="https://www.figma.com/proto/pBlwlGPbSkKHGuwY6FfVLJ/Untitled?node-id=2-466&amp;page-id=0%3A1&amp;t=DlUesGIgp7iuU4Tv-1">Open the Figma prototype <span aria-hidden="true">↗</span></a>
-</div></section>
+
 </main>
-<footer class="cs-end" style="--next-lane: #2247C9"><div class="cs-end-row"><span>Next</span></div><a class="cs-big" href="whisper.html"><span><i></i>Whisper Field</span><img src="../Assets/mini/whisper.webp?v=7253e206cd" decoding="async" fetchpriority="low" loading="lazy" alt=""/></a><nav class="cs-return" aria-label="Project navigation"><a class="cs-back" href="../index.html#vivid"><span aria-hidden="true">←</span> Back to timeline</a><a href="../works.html" class="cs-overview"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M0 0h6v6H0zM8 0h6v6H8zM0 8h6v6H0zM8 8h6v6H8z"/></svg> All works</a></nav></footer>
-<div class="cs-chat-wrap" hidden><div id="chat" role="region" aria-label="Chat with AI Aiden" data-qs="Chat with AI Aiden|Why did you build vividXperience?|What was the hardest part?|What would you do next?">
+<footer class="cs-end" style="--next-lane: #2247C9"><div class="cs-end-row"><span>Next</span></div><a class="cs-big" href="whisper.html"><span><i></i>Whisper Field</span><img src="../Assets/mini/whisper.webp?v=7253e206cd" width="1240" height="800" decoding="async" fetchpriority="low" loading="lazy" alt=""/></a><nav class="cs-return" aria-label="Project navigation"><a class="cs-back" href="../index.html#vivid"><span aria-hidden="true">←</span> Back to timeline</a><a href="../works.html" class="cs-overview"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M0 0h6v6H0zM8 0h6v6H8zM0 8h6v6H0zM8 8h6v6H8z"/></svg> All works</a></nav></footer>
+<div class="cs-chat-wrap" hidden><div id="chat" role="region" aria-label="Chat with AI Aiden">
 <div class="chat-log"><div class="chat-top"><button type="button" class="chat-close" aria-label="Close conversation"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div><div class="chat-msgs" aria-live="polite"></div></div>
 <form><span class="chat-dot" aria-hidden="true"></span><input type="text" aria-label="Ask AI Aiden" placeholder="Chat with AI Aiden" autocomplete="off"><button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button></form>
 </div></div>
-<script src="../chat.js"></script>
-<script src="studio.js"></script>
+<script src="../chat.js?v=48ec96fc50"></script>
+<script src="studio.js?v=67b96988de"></script>
 <script src="proto/kit.js"></script>
-<script src="proto/vivid.js?v=6a75529590"></script>
+<script src="proto/vivid.js?v=b1c3466438"></script>
 <dialog id="model-inspector" aria-labelledby="model-title">
   <header>
     <span id="model-title"></span>
@@ -131,9 +154,13 @@
   <div id="inspect-view"><img hidden alt=""></div>
   <div class="model-actions" id="model-actions" role="group" aria-label="Explore model" hidden></div>
 </dialog>
-<script src="../scenes/kit.js?v=abc2a5daf8"></script>
-<script src="../gallery.js?v=37e5dc508a"></script>
+<script src="../scenes/kit.js?v=cb73888dcf"></script>
+<script src="../gallery.js?v=55e871ff87"></script>
 <script src="../viewer.js"></script>
-<script src="../study.js?v=6705e1cd47"></script>
+<script src="../study.js?v=92c0db683a"></script>
+<script src="../motion/travel.js?v=d730b497f3"></script>
+<script src="../motion/project.js?v=22a001e6fc"></script>
+<script src="../motion/details.js?v=5822d26eed"></script>
+<script src="../motion/vivid.js?v=e0132aa510"></script>
 </body>
 </html>

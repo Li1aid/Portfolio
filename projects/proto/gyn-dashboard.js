@@ -1,4 +1,4 @@
-// Gyn Research Dashboard: the morning brief as the researcher meets it. Grades, tiers, the fields of the reading card,
+// Gyn Radar: the morning brief as the researcher meets it. Grades, tiers, the fields of the reading card,
 // the TCM transfer band and the guideline diff are the real structure of the product. The six papers are made up.
 (function () {
   const P=window.P;
@@ -46,6 +46,10 @@
     const $=s=>root.querySelector(s),paper=$('.gy-print'),saved=$('.gy-saved'),reader=$('.gy-reader');
     let sel=0,onlySaved=false;
     const brief=Studio.state.brief={counts:[3,2,1],index:0,saved:false,version:0};
+    // The covers and the reading cards are views of the same six sample papers.
+    brief.papers=D.map(({g,type,t,tier,q1,was})=>({
+      grade:g,type,title:t,category:was?'Version comparison':[tier===type?'':tier,q1].filter(Boolean).join(' · ')
+    }));
     const fav=new Set(),grades=new Set(['A','B','C']),filters={},rows=[],stars=[];
     const all=D.map((_,i)=>i);
     const visible=()=>all.filter(i=>grades.has(D[i].g)&&(!onlySaved||fav.has(i)));
@@ -63,7 +67,9 @@
       const doc=D[sel];
       brief.index=sel;brief.saved=fav.has(sel);
       brief.counts=['A','B','C'].map(g=>visible().filter(i=>D[i].g===g).length);
-      brief.version++;Studio.paint();
+      brief.version++;
+      if(doc)brief.selectCover?.(sel);
+      Studio.paint();
       reader.hidden=!doc;paper.replaceChildren();if(!doc)return;
       $('.gy-journal').textContent=['Sample',doc.type,doc.type!==doc.tier?doc.tier:null,doc.iff!=='—'?'IF '+doc.iff:null,doc.q1].filter(Boolean).join('  ·  ');
       P.h('h3',{text:doc.t},paper);

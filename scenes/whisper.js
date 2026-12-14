@@ -751,6 +751,9 @@ window.MiniProjects.whisper = function (T, Kit) {
     night:[.28,.329,11.432,1.94,-.976,-.232],
     bloom:[.203,.326,9.79,2.02,2.359,.093]
   };
+  // The inline study needs the entire installation in frame as we move
+  // between rooms. The full-screen inspector keeps the macro lenses.
+  const inline={...views,grass:[.315,.603,13.51,1.89,-.27,.14],night:[.25,.32,13.25,1.9,0,-.16],bloom:[-.28,.27,13.21,1.97,.27,.05]};
   const history=[];
   function update({time=0,overview=0,dt=0,x=0,y=0,progress=0,action='home',near=false,still=false}={}) {
     const ease=(a,b,k)=>first||still?b:a+(b-a)*(1-exp(-k*dt));
@@ -809,8 +812,8 @@ window.MiniProjects.whisper = function (T, Kit) {
     studio.lights.key.intensity=1.29-.624*twilight;
     studio.lights.rim.intensity=1.2-.37*twilight;
     studio.lights.hemi.intensity=.593-.252*twilight;
-    compose(views,action,dt,still,x,progress,overview);
+    compose(demo?.walk&&!window.Viewer?.open?inline:views,action,dt,still,x,progress,overview);
     first=false;
   }
-  return {scene,camera,update,orbitCenter,actions:[['cube','The Cube'],['grass','Grass'],['night','Nightfall'],['bloom','Canopy']]};
+  return {scene,camera,update,orbitCenter,petals,actions:[['cube','The Cube'],['grass','Grass'],['night','Nightfall'],['bloom','Canopy']]};
 };

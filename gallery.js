@@ -2,7 +2,7 @@
    Always show the same miniature, including during loading or context loss. */
 const Gallery=(()=>{
   'use strict';
-  const keys=['start','lightwell','vivid','whisper','anno','colab','gyn','chunks','portfolio','investment','contact'];
+  const keys=['start','chunks','lightwell','vivid','whisper','anno','colab','gyn','portfolio','contact'];
   const projects=new Set(keys.slice(1,-1));
   const monitor=window!==parent&&new URLSearchParams(location.search).get('view')==='timeline';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -223,21 +223,33 @@ const Gallery=(()=>{
     render(performance.now(),first||reduced.matches);
   }
   // Copy during the render turn, before WebGL releases the drawing buffer.
-  function snapshot(){
+  // Transitions use a transparent layer. A project can paint its own
+  // background when exporting a still at native resolution.
+  function snapshot(layerWidth=0,backdrop=null){
     if(!current||canvas.hidden||lost||blocked||document.hidden||!seen)return;
-    render(performance.now(),true);
-    const card=document.createElement('canvas');
-    card.width=canvas.width;card.height=canvas.height;
-    const ctx=card.getContext('2d');
-    ctx.fillStyle='#efede7';ctx.fillRect(0,0,card.width,card.height);
-    ctx.drawImage(canvas,0,0);
-    return card.toDataURL('image/png');
+    const w=canvas.width,h=canvas.height;
+    const res=Math.round(Math.min(layerWidth,constrained?720:1180));
+    try{
+      if(res>w)renderer.setSize(res,Math.round(res/1.55),false);
+      render(performance.now(),true);
+      const card=document.createElement('canvas');
+      card.width=canvas.width;card.height=canvas.height;
+      const ctx=card.getContext('2d');
+      if(!layerWidth){
+        if(backdrop)backdrop(ctx,card.width,card.height);
+        else{ctx.fillStyle='#efede7';ctx.fillRect(0,0,card.width,card.height)}
+      }
+      ctx.drawImage(canvas,0,0);
+      return layerWidth?card:card.toDataURL('image/png');
+    }finally{
+      if(res>w)renderer.setSize(w,h,false);
+    }
   }
   function orbit(dir){
     angle=direction(angle+dir*Math.PI/8);pauseUntil=performance.now()+1100;render(performance.now(),true);
   }
   addEventListener('pointerdown',e=>{
-    if(!surface||surface.classList.contains('zoomed')||canvas.hidden||!e.isPrimary||e.button!==0||reveal<.71||!surface.contains(e.target))return;
+    if(!surface||surface.hasAttribute('data-pan')||surface.classList.contains('zoomed')||canvas.hidden||!e.isPrimary||e.button!==0||reveal<.71||!surface.contains(e.target))return;
     skip=null;
     drag={el:surface,from:e.clientX,y:e.clientY,id:e.pointerId,base:angle,moved:false};
   });

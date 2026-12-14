@@ -32,11 +32,6 @@
   .workroom .bench-heading h2{font-size:clamp(25px,2.17vw,35px)}
   .workroom .bench-tabs{gap:4px}
   .case .workroom .bench-tabs button{padding:0 10px}
-  .workroom [data-study=investment]~.workbench .desk{--g:clamp(18px,1.66vw,28px)}
-  .workroom .iv-core{grid-template-columns:minmax(0,.376fr) minmax(0,1fr)}
-  .workroom .iv-row{grid-template-columns:minmax(0,1fr) 128px 99px 61px;gap:7px}
-  .workroom .iv-totals>div{font-size:13px}
-  .workroom #iv-days button{padding:7px 8px;font-size:13px}
   .workroom [data-study=gyn]~.workbench .desk{padding:clamp(17px,1.66vw,28px);gap:clamp(18px,1.8vw,30px)}
   .workroom .gy-print dl{grid-template-columns:86px 1fr}
   .workroom [data-study=colab]~.workbench .desk{--gap:clamp(16px,1.65vw,27px)}
@@ -52,12 +47,6 @@
   .workroom .ts-frames{gap:6px}
 }
 @media(min-width:1140px) and (max-width:1379px){
-  .workroom .iv-row{grid-template-columns:minmax(0,1fr) 121px 91px 57px;gap:4px;font-size:14px}
-  .workroom .iv-head{font-size:12px}
-  .workroom .iv-asset{padding-left:16px}
-  .workroom .iv-totals>div{flex-wrap:wrap;gap:2px}
-  .workroom .iv-core{grid-template-columns:minmax(0,.351fr) minmax(0,1fr)}
-  .workroom #iv-days button{flex-direction:column;align-items:flex-start}
   .workroom .gy-comparison{grid-template-columns:1fr}
   .workroom .gy-comparison section+section{border-left:0;padding:14px 0 0}
   .workroom .gy-mast h3{font-size:25px}

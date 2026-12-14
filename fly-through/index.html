@@ -12,10 +12,11 @@
 <meta property="og:image" content="https://aidenyang.me/fly-through/assets/cover.webp">
 <meta property="og:url" content="https://aidenyang.me/fly-through/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C12E'/%3E%3Cpath d='M2 26L13 6h6l11 20h-7l-2-4H11l-2 4zm11-9h6l-3-6z'/%3E%3C/svg%3E">
-<link rel="preload" as="font" type="font/woff2" href="../vendor/inter-tight-latin-wght-normal.woff2" crossorigin>
 <link rel="stylesheet" href="lightwell.css?v=lw3">
 <link rel="stylesheet" href="feature.css?v=186eca088f">
 <script defer src="lightwell.js?v=lw3"></script>
+<link rel="stylesheet" href="../motion/lightwell.css?v=55e6cc645e" media="(min-width:701px)">
+<script src="../motion/travel.js?v=d730b497f3" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -99,7 +100,6 @@
         </a>
         <div class="title">
           <h1>Lightwell</h1>
-          <p data-zh="走进展亭，拆开这盏灯。">Step inside and take the lamp apart.</p>
           <button type="button" class="launch" id="launch"><span class="playdisc"><svg aria-hidden="true"><use href="#play"/></svg></span><span data-zh="播放漫游">Play walkthrough</span><time datetime="PT10S">0:10</time></button>
         </div>
         <div class="intro-foot">
@@ -181,7 +181,7 @@
       <span class="aside contrast" data-zh="夜景">Night</span>
     </div>
     <div class="compare-caption">
-      <p data-zh="拖动分隔线，对比同一机位的日景、夜景和白模。">Drag the line to compare the same view in daylight, at night or in clay.</p>
+      <p data-zh="拖动对比。">Drag to compare.</p>
       <button type="button" data-photo="0"><span data-zh="查看全部 7 张">See all 7 stills</span><svg aria-hidden="true"><use href="#expand"/></svg></button>
     </div>
     <div class="frames">
@@ -200,7 +200,6 @@
   </section>
 </main>
 <footer>
-  <p class="offer" data-zh="我接网站制作，也做三维建模、静帧渲染和建筑漫游动画。">I build websites and create 3D models, still renders and architectural walkthroughs.</p>
   <button class="start" data-dialog="brief"><span data-zh="聊聊你的项目">Plan a project</span><svg aria-hidden="true"><use href="#out"/></svg></button>
   <div class="end-links">
     <a href="../index.html#contact" data-zh="联系 Aiden">Contact Aiden</a>

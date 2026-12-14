@@ -19,7 +19,8 @@ window.MiniProjects.gyn = function(T, Kit) {
   const grip=Kit.surface(mat(C.graphite,.33,.14),'wood');
   const barrel=Kit.surface(mat(C.midnight,.23,.17),'lacquer');
   const stitch=mat(C.alloy,.62,.06);
-  const gradeInk=[C.slate,C.steel,C.fog],gradeType=[C.porcelain,C.porcelain,C.ink];
+  const blue='#2145ed';
+  const gradeInk=[blue,C.graphite,'#b4c0e1'],gradeType=[C.porcelain,C.porcelain,C.ink];
   const desk=group(), rack=group(stage,-3.29,0,0), board=group(stage,1.46,2.25,-.22);
   const bevel=(node,m,x,y,z,w,h,d,r)=>box(node,m,x,y,z,w,h,d,r,2);
   const disc=(g,m,x,y,z,r,h,k=28)=>{
@@ -96,7 +97,7 @@ window.MiniProjects.gyn = function(T, Kit) {
     bevel(f,ink,0,.709,.072,2.17,1.43,.097,.048);
     bevel(f,ink,x,1.64,.072,.66,.765,.097,.047);
     print(f,texture(132,132,c=>{
-      c.font='bold 111px Georgia,serif';c.textAlign='center';c.fillStyle=gradeType[i];c.fillText(g,66,106);
+      c.font='620 109px "Inter Tight",Arial,sans-serif';c.textAlign='center';c.fillStyle=gradeType[i];c.fillText(g,66,106);
     }),x,1.705,.126,.596,.596);
     const slip=group(f,0,1.249,.134);
     box(slip,linen,0,-.227,0,1.88,.478,.012);
@@ -226,112 +227,99 @@ window.MiniProjects.gyn = function(T, Kit) {
   for(const x of [-.617,.617])disc(clip,pewter,x,-.064,.119,.056,.028);
   const PWIDTH=5.75,PHEIGHT=4.407;
   const brief=window.Studio?.state.brief;
-  // The board and the sample reader use the same catalogue order.
-  const subjects=[
-    [0,'Endometriosis care','Guideline','Version comparison'],
-    [0,'Ovulation induction','Randomised trial','Top general · Q1'],
-    [0,'Self-sampling for HPV','Cohort','Ob-Gyn · Q1'],
-    [1,'Implantation failure','Review','Ob-Gyn · Q1'],
-    [1,'Sleep in shift workers','Cohort','Crosscut · Q1'],
-    [2,'Adenomyosis markers','Basic research','Crosscut · Q2']
-  ];
+  // The small inspector on the home page has no active reading list.
+  const sample={grade:'A',type:'Cohort',category:'Ob-Gyn · Q1',
+    title:'Self-sampling for HPV among women who miss routine screening'};
   function paintPaper(mode,c,w,h){
-      const {ink,slate,porcelain:paper,lead:muted}=C;
-      const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
-      const txt=(s,x,y,font,color=ink)=>{
-        c.fillStyle=color;c.font=font;c.fillText(s,x,y);
-      };
-      const heading=size=>'bold '+size+'px Georgia,"Times New Roman",serif';
-      const ui=size=>'540 '+size+'px "Inter Tight","PingFang SC",sans-serif';
-      const flag=(i,x,y,r)=>{
-        rect(x,y,r,r,gradeInk[i]);
-        c.textAlign='center';txt(grades[i],x+r/2,y+r*.768,heading(r*.747),gradeType[i]);c.textAlign='left';
-      };
-      const wash=c.createLinearGradient(0,0,w*.78,h);wash.addColorStop(0,C.porcelain);wash.addColorStop(.7,paper);wash.addColorStop(1,C.paper);
-      rect(0,0,w,h,wash);
-      txt('Gynaecology',201,82,ui(38),slate);
-      c.textAlign='right';txt(mode===2?'Sample':'Sample papers',mode===2?1100:1318,82,ui(34),muted);c.textAlign='left';
-      txt(['Daily Academic Brief','Grade index','Reading card'][mode],56,235,heading(mode?139:115));
-      rect(62,267,1256,6,ink);rect(62,279,1256,2,ink);
-      if(mode===0){
-        // An original stippled plate sits beneath the articulated loupe.
-        // It is a decorative cell study, independent of the sample papers.
-        const titles=['HPV self-sampling','Shift work and sleep','Adenomyosis'];
-        const notes=['Cohort   /   Ob-Gyn      ·    Q1','Cohort   /   Crosscut   ·    Q1','Basic research           ·    Q2'];
-        for(let i=0;i<3;i++){
-          const v=338+220*i;
-          flag(i,67,v,122);
-          txt(titles[i],222,v+54,ui(56));txt(notes[i],224,v+109,ui(35),muted);
-          if(i<2)rect(64,v+173,668,2,C.fog);
-        }
-        rect(769,316,2,638,C.fog);
-        rect(64,976,1252,3,ink);
-        c.save();c.translate(1024,662);
-        let seed=2917;
-        const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-        function loop(x,y,r,w,stroke,fill){
-          c.beginPath();c.arc(x,y,r,0,pi*2);
-          if(fill){c.fillStyle=fill;c.fill()}
-          if(w){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}
-        }
-        const hatch=(x,y,r,depth,seed)=>{
-          loop(x,y,r,1.43,muted,paper);
-          for(let j=0;j<depth;j++){
-            const a=j*2.399+seed,d=r*Math.sqrt((j+.38)/depth);
-            loop(x+cos(a)*d,y+sin(a)*d,.46+rand()*.86,0,null,slate);
-          }
-        };
-        loop(0,0,207,1.45,muted);
-        for(let i=0;i<113;i++){
-          const a=i*pi*2/113; c.save();c.rotate(a);
-          c.fillStyle=slate;c.fillRect(204,-.73,i%4===0?15:6,1.46);c.restore();
-        }
-        for(let k=0;k<38;k++){
-          const a=k*pi*2/38;
-          hatch(cos(a)*169,sin(a)*169,10+rand()*7,49,k);
-        }
-        loop(0,0,147,3,slate,C.silver);loop(0,0,137,1.8,slate,C.paper);
-        for(let j=0;j<1307;j++){
-          const a=j*2.399,d=135*Math.sqrt(rand());
-          loop(cos(a)*d,sin(a)*d,.55+rand()*.97,0,null,muted);
-        }
-        for(const [x,y,r]of [[-28,-51,57],[58,-23,36],[-57,46,44],[38,57,52]]){
-          hatch(x,y,r,420,x);loop(x-6,y-5,r*.58,2.4,muted,C.fog);
-          loop(x-8,y-5,r*.38,2.2,slate,C.slate);loop(x-12,y-11,r*.096,0,null,paper);
-        }
-        c.restore();
-      } else if(mode===1){
-        const count=brief?.counts??[3,2,1];
-        for(let i=0;i<3;i++){
-          const v=336+i*221;
-          flag(i,67,v,150);txt(String(count[i]),281,v+101,ui(89));
-          for(let j=0;j<count[i];j++)rect(487+259*j,v+24,240,112,gradeInk[i]);
-        }
-      } else if(brief){
-        const doc=subjects[brief.index];
-        if(!doc){txt('No papers selected',66,591,heading(78));return}
-        const [grade,title,study,category]=doc;
-        flag(grade,65,323,105);txt(title,218,403,heading(74));
-        const rows=[['Study type','研究类型',study],['Category','分类',category],['Reading list','阅读清单',brief.saved?'Saved':'Not saved']];
-        for(let i=0;i<rows.length;i++){
-          const y=465+i*137;
-          rect(62,y,1256,2,C.fog);
-          txt(rows[i][0],68,y+57,ui(44));txt(rows[i][1],68,y+107,ui(33),muted);
-          txt(rows[i][2],628,y+88,ui(52));
-        }
-        rect(62,885,1256,119,slate);txt('TCM transfer     中医学迁移分析',93,963,ui(47),paper);
-      } else {
-        flag(0,65,323,105);
-        txt('Self-sampling for HPV',218,405,heading(74));
-        const rows=[['Core question','核心问题','Does a mailed kit improve access?'],['Design','研究设计','A registry-linked cohort'],['Limitation','局限性','Local capacity for follow-up']];
-        for(let i=0;i<rows.length;i++){
-          const v=465+i*137;
-          rect(62,v,1256,2,C.fog);
-          txt(rows[i][0],68,v+57,ui(44));txt(rows[i][1],68,v+107,ui(33),muted);
-          txt(rows[i][2],413,v+88,ui(48));
-        }
-        rect(62,885,1256,119,slate);txt('TCM transfer     中医学迁移分析',93,963,ui(47),paper);
+    const ink='#111622',grey='#4c5263',paper='#fffef8';
+    const rect=(x,y,width,height,colour=ink)=>{
+      c.fillStyle=colour;c.fillRect(x,y,width,height);
+    };
+    const set=(size,weight=525)=>{
+      c.font=weight+' '+size+'px "Inter Tight",Arial,sans-serif';
+      if('letterSpacing' in c)c.letterSpacing=(-size*(size>60 ? .033 : .014))+'px';
+    };
+    function text(str,x,y,size,colour=ink,align='left',weight){
+      set(size,weight);c.fillStyle=colour;c.textAlign=align;c.fillText(str,x,y);
+    }
+    function flag(i,x,y,r){
+      rect(x,y,r,r,gradeInk[i]);
+      text(grades[i],x+r/2,y+r*.77,r*.74,gradeType[i],'center',590);
+    }
+    function lineStudy(x,y,r){
+      c.save();c.translate(x,y);c.strokeStyle=blue;c.lineWidth=r*.018;
+      for(let i=0;i<35;i++){
+        const a=pi*i/35;
+        c.beginPath();c.ellipse(0,0,r*(.38+.1*cos(4*a)),r,a,0,2*pi);c.stroke();
       }
+      c.restore();
+    }
+    rect(0,0,w,h,paper);
+    for(let i=0;i<3;i++){
+      const x=201+i*15;
+      c.beginPath();c.moveTo(x,55);c.lineTo(x+11,48);c.lineTo(x+11,81);c.lineTo(x,88);
+      c.fillStyle=blue;c.fill();
+    }
+    text('Gyn Radar',260,82,40,ink,'left',619);
+    text(mode===2?'Fictional sample':'Sample papers',mode===2&&(!brief||brief.saved)?1128:1318,82,37,grey,'right');
+    if(mode===2){
+      const doc=brief?brief.papers[brief.index]:sample;
+      rect(62,122,1256,4);
+      if(!doc){text('No papers selected',62,584,99);return}
+      text(doc.type,62,201,50);
+      text(doc.category,1318,201,50,ink,'right');
+      // Fit the actual title without abbreviating the paper or shrinking
+      // the reading card to the size of the metadata.
+      const tokens=doc.title.match(/[^ -]+-?/g);
+      let lines,size=121;
+      for(;size>=56;size--){
+        lines=[''];set(size,553);
+        for(const token of tokens){
+          const n=lines.length-1;
+          const line=(lines[n]+(lines[n].endsWith('-')?'':' ')+token).trim();
+          if(lines[n]&&c.measureText(line).width>1256)lines.push(token);
+          else lines[n]=line;
+        }
+        if(lines.length*size*1.03<=382&&lines.every(s=>c.measureText(s).width<=1256))break;
+      }
+      lines.forEach((s,i)=>text(s,58,235+size*(.85+1.03*i),size,ink,'left',553));
+      const y=264+lines.length*size*1.03;
+      const height=924-y;
+      // Keep the full ink study on the lower right, printed on the same stock.
+      if(brief?.drawInk)brief.drawInk(c,brief.index,1315-height*1.69,y,height*1.69,height);
+      else lineStudy(1090,(y+920)/2,height*.49);
+      const grade=grades.indexOf(doc.grade);
+      flag(grade,64,761,155);
+      rect(62,948,1256,4);
+      text('Morning brief',216,1012,38,grey);
+      text(brief?.saved?'Saved':'08:00',1318,1012,40,blue,'right');
+      return;
+    }
+    text(mode?'Grade index':'Morning brief',58,232,140,ink,'left',562);
+    rect(62,268,1256,5);
+    if(mode===0){
+      const titles=['HPV self-sampling','Shift work and sleep','Adenomyosis'];
+      const labels=['Cohort · Ob-Gyn · Q1','Cohort · Crosscut · Q1','Basic research · Q2'];
+      for(let i=0;i<3;i++){
+        const v=337+220*i;
+        flag(i,66,v,122);
+        text(titles[i],222,v+53,55,ink,'left',568);
+        text(labels[i],224,v+111,37,grey);
+        if(i<2)rect(64,v+173,668,2,C.fog);
+      }
+      rect(769,315,2,614,C.fog);
+      // A small rosette comes into focus through the physical lens.
+      lineStudy(1024,662,198);
+    }else{
+      const counts=brief?.counts??[3,2,1];
+      counts.forEach((n,i)=>{
+        const v=326+i*219;
+        flag(i,67,v,150);text(String(n),269,v+106,95);
+        for(let j=0;j<3;j++)rect(482+285*j,v+8,263,134,j<n?gradeInk[i]:'#e1e5ed');
+      });
+    }
+    rect(62,947,1256,4);
+    text('08:00',1318,1012,40,blue,'right');
   }
   // One paper texture is shared by the board and the loupe.
   const paper=texture(1380,1058,(c,w,h)=>paintPaper(0,c,w,h));
@@ -471,7 +459,7 @@ window.MiniProjects.gyn = function(T, Kit) {
   // Only static subassemblies are batched. The lens, paper, and three tabs
   // can move independently without replacing anything in the scene graph.
   for(const unit of [clip,desk,pen,clock,rack,board,hinge,arm,lens])merge(unit);
-  const baffle=flat(C.slate);
+  const baffle=flat(blue);
   const gradeMarker=group(board,2.232,2.072,.396);
   const ribbon=new T.Shape();
   ribbon.moveTo(-.216,.214);ribbon.lineTo(.216,.214);ribbon.lineTo(.216,-.58);
@@ -485,6 +473,9 @@ window.MiniProjects.gyn = function(T, Kit) {
     grades:[-.204,.421,12.859,1.835,-.042,-.036],
     reading:[-.075,.621,9.226,2.54,1.55,.027]
   };
+  // The in-page model floats free of a crop. Save the close reading
+  // angle for the full-screen viewer.
+  const inline={...views,reading:[-.113,.555,12.83,1.99,.17,.041]};
   let g=0,read=0,last=0,animating=true;
   function update({time=0,overview=0,dt=.04,x=0,y=0,near=false,still=false,progress=0,action='home'}={}){
     const t=still?1.55:time;
@@ -519,7 +510,7 @@ window.MiniProjects.gyn = function(T, Kit) {
       files[i].rotation.z=g*(1-i)*.021;
     }
     dots.color.set(C.porcelain).multiplyScalar(still?.85:.68+.24*cos(t*2*pi));
-    compose(views,action,dt,still,x,progress,overview);
+    compose(brief&&document.body?.classList.contains('has-story')&&!window.Viewer?.open?inline:views,action,dt,still,x,progress,overview);
   }
   return {scene,camera,orbitCenter,animated:()=>animating,actions:[['brief','Morning brief'],['grades','Grade index'],['reading','Reading card']],update};
 };

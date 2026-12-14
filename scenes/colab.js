@@ -3,9 +3,13 @@
 window.MiniProjects.colab = async function(T,Kit) {
   'use strict';
   const lesson=window.Studio?.state.layout;
-  const lecturer=new Image();
-  lecturer.src=Kit.asset('Assets/classroom/kookaburra.webp');
-  try{await lecturer.decode()}catch{}
+  const photo=Kit.asset('Assets/classroom/kookaburra.webp');
+  let lecturer;
+  try{
+    if(typeof Image==='function'){
+      lecturer=new Image();lecturer.src=photo;await lecturer.decode();
+    }else lecturer=typeof photo==='string'?await createImageBitmap(await (await fetch(photo)).blob()):photo;
+  }catch{lecturer=null}
   const kit=Kit.studio(T,{id:'colab',
     yaw:-.34,elevation:.342,span:13.36,target:1.945});
   const {scene,camera,stage,compose,orbitCenter,axial,screw,hoop,collar,mat,flat,mesh,group,box,ball,cylinder,tube,texture,shadow,merge,print}=kit;
@@ -638,7 +642,7 @@ window.MiniProjects.colab = async function(T,Kit) {
       label('systems',x+60,279,124,ink);
       const ox=x+w-189;
       circle(ox,198,151,'#f26b38');
-      if(lecturer.naturalWidth)q.drawImage(lecturer,ox-177,19,358,358);
+      if(lecturer?.width)q.drawImage(lecturer,ox-177,19,358,358);
       const wid=(w+gap)/4;
       rect(x,385,2*wid-gap,83,0,ink);
       rect(x+2*wid,385,wid-gap,83,0,'#d7d2c8');
@@ -774,5 +778,5 @@ window.MiniProjects.colab = async function(T,Kit) {
     compose(views,action,dt,still,x,progress,overview);
     intro=false;
   }
-  return {scene,camera,orbitCenter,actions:[['studio','CoLab'],['lecture','Live grid'],['kerning','Kerning'],['team','Team-up']],update};
+  return {scene,camera,orbitCenter,cast:[bird,koala.body,cockatoo.body],actions:[['studio','CoLab'],['lecture','Live grid'],['kerning','Kerning'],['team','Team-up']],update};
 };

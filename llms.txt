@@ -13,14 +13,14 @@ Contact: AidenYang5995@gmail.com · https://www.linkedin.com/in/aiden-yang-ty ·
 
 ## Works
 
-- [CoLab](https://aidenyang.me/projects/colab.html): A hybrid learning platform built for international design students at the University of Sydney.
-- [Gyn Research Dashboard](https://aidenyang.me/projects/gyn-dashboard.html): A daily literature radar built for a small medical research team, with Claude grading every paper into a structured reading card.
-- [Chunks](https://aidenyang.me/projects/chunks.html): An English-learning app. Type Chinese; it returns natural English and turns the reusable chunks into flashcards.
-- [This Portfolio](https://aidenyang.me/projects/this-site.html): A self-built portfolio with an embedded AI chat, on GitHub Pages and a Cloudflare Worker.
-- [ANNO](https://aidenyang.me/projects/anno.html): A puppy-shaped smart health companion for older adults living alone.
-- [VividXperience](https://aidenyang.me/projects/vivid.html): A Vision Pro concept bringing Vivid Sydney into the living room.
-- [Whisperfield](https://aidenyang.me/projects/whisper.html): A non-intrusive multi-sensory space for ADHD and neurodiversity.
-- [Investment Assistant](https://aidenyang.me/projects/investment.html): A self-built portfolio dashboard with a REST API used by a scheduled Claude agent.
+- [Chunks](https://aidenyang.me/projects/chunks.html) — English practice with phrases from everyday conversations.
+- [Lightwell](https://aidenyang.me/fly-through/) — A pavilion walkthrough, interactive floor lamp and lighting studies.
+- [vividXperience](https://aidenyang.me/projects/vivid.html) — A Vision Pro concept for experiencing Vivid Sydney from home.
+- [Whisper Field](https://aidenyang.me/projects/whisper.html) — An installation with a responsive grass floor and a canopy of lights.
+- [ANNO](https://aidenyang.me/projects/anno.html) — A companion robot concept for older people living alone.
+- [CoLab](https://aidenyang.me/projects/colab.html) — A classroom platform for international design students at the University of Sydney.
+- [Gyn Radar](https://aidenyang.me/projects/gyn-dashboard.html) — A daily reading list for a medical research team. The demo uses fictional papers.
+- [This Portfolio](https://aidenyang.me/projects/this-site.html) — The original timeline, pixel knight and animated wordmark.
 
 ## Optional
 

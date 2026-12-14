@@ -18,7 +18,7 @@
 <meta content="https://aidenyang.me/Assets/chunks-poster.svg" property="og:image"/>
 <meta content="Aiden Yang Portfolio" property="og:site_name"/>
 <link rel="stylesheet" href="case.css?v=af62de21a"/>
-<link rel="stylesheet" href="../chat.css"/>
+<link rel="stylesheet" href="../chat.css?v=40dd1e8509"/>
 <!-- Structured Data -->
 <script type="application/ld+json">
 {
@@ -71,21 +71,53 @@
 }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C12E'/%3E%3Cpath d='M2 26L13 6h6l11 20h-7l-2-4H11l-2 4zm11-9h6l-3-6z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../miniatures.css"/>
-<link rel="stylesheet" href="studio.css"/>
+<link rel="stylesheet" href="../miniatures.css?v=c7557945d3"/>
+<link rel="stylesheet" href="studio.css?v=9be3f25010"/>
 <link rel="stylesheet" href="proto/chunks.css"/>
-<link rel="stylesheet" href="proto/linked.css?v=2d312e1019"/>
+<link rel="stylesheet" href="proto/linked.css?v=4279589d4b"/>
 <link rel="preload" as="script" href="../vendor/three.min.js">
+<style>html:not(.wide-project) :is(.mx-opening,.mx-topic,.mx-copy){display:none}</style>
+<script>
+(() => {
+  const wide = matchMedia('(min-width:701px)');
+  if (wide.matches) document.documentElement.classList.add('wide-project');
+  wide.addEventListener('change', () => location.reload());
+})();
+</script>
+<link rel="stylesheet" href="../motion/project.css?v=1c6700aed7" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/details.css?v=ecd785d669" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/chunks.css?v=0f8e5c4f56" media="(min-width:701px)">
 </head>
-<body class="case lane-products">
-<header class="cs-head"><a class="cs-name" href="../index.html" aria-label="Aiden Yang, home"><svg viewBox="0 10 720 52" aria-hidden="true" fill="#141414"><path d="M0.7 59.4 31.6 13.3H51.6L82.8 59.4H63L58.5 52.4H25L20.5 59.4ZM51.5 41.6 41.7 26.5 32 41.6Z"/><path d="M87.5 13.3H105.5V59.4H87.5Z"/><path d="M166.3 13.3Q176 13.3 182.4 15.2Q188.7 17.1 192.3 20.3Q195.9 23.5 197.4 27.7Q198.9 31.8 198.9 36.4Q198.9 40.9 197.2 45Q195.5 49.2 191.8 52.4Q188 55.7 181.8 57.5Q175.5 59.4 166.3 59.4H114.5V13.3ZM132.5 45H165.6Q169.6 45 172.4 44.5Q175.2 43.9 176.9 42.8Q178.6 41.8 179.4 40.1Q180.1 38.5 180.1 36.4Q180.1 34.2 179.4 32.6Q178.6 31 176.9 29.9Q175.2 28.8 172.4 28.3Q169.6 27.7 165.6 27.7H132.5Z"/><path d="M224.1 40V45.7H278.8V59.4H206.1V13.3H278.6V27H224.1V32.8H268.7V40Z"/><path d="M351.5 41.3V13.3H369.5V59.4H351.5L304 31.9V59.4H286V13.3H304Z"/><path d="M469.2 13.3 440.1 47.7V59.4H422.1V47.7L392.9 13.3H414.1L431.1 34.8L448 13.3Z"/><path d="M455.9 59.4 486.8 13.3H506.8L538 59.4H518.2L513.6 52.4H480.2L475.7 59.4ZM506.7 41.6 496.9 26.5 487.1 41.6Z"/><path d="M607.1 41.3V13.3H625.1V59.4H607.1L559.6 31.9V59.4H541.6V13.3H559.6Z"/><path d="M675 60.8Q665.6 60.8 657.8 59.7Q650 58.6 644.3 55.9Q638.6 53.2 635.4 48.5Q632.3 43.8 632.3 36.7Q632.3 29.6 635.5 24.8Q638.6 20 644.6 17.2Q650.5 14.3 658.8 13.1Q667 11.9 677.2 11.9Q690.5 11.9 699.5 14.3Q708.6 16.8 713.3 21.3Q718.1 25.8 718.4 32H699.7Q698.8 30.4 696.5 28.9Q694.2 27.4 689.6 26.5Q685 25.6 677.2 25.6Q667.9 25.6 662.2 26.7Q656.4 27.8 653.8 30.2Q651.1 32.7 651.1 36.7Q651.1 40.2 653.8 42.6Q656.6 44.9 662.6 46Q668.7 47.2 678.6 47.2Q685.6 47.2 690.7 46.5Q695.9 45.9 700.1 44.6Q702.3 44 704.4 43.1H681V35.6H719.4V59.4H705.3Q705.3 57.2 705.9 54.5Q706.5 51.8 707.4 48.7Q707.6 48 707.8 47.3Q703.7 53 697 56.4Q688.2 60.8 675 60.8Z"/></svg></a><nav class="cs-run" aria-label="All works"><a class="d" href="../fly-through/index.html" aria-label="Lightwell"><span></span></a><a class="d" href="vivid.html" aria-label="vividXperience"><span></span></a><a class="d" href="whisper.html" aria-label="Whisper Field"><span></span></a><a class="d" href="anno.html" aria-label="ANNO"><span></span></a><a class="d" href="colab.html" aria-label="CoLab"><span></span></a><a class="p" href="gyn-dashboard.html" aria-label="Gyn Research Dashboard"><span></span></a><a class="p" href="chunks.html" aria-label="Chunks" aria-current="page"><span></span></a><a class="p" href="this-site.html" aria-label="This Portfolio"><span></span></a><a class="p" href="investment.html" aria-label="Investment Assistant"><span></span></a></nav><div class="cs-tools"><button class="ask-aiden" aria-controls="chat" aria-expanded="false" type="button" aria-label="Ask AI Aiden"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 01-1-4C3 7.3 6.8 4 12 4s9 3.3 9 8-3.8 8-9 8c-1.6 0-3-.3-4.3-.9L3 21z" fill="#F2C12E" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 11v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Ask Aiden</span></button><a class="cs-next" href="this-site.html">This Portfolio <span aria-hidden="true">→</span></a></div></header>
+<body data-film="chunks" class="case lane-products">
+<header class="cs-head"><a class="cs-name" href="../index.html" aria-label="Aiden Yang, home"><svg viewBox="0 10 720 52" aria-hidden="true" fill="#141414"><path d="M0.7 59.4 31.6 13.3H51.6L82.8 59.4H63L58.5 52.4H25L20.5 59.4ZM51.5 41.6 41.7 26.5 32 41.6Z"/><path d="M87.5 13.3H105.5V59.4H87.5Z"/><path d="M166.3 13.3Q176 13.3 182.4 15.2Q188.7 17.1 192.3 20.3Q195.9 23.5 197.4 27.7Q198.9 31.8 198.9 36.4Q198.9 40.9 197.2 45Q195.5 49.2 191.8 52.4Q188 55.7 181.8 57.5Q175.5 59.4 166.3 59.4H114.5V13.3ZM132.5 45H165.6Q169.6 45 172.4 44.5Q175.2 43.9 176.9 42.8Q178.6 41.8 179.4 40.1Q180.1 38.5 180.1 36.4Q180.1 34.2 179.4 32.6Q178.6 31 176.9 29.9Q175.2 28.8 172.4 28.3Q169.6 27.7 165.6 27.7H132.5Z"/><path d="M224.1 40V45.7H278.8V59.4H206.1V13.3H278.6V27H224.1V32.8H268.7V40Z"/><path d="M351.5 41.3V13.3H369.5V59.4H351.5L304 31.9V59.4H286V13.3H304Z"/><path d="M469.2 13.3 440.1 47.7V59.4H422.1V47.7L392.9 13.3H414.1L431.1 34.8L448 13.3Z"/><path d="M455.9 59.4 486.8 13.3H506.8L538 59.4H518.2L513.6 52.4H480.2L475.7 59.4ZM506.7 41.6 496.9 26.5 487.1 41.6Z"/><path d="M607.1 41.3V13.3H625.1V59.4H607.1L559.6 31.9V59.4H541.6V13.3H559.6Z"/><path d="M675 60.8Q665.6 60.8 657.8 59.7Q650 58.6 644.3 55.9Q638.6 53.2 635.4 48.5Q632.3 43.8 632.3 36.7Q632.3 29.6 635.5 24.8Q638.6 20 644.6 17.2Q650.5 14.3 658.8 13.1Q667 11.9 677.2 11.9Q690.5 11.9 699.5 14.3Q708.6 16.8 713.3 21.3Q718.1 25.8 718.4 32H699.7Q698.8 30.4 696.5 28.9Q694.2 27.4 689.6 26.5Q685 25.6 677.2 25.6Q667.9 25.6 662.2 26.7Q656.4 27.8 653.8 30.2Q651.1 32.7 651.1 36.7Q651.1 40.2 653.8 42.6Q656.6 44.9 662.6 46Q668.7 47.2 678.6 47.2Q685.6 47.2 690.7 46.5Q695.9 45.9 700.1 44.6Q702.3 44 704.4 43.1H681V35.6H719.4V59.4H705.3Q705.3 57.2 705.9 54.5Q706.5 51.8 707.4 48.7Q707.6 48 707.8 47.3Q703.7 53 697 56.4Q688.2 60.8 675 60.8Z"/></svg></a><nav class="cs-run" aria-label="All works"><a class="p" href="chunks.html" aria-label="Chunks" aria-current="page"><span></span></a><a class="d" href="../fly-through/index.html" aria-label="Lightwell"><span></span></a><a class="d" href="vivid.html" aria-label="vividXperience"><span></span></a><a class="d" href="whisper.html" aria-label="Whisper Field"><span></span></a><a class="d" href="anno.html" aria-label="ANNO"><span></span></a><a class="d" href="colab.html" aria-label="CoLab"><span></span></a><a class="p" href="gyn-dashboard.html" aria-label="Gyn Radar"><span></span></a><a class="p" href="this-site.html" aria-label="This Portfolio"><span></span></a></nav><div class="cs-tools"><button class="ask-aiden" aria-controls="chat" aria-expanded="false" type="button" aria-label="Ask AI Aiden"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 01-1-4C3 7.3 6.8 4 12 4s9 3.3 9 8-3.8 8-9 8c-1.6 0-3-.3-4.3-.9L3 21z" fill="#F2C12E" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 11v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Ask AI</span></button><a class="cs-next" href="../fly-through/index.html">Lightwell <span aria-hidden="true">→</span></a></div></header>
 <main>
+<section class="mx-opening" aria-label="Chunks">
+  <div class="mx-stage">
+<div class="word-sun" aria-hidden="true">
+      <span class="word-mark">Chunks</span>
+    </div>
+    <div class="word-line">
+      <span lang="zh-Hans">别着急，慢慢来，我们时间很充裕。</span>
+      No rush, take your time.<br>We’ve got plenty of time.
+    </div>
+    <div class="word-orbit" role="group" aria-label="Sample flashcards"></div>
+    <button class="word-flip mx-centre" type="button" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 30 24" width="27" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.65"><path d="M6 6h19m-5-4 5 4-5 4M24 18H5m5 4-5-4 5-4"/></svg>
+      Flip cards
+    </button>
+    <div class="mx-dock">
+      <a class="mx-scroll" href="#demo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12l7 8 7-8M12 3v17"/></svg>Try a sentence</a>
+      <button type="button" class="mx-pause" aria-label="Pause motion" title="Pause motion" aria-pressed="false"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 20 20"><path class="stop" fill="currentColor" d="M5 4h3v12H5zm7 0h3v12h-3z"/><path class="play" fill="currentColor" d="M6 3l11 7-11 7Z"/></svg></button>
+    </div>
+  </div>
+</section>
 <div class="workroom">
 <section class="cs-hero" data-study="chunks"><div class="cs-col">
-<p class="cs-tag">Product Design · Solo Build · 2026</p>
+<p class="cs-tag">Independent project · 2026</p>
 <h1>Chunks</h1>
-<p class="cs-sub">An English-learning app that starts from the sentence you just couldn't say.</p>
-<p class="cs-cta"><a class="demo-jump" href="#demo">Try a sentence<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a><a class="cs-link" href="https://chunks-demo.aidenyang.me/" target="_blank" rel="noopener">Web app <span aria-hidden="true">↗</span></a></p>
+
+<p class="cs-sub">An English practice app built around phrases from everyday conversations.</p>
+<p class="cs-cta"><a class="demo-jump" href="#demo">Try a sentence<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a><a class="cs-link" href="https://chunks-demo.aidenyang.me/" target="_blank" rel="noopener">Open Chunks <span aria-hidden="true">↗</span></a></p>
 <dl class="cs-meta"><div><dt>Role</dt><dd>Design · Build · Daily user</dd></div><div><dt>Platform</dt><dd>iOS app · web PWA</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Status</dt><dd>In daily use</dd></div></dl>
 </div>
 <figure class="exhibit" data-loading>
@@ -97,45 +129,28 @@
   <div class="model-actions" id="study-actions" role="group" aria-label="Explore model" hidden></div>
 </figure></section>
 <section id="demo" class="workbench" aria-labelledby="lab-title">
-<div class="bench-heading"><h2 id="lab-title">Catch & review</h2><span class="bench-note">Sample sentences</span></div>
+<div class="bench-heading"><h2 id="lab-title">From sentence to flashcard</h2><span class="bench-note">Sample sentences</span></div>
 <div class="desk" id="proto"></div>
 </section>
 </div>
 <section class="cs-sec"><div class="cs-col">
-<p class="cs-eye">The Problem</p>
-<h2>I could read anything. I still froze mid-sentence.</h2>
-<p>After two years in Sydney my English was fine on paper. In conversation I kept hitting the same wall: I knew exactly what I wanted to say in Chinese, and the natural English for it just wasn't there. I tried the obvious tools. Each one solved the wrong half of the problem.</p>
-<p>The moment you fail to say something is the single best moment to learn it — you have the context, the motivation, and the exact sentence. Every existing tool threw that moment away. Chunks is built to catch it: ask once, and the phrases worth keeping become cards on their own.</p>
-<ol class="cs-list"><li><h3>Vocabulary apps</h3><p>Someone else's list, in no context I'd ever meet. I learned words I never used and still lacked the ones I needed yesterday.</p></li><li><h3>Translator apps</h3><p>Perfect answer, zero retention. I'd paste it, send it, and need the same phrase again a week later.</p></li><li><h3>Flashcard apps</h3><p>The memory science works. The card-making doesn't — it's a chore, so the deck stays empty.</p></li></ol>
+<h2>What I kept on the card</h2>
+<p>I built Chunks for moments when I knew what I wanted to say in Chinese and couldn’t find the words in English.</p>
+<p>I used to save the full sentence and each phrase as separate cards. That made reviews repetitive. Now each phrase gets one card, with the sentence on the back as an example.</p>
 </div></section>
-<section class="cs-sec"><div class="cs-col">
-<p class="cs-eye">Design Details</p>
-<h2>Everything I took out, and the little I put in.</h2>
-<p>The design brief I gave myself: the app must cost less effort than not using it. Every detail below exists to remove a step, a decision, or a doubt.</p>
-<ol class="cs-list"><li><h3>One box, one button</h3><p>No language picker, no mode switch, no settings on the main screen. The app knows you're typing Chinese and wants English back. Because the moment I'm trying to catch lasts about five seconds. Any choice on the way in and I'd just paste it into a translator instead.</p></li><li><h3>Saving is not a step</h3><p>There is no save button anywhere. Cards are written the instant the phrases come back; the green bar just tells you how many. Because 'decide whether to keep this' is exactly the chore that kills flashcard apps. Keeping everything and pruning later is cheaper than judging up front.</p></li><li><h3>Chunks, not sentences, not words</h3><p>A card is a phrase-sized piece of language with its meaning and one fresh example — never the whole sentence you typed, never a single word. Because whole sentences don't transfer to new situations and single words don't carry the grammar. Phrases are the unit fluent speakers actually reuse.</p></li><li><h3>Grading is a gesture</h3><p>Swipe right before flipping means it was easy. Flip, then swipe right, means you got it. Swipe left means you forgot. The edge of the screen glows green or red as you drag. Because buttons invite deliberation, and a swipe is over before you can second-guess it.</p></li><li><h3>Chinese on the front</h3><p>Cards show the Chinese first. Because the problem was production, not comprehension. I could already recognise ‘pick this up another day’. I needed to be able to reach for it.</p></li><li><h3>Search instead of categories</h3><p>The library has a search box and nothing else. There are no folders, tags, or scenes to maintain. Because I shipped auto-tagging, watched it be wrong, and noticed I only ever searched anyway. The story is in the iterations below.</p></li><li><h3>A fallback that never wastes the call</h3><p>If a sentence is too basic to yield phrases, the whole sentence becomes one card, and the app says so. Because 'nothing happened' is the worst possible response to someone who just made the effort to ask.</p></li><li><h3>Works offline, syncs quietly</h3><p>Cards live on the device. Sync happens a second and a half after you stop doing things, and silently gives up if there's no network. Because review happens on the train and the tram, and a spinner is a reason to close the app.</p></li></ol>
-</div></section>
-<section class="cs-shots"><img src="../Assets/chunks-poster.svg" alt="Chunks app poster" decoding="async" fetchpriority="low" loading="lazy"/></section>
-<section class="cs-sec"><div class="cs-col">
-<p class="cs-eye">Iterations</p>
-<h2>What daily use changed.</h2>
-<p>I'm the only user, which is a weakness and a superpower: every decision got tested against real frustration within a day. These are the ones that flipped.</p>
-<ol class="cs-list"><li><h3>Saved the sentence and the phrases</h3><p>The first version created a card for the full sentence plus one per phrase. Within a week the review queue felt padded — I was seeing the same idea twice in a row. Cut the sentence card. Phrases only; the sentence is kept as the card's example instead.</p></li><li><h3>Auto scene tags and a 'graph' tab</h3><p>Each card got an AI-assigned scene — 点餐, 职场吐槽 — and a fifth tab to browse by scene. I tuned the prompt hard: two to four characters, verbs not descriptions, a banned list of vague words. In use, the labels bent toward the sentence's mood: a neutral phrase from an anxious sentence got tagged 担忧. And I never browsed by scene — when I wanted a card, I searched. Removed the tab, the field, and half the prompt in the iOS rewrite. Wrote a 'do not rebuild this' rule into the project notes.</p></li><li><h3>Three buttons, then a real scheduler</h3><p>The first PWA used a simplified three-grade SM-2 because I could explain it in one sentence. Once the shape of the product was settled, both clients moved to FSRS: a card comes back when the chance of recalling it drops below 90%, and old cards had their history converted rather than reset.</p></li><li><h3>A native app, because the PWA proved the product</h3><p>After months of daily use the shape was fixed: four tabs, gestures for grading, offline first. That earned a SwiftUI rewrite. The web version was then rebuilt to match it, with the same scheduler and the same sync protocol.</p></li></ol>
-</div></section>
-<section class="cs-sec"><div class="cs-col">
-<p class="cs-eye">Under The Hood</p>
-<h2>Small enough to hold in one head.</h2>
-<p>Two clients, one thin backend. The iOS app is SwiftUI and SwiftData. The web version is a vanilla-JS PWA with no build step and the same four tabs. Both talk to a single Cloudflare Worker that proxies the AI, keeps the keys on the server, and syncs cards to D1. Sync is offline first and last-write-wins, with soft deletes so every device learns about a removal.</p>
-</div></section>
+
+<section class="cs-shots"><img src="../Assets/chunks-poster.svg" alt="Chunks app poster" width="1600" height="900" decoding="async" fetchpriority="low" loading="lazy"/></section>
+
 </main>
-<footer class="cs-end" style="--next-lane: #D9412C"><div class="cs-end-row"><span>Next</span></div><a class="cs-big" href="this-site.html"><span><i></i>This Portfolio</span><img src="../Assets/mini/portfolio.webp?v=0b335bcb0c" decoding="async" fetchpriority="low" loading="lazy" alt=""/></a><nav class="cs-return" aria-label="Project navigation"><a class="cs-back" href="../index.html#chunks"><span aria-hidden="true">←</span> Back to timeline</a><a href="../works.html" class="cs-overview"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M0 0h6v6H0zM8 0h6v6H8zM0 8h6v6H0zM8 8h6v6H8z"/></svg> All works</a></nav></footer>
-<div class="cs-chat-wrap" hidden><div id="chat" role="region" aria-label="Chat with AI Aiden" data-qs="Chat with AI Aiden|Why did you build Chunks?|What was the hardest part?|What would you do next?">
+<footer class="cs-end" style="--next-lane: #2247C9"><div class="cs-end-row"><span>Next</span></div><a class="cs-big" href="../fly-through/index.html"><span><i></i>Lightwell</span><img src="../Assets/mini/lightwell.webp" width="1240" height="800" decoding="async" fetchpriority="low" loading="lazy" alt=""/></a><nav class="cs-return" aria-label="Project navigation"><a class="cs-back" href="../index.html#chunks"><span aria-hidden="true">←</span> Back to timeline</a><a href="../works.html" class="cs-overview"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M0 0h6v6H0zM8 0h6v6H8zM0 8h6v6H0zM8 8h6v6H8z"/></svg> All works</a></nav></footer>
+<div class="cs-chat-wrap" hidden><div id="chat" role="region" aria-label="Chat with AI Aiden">
 <div class="chat-log"><div class="chat-top"><button type="button" class="chat-close" aria-label="Close conversation"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div><div class="chat-msgs" aria-live="polite"></div></div>
 <form><span class="chat-dot" aria-hidden="true"></span><input type="text" aria-label="Ask AI Aiden" placeholder="Chat with AI Aiden" autocomplete="off"><button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button></form>
 </div></div>
-<script src="../chat.js"></script>
-<script src="studio.js"></script>
+<script src="../chat.js?v=48ec96fc50"></script>
+<script src="studio.js?v=67b96988de"></script>
 <script src="proto/kit.js"></script>
-<script src="proto/chunks.js?v=c4b2234954"></script>
+<script src="proto/chunks.js?v=5c2ad80a69"></script>
 <dialog id="model-inspector" aria-labelledby="model-title">
   <header>
     <span id="model-title"></span>
@@ -147,9 +162,13 @@
   <div id="inspect-view"><img hidden alt=""></div>
   <div class="model-actions" id="model-actions" role="group" aria-label="Explore model" hidden></div>
 </dialog>
-<script src="../scenes/kit.js?v=abc2a5daf8"></script>
-<script src="../gallery.js?v=37e5dc508a"></script>
+<script src="../scenes/kit.js?v=cb73888dcf"></script>
+<script src="../gallery.js?v=55e871ff87"></script>
 <script src="../viewer.js"></script>
-<script src="../study.js?v=6705e1cd47"></script>
+<script src="../study.js?v=92c0db683a"></script>
+<script src="../motion/travel.js?v=d730b497f3"></script>
+<script src="../motion/project.js?v=22a001e6fc"></script>
+<script src="../motion/details.js?v=5822d26eed"></script>
+<script src="../motion/chunks.js?v=22e5f4f258"></script>
 </body>
 </html>

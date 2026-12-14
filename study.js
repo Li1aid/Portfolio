@@ -4,25 +4,7 @@
   const exhibit=hero.querySelector('.exhibit'),area=document.getElementById('study-view');
   const img=area.querySelector('img'),title=hero.querySelector('h1').textContent;
   const nav=document.getElementById('study-actions');
-  let action=Studio.action,visible=true;
-  // Keep the same canvas and orbit as the controls enter the viewport. The
-  // desktop zoom only scales the element, never reallocating WebGL on scroll.
-  const room=hero.closest('.workroom');
-  if(room){
-    const wide=matchMedia('(min-width:1140px)');
-    let frame=0,previous=-1;
-    const fit=()=>{
-      frame=0;
-      const value=wide.matches?Math.min(1,Math.max(0,1-scrollY/Math.min(288,innerWidth*.17))):0;
-      if(previous===value)return;
-      previous=value;
-      exhibit.style.setProperty('--grow',value*value*(3-2*value));
-    };
-    const queue=()=>{if(!frame)frame=requestAnimationFrame(fit)};
-    addEventListener('scroll',queue,{passive:true});
-    addEventListener('resize',queue);
-    fit();
-  }
+  let action=Studio.action,detail=null,visible=true;
   const select=id=>{
     action=Studio.action=id;
     document.dispatchEvent(new CustomEvent("studio:view",{detail:id}));
@@ -43,9 +25,20 @@
     const w=Math.min(area.clientWidth*1.06,area.clientHeight*1.55,document.documentElement.clientWidth-2);
     Viewer.place(area,w);Gallery.bind(key,area,action);Gallery.display(w);
   }
-  Viewer.init({selected:()=>({key,title,action}),update,
+  // A detail spread has its own camera, independent of the activity above.
+  // The harbour uses the same playhead in both the inspector and the demo.
+  Studio.inspectDetail=id=>{
+    if(Viewer.open||Gallery.availability(key)!=='ready')return;
+    if(key==='vivid')select(id);
+    else detail=id;
+    Viewer.inspect();
+  };
+  Viewer.init({selected:()=>({key,title,action:detail||action}),update,
     inspectAction:key==='vivid'?select:null,
-    restore:id=>{select(id);Gallery.setVisible(visible);update()}});
+    restore:id=>{
+      if(!detail)select(id);
+      detail=null;Gallery.setVisible(visible);update();
+    }});
   area.tabIndex=0;area.setAttribute('role','group');
   area.addEventListener('keydown',e=>{
     if(!img.hidden)return;

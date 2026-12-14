@@ -1,0 +1,102 @@
+/* The opening owns the first screen. Inside the work, the reading bar
+   follows the colour and chapters of that project. */
+body.case.has-story{--edge-x:clamp(30px,5.55vw,154px);--crown:clamp(58px,7.5svh,87px);--small:clamp(14px,1.13vw,23px);--text:clamp(17px,1.4vw,27px);--foot:#111;--foot-ink:#fff;--display:"Inter Tight","Helvetica Neue",Arial,sans-serif}
+.has-story .case-title,.has-story .screen-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;margin:0}
+.has-story .story-book{position:relative;isolation:isolate;background:var(--foot);color:var(--foot-ink)}
+.wide-project .case.has-story .cs-head.reading{background:color-mix(in srgb,var(--chapter-bg) 92%,transparent);color:var(--chapter-ink);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);height:var(--crown)}
+.has-story .cs-head.reading::after{display:none}
+.has-story .cs-head.reading .mx-chooser{left:calc(var(--space) + clamp(142px,13.8vw,277px) + 2.3em)}
+.has-story .cs-head.reading .mx-all{font-size:0;gap:0;padding:0 10px}
+.has-story .cs-head.reading .mx-all svg{width:clamp(17px,1.36vw,27px);height:auto}
+.has-story .cs-head.reading .cs-run{left:-1em}
+.has-story .cs-head .cs-run{color:#181916}
+.has-story .chapter-nav{position:absolute;left:50%;transform:translate(-50%,0);white-space:nowrap;display:flex;align-items:center;gap:clamp(20px,2.4vw,65px);visibility:hidden;opacity:0;transition:opacity .38s,visibility 0s .38s}
+.has-story .cs-head.reading .chapter-nav{visibility:visible;opacity:1;transition-delay:.14s,0s}
+.has-story .chapter-nav a{padding:.9em 0;position:relative;opacity:.7;transition:opacity .3s;line-height:1}
+.has-story .chapter-nav a:is([aria-current],:hover,:focus-visible){opacity:1}
+.has-story .chapter-nav a:after{position:absolute;content:'';bottom:.45em;inset-inline:0;height:1px;transform:scaleX(0);transform-origin:0 0;transition:transform .47s var(--ease);background:currentColor}
+.has-story .chapter-nav a:is([aria-current],:hover):after{transform:scaleX(1)}
+/* Chapters include room for the fixed bar. Keep the browser's own
+   anchor offset for individual controls, never add it a second time. */
+html.wide-project:has(body.case.has-story){scroll-padding-top:0}
+.has-story .story-book [data-chapter][id]{scroll-margin-top:0;outline:none}
+.has-story .story-book :is(button,input,select,summary,[tabindex="0"]){scroll-margin-top:calc(var(--crown) + 12px)}
+.has-story .story-book summary{scroll-margin-top:var(--crown)}
+.has-story .mx-stage{clip-path:none}
+@media(prefers-reduced-motion:no-preference){
+ .has-story .mx-opening{overflow:clip}
+ .has-story .mx-stage{translate:0 calc(var(--mx-exit) * 30%)}
+}
+.story-book :is(h2,h3,h4,p,figure){margin:0}
+.story-book .headline{font-family:var(--display);font-weight:530;font-size:clamp(52px,min(7.3vw,13svh),173px);line-height:.96;letter-spacing:-.059em}
+.has-story .story-book .workbench{margin:0;width:100%;max-width:none;min-width:0;padding:0}
+.has-story .story-book .desk{border:0;border-radius:0;background:transparent;min-width:0}
+.has-story .story-book a{color:inherit}
+.has-story .story-book .exhibit:not([hidden]){display:grid;min-width:0;position:relative;grid-template-columns:100%;align-items:center;grid-template-rows:auto auto;gap:0;width:100%;margin:0;font-size:var(--small);color:inherit}
+.has-story .story-book #study-view{width:100%;height:var(--view-h,auto);max-height:none;aspect-ratio:var(--view-ar,1.5);position:relative;align-self:center}
+.story-book .exhibit-bar{position:absolute;right:0;top:0;z-index:7;transform:none}
+.has-story .story-book .exhibit-bar .size-control{width:3.12em;height:3.12em;font-size:inherit;color:inherit}
+.story-book .size-control svg{width:1.35em;height:1.35em;transition:scale .4s var(--ease)}
+.story-book .size-control:hover svg{background:transparent;scale:1.18}
+.has-story .story-book #study-actions{gap:clamp(8px,1.8vw,52px);font-size:inherit;font-weight:510;padding:0;color:inherit}
+.has-story .story-book #study-actions button{color:inherit;text-decoration:none;padding:0 .1em;font:inherit;min-height:44px;opacity:.67;transition:opacity .28s}
+.has-story .story-book #study-actions button:is([aria-pressed=true],:hover,:focus-visible){opacity:1}
+.has-story .story-book #study-actions button:before{inset:auto .1em .43em;height:1.5px;background:currentColor;transform-origin:left}
+.has-story .story-book .study-photo{display:block;margin:0;padding:0;border:0;position:relative;overflow:clip;background:none;color:white;width:100%;cursor:zoom-in}
+.story-book .study-photo img{width:100%;display:block;object-fit:cover;height:100%;transition:scale 1s var(--ease)}
+.story-book .study-photo span{position:absolute;bottom:1.5em;right:1.5em;background:#fff;color:#171717;display:block;padding:.64em 1em;border-radius:2em;font-size:var(--small);opacity:0;translate:0 8px;transition:translate .4s,opacity .3s}
+.story-book .study-photo:is(:hover,:focus-visible):enabled span{opacity:1;translate:0 0}
+.story-book .study-photo:is(:hover,:focus-visible):enabled img{scale:1.046}
+.has-story .story-book .study-photo:disabled{cursor:default}
+.has-story .story-book .scene-shot{margin:0;padding:0;width:100%;max-width:none;display:block;position:relative;overflow:clip;opacity:1;clip-path:none;border:none}
+.has-story .story-book .scene-shot img{display:block;width:100%;height:auto;box-shadow:none;clip-path:none;border-radius:0;transform:none;translate:none}
+/* A quiet exit to the gallery, without a second unrelated cover. */
+.wide-project .case.has-story .detail-links,.wide-project .case.has-story .cs-end{--ink:var(--foot-ink);--lane:var(--foot-ink);margin:0;padding:0 var(--edge-x);width:100%;background:var(--foot);color:var(--foot-ink);font-size:var(--text);line-height:1.25;letter-spacing:-.016em}
+.has-story .detail-links{--rule-ink:color-mix(in srgb,currentColor 23%,transparent)}
+.has-story .detail-links :is(.detail-site,summary){display:flex;align-items:center;justify-content:space-between;min-height:3.8em;list-style:none;cursor:pointer;text-decoration:none;color:inherit;font-weight:490;letter-spacing:-.02em;transition:opacity .25s}
+.has-story .detail-links :is(.detail-site,summary):hover{opacity:.74}
+.has-story .detail-links :is(summary,.detail-site)::after{content:'+';font:400 1.45em/1 var(--display);transition:rotate .41s var(--ease)}
+.has-story .detail-links summary::-webkit-details-marker{display:none}
+.has-story .detail-links .detail-site:after{content:'↗';font:inherit}
+.has-story .detail-links details[open]>summary:after{rotate:45deg}
+.has-story .detail-links :is(details,.detail-site){border-top:1px solid var(--rule-ink);color:inherit;margin:0;width:100%;max-width:none;padding:0}
+.has-story .detail-links details[open]{padding-bottom:5vw}
+.wide-project .case.has-story .detail-links .cs-sec{padding:4.2vw 0 0;margin:0}
+.wide-project .case.has-story .detail-links .cs-col{width:100%;max-width:none;border-top:0;align-items:start;grid-template-rows:auto auto 1fr}
+.has-story .detail-links .cs-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2em;margin:1.6em 0 0;padding:0;border:0;max-width:none}
+.has-story .detail-links .cs-meta div{padding:0;display:block;border:0}
+.has-story .detail-links .cs-meta dt{font-size:.74em;color:inherit;opacity:.74;margin:0 0 .38em}
+.has-story .detail-links .cs-meta dd{font-size:.94em;color:inherit;margin:0}
+.has-story .detail-links .cs-sec .cs-col h2{font-size:clamp(31px,3.5vw,79px);max-width:14em;grid-row:1/4}
+.wide-project .case.has-story .detail-links .cs-sec .cs-col p{color:inherit;font-size:clamp(17px,1.36vw,28px);line-height:1.46;margin:0;grid-column:2}
+.has-story .detail-links .cs-sec p:first-of-type{grid-row:1}
+.has-story .detail-links .cs-shots{width:100%;margin:4vw auto 0;opacity:1;max-width:none}
+.wide-project .case.has-story .cs-end{opacity:1;transform:none;--after-ink:var(--foot-ink);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:var(--small);padding-bottom:1.7em;line-height:1;isolation:isolate}
+.has-story .cs-end .cs-return{display:contents}
+.has-story .cs-end .cs-end-row,.has-story .cs-end :is(.cs-overview,.cs-big img,.cs-big svg){display:none}
+.wide-project .case.has-story .cs-end :is(.cs-back,.up-page,.cs-big){display:flex;align-items:center;margin:0;min-height:6.3em;border-top:1px solid color-mix(in srgb,currentColor 23%,transparent);color:inherit!important;text-decoration:none;padding:0;letter-spacing:inherit;font:inherit;grid-row:1;gap:.45em}
+.has-story .cs-end .cs-back{grid-column:1}
+.has-story .cs-end .up-page{grid-column:2;justify-content:center}
+.wide-project .case.has-story .cs-end .cs-big{grid-column:3;justify-content:flex-end}
+.has-story .cs-end .cs-big span{color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit}
+.has-story .cs-end .cs-big:before{content:'Next project';opacity:.64}
+.has-story .cs-end .cs-big:after{content:'→'}
+.has-story .cs-end .up-page:after{content:'↑'}
+.has-story .cs-end a:hover{opacity:.78}
+.has-story :is(.story-book,.cs-end) :focus-visible{outline:2px solid currentColor;outline-offset:5px}
+@media(max-width:1100px){
+ .wide-project .has-story .cs-head.reading .cs-next{font-size:0}
+ .wide-project .has-story .cs-head.reading .cs-next span{display:none}
+ .wide-project .has-story .cs-head.reading .cs-next:before{content:'Next →';font-size:var(--font)}
+ .has-story .chapter-nav{gap:1.5em;font-size:14px}
+}
+@media(max-width:925px){
+ .has-story .cs-head.reading .cs-tools{gap:10px}
+ .has-story .cs-head.reading .cs-next{display:none}
+ .has-story .chapter-nav{left:54%;gap:1.15em;font-size:13px}
+ .has-story .detail-links .cs-meta{grid-template-columns:1fr 1fr}
+ .has-story .cs-end .cs-big:before{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .has-story .story-book *,.has-story .chapter-nav{transition-duration:0s!important;animation-duration:0s!important}
+}

@@ -523,6 +523,7 @@ window.MiniProjects.chunks = function (T, Kit) {
     good:[-.263,.374,13.072,2.247,.141,.112],
     forgot:[-.225,.368,13.067,2.237,.145,.102]
   };
+  const inline={...views,recall:[-.171,.29,12.84,2.27,.27,.053],reveal:[-.238,.253,12.67,2.31,.29,.014]};
   return {scene,camera,orbitCenter,animated:()=>animating,actions:[['capture','Translate'],['recall','Recall'],['reveal','Reveal'],['forgot','← Forgot'],['good','Swipe →']],
     dispose(){
       // The gallery disposes maps currently on the two meshes.
@@ -581,6 +582,6 @@ window.MiniProjects.chunks = function (T, Kit) {
       keys[2].position.y=.374-(good?hit:0);
       const pressed=missed?0:good?2:recall||action==='reveal'?1:-1;
       for(let i=0;i<3;i++)lights[i].color.set(lampColours[i]).multiplyScalar(i===pressed?1.31:.355);
-      compose(views,action,dt,still,x,progress,overview);
+      compose(demo&&document.body?.classList.contains('has-story')&&!window.Viewer?.open?inline:views,action,dt,still,x,progress,overview);
     }};
 };

@@ -3,21 +3,7 @@
 window.Studio=(()=>{
   'use strict';
   const q=s=>document.querySelector(s);
-  const input=q('#chat input'), chat=q('#chat'), wrap=q('.cs-chat-wrap'), toggle=q('.ask-aiden');
-  function ask(open,focus=true){
-    toggle.setAttribute('aria-expanded',String(open));
-    wrap.hidden=!open;
-    if(open){if(focus)input.focus();return}
-    chat.classList.remove('open');
-    document.documentElement.classList.remove('chat-open');
-    if(focus)toggle.focus({preventScroll:true});
-  }
-  toggle.addEventListener('click',()=>ask(wrap.hidden));
-  q('.chat-close').addEventListener('click',()=>ask(false));
-  document.addEventListener('keydown',e=>{if(!wrap.hidden&&e.key==='Escape'){e.preventDefault();ask(false)}});
-  function away(e){if(!wrap.hidden&&!wrap.contains(e.target)&&!toggle.contains(e.target))ask(false,false)}
-  document.addEventListener('pointerdown',away);
-  document.addEventListener('focusin',away);
+  AidenChat.mount(q('.ask-aiden'),q('.cs-chat-wrap'));
   const keys=[...document.querySelectorAll('[data-part]')];
   const parts=new Map(keys.map(b=>[b.dataset.part,b]));
   function switchTo(next){
@@ -34,6 +20,11 @@ window.Studio=(()=>{
     else if(location.hash!=='#demo')return;
     else if(keys.length)switchTo(keys[0]);
     const demo=q('#demo');
+    if(document.body.classList.contains('has-story')){
+      const part=btn&&document.getElementById(btn.getAttribute('aria-controls'));
+      (part?.closest('[data-chapter]')||demo).scrollIntoView({block:'start',behavior});
+      return;
+    }
     if(!demo.matches('.live .exhibit')){
       demo.scrollIntoView({block:'start',behavior});return;
     }

@@ -1,6 +1,7 @@
 /* The horizontal and vertical timelines share a single live exhibit. */
 const Miniatures=(()=>{
   'use strict';
+  if(document.documentElement.classList.contains('motion-site'))return;
   const mq=matchMedia('(max-width:700px)'),{keys,canvas,reduced}=Gallery;
   const clipList=[...document.querySelectorAll('#tl-world .clip')];
   const deck=document.getElementById('tl-stage'),ruler=document.getElementById('ruler');

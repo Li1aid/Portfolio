@@ -23,7 +23,7 @@
       <rect x="60" y="340" width="300" height="180" rx="14" fill="#16161e" stroke="#25252e"/>
       <rect x="380" y="340" width="300" height="180" rx="14" fill="#16161e" stroke="#25252e"/>
       <text x="80" y="500" fill="#8e8e93" font-size="13">Chunks</text>
-      <text x="400" y="500" fill="#8e8e93" font-size="13">Investment Assistant</text>
+      <text x="400" y="500" fill="#8e8e93" font-size="13">Gyn Radar</text>
       <!-- chat panel -->
       <rect x="740" y="120" width="320" height="520" rx="18" fill="#141420" stroke="#2a2a38"/>
       <rect x="740" y="120" width="320" height="50" rx="18" fill="#1b1b27"/><rect x="740" y="150" width="320" height="20" fill="#1b1b27"/>
@@ -35,10 +35,10 @@
       <rect x="826" y="262" width="216" height="36" rx="14" fill="#007aff"/>
       <text x="934" y="285" text-anchor="middle" fill="#fff" font-size="13">What did he build with Claude?</text>
       <rect x="758" y="316" width="262" height="90" rx="14" fill="#23232f"/>
-      <text x="774" y="338" fill="#e6e6ec" font-size="13">Four products — a language app,</text>
-      <text x="774" y="356" fill="#e6e6ec" font-size="13">an investment tracker, a research</text>
-      <text x="774" y="374" fill="#e6e6ec" font-size="13">dashboard, and this site.</text>
-      <text x="774" y="392" fill="#e6e6ec" font-size="13">Want details on one?</text>
+      <text x="774" y="338" fill="#e6e6ec" font-size="13">Chunks turns phrases into cards.</text>
+      <text x="774" y="356" fill="#e6e6ec" font-size="13">Gyn Radar collects papers for</text>
+      <text x="774" y="374" fill="#e6e6ec" font-size="13">a research team.</text>
+      <text x="774" y="392" fill="#e6e6ec" font-size="13"></text>
       <rect x="758" y="582" width="284" height="40" rx="12" fill="#0a0a12" stroke="#2a2a38"/>
       <text x="774" y="607" fill="#666" font-size="13">Ask anything…</text>
     </g>

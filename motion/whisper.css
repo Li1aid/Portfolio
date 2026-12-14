@@ -1,0 +1,66 @@
+[data-film=whisper]{--field:#f2c796;--print:#201d13;--travel:105svh;--action:#724322;--leaf:#f4f0e5}
+[data-film=whisper] .mx-stage{background:linear-gradient(#e3c8bb,#ffd3a0 45%,#665639 60%,#21190f);--wf-night:0}
+[data-film=whisper] .mx-stage:after{content:'';position:absolute;inset:65% 0 0;background:linear-gradient(transparent,#0c110ca8);pointer-events:none}
+.wf-air{position:absolute;top:15.6%;left:0;width:100%;text-align:center;color:color-mix(in srgb,#2d2419,#fff4d4 calc(100% * var(--wf-night)));opacity:calc(1 - max(var(--mx-progress) * 1.72,var(--wf-night) * 2.1));transform:translateY(calc(-47% * max(var(--mx-progress),var(--wf-night))));pointer-events:none;z-index:1}
+.wf-air div,[data-film=whisper] .cs-sec h2,[data-film=whisper] .mx-topic{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.042em;line-height:.96}
+.wf-air div{font-size:min(12.25vw,19.6svh);animation:wf-land 1.7s var(--ease) backwards}
+.wf-air em{font-weight:400;letter-spacing:-.052em}
+.wf-air p{font-size:clamp(15px,min(1.36vw,2.33svh),26px);font-weight:480;margin-top:1.45em;animation:wf-land 1.46s .23s var(--ease) backwards}
+@keyframes wf-land{0%{opacity:0;filter:blur(20px);transform:translateY(32px)}100%{opacity:1;filter:none;transform:none}}
+.wf-cue{position:absolute;z-index:2;left:50%;top:74%;translate:-50% 0;color:#fffae6;font-weight:490;animation:wf-land 1.3s .46s var(--ease) backwards;text-shadow:0 2px 8px #130a03,0 0 23px #130a03}
+.wf-cue::after{content:'';display:block;width:1px;height:5svh;background:#fff9eeca;margin:.9em auto 0}
+[data-film=whisper] .mx-dock,.case .wf-dusk{color:#fffced;text-shadow:0 0 14px #0810088c}
+.case .wf-dusk{font-weight:510;gap:.7em;border:none;background:none;padding:0 .75em}
+.wf-dusk svg{width:1.97em;transition:transform .95s var(--ease)}
+.wf-dusk[aria-pressed=true] svg{transform:rotate(-180deg)}
+.wf-dusk:hover svg{scale:1.08}
+.mx-stage.flat :is(.wf-dusk,.wf-cue){display:none}
+[data-film=whisper] .mx-opening{--field:#e4bf93}
+[data-film=whisper].evening .cs-head:not(.reading){color:#fff5db}
+[data-film=whisper] .case,.case[data-film=whisper] .cs-sec h2,.case[data-film=whisper] .mx-topic{font-weight:400}
+@media(max-aspect-ratio:5/4){.wf-air{top:24%}.wf-air div{font-size:14vw}}
+@media(prefers-reduced-motion:reduce){.wf-cue{display:none}}
+
+/* A single physical model remains in sight as daylight gives way to the outdoor installation. */
+body.case.has-story[data-film=whisper]{--foot:#181c21;--foot-ink:#fff0cd}
+.wf-route{position:relative;background:#f3efe1;color:#272417;display:grid;grid-template-columns:32% minmax(0,1fr);gap:4vw;padding:0 var(--space) 0 var(--edge-x);transition:color .75s,background-color 1s}
+.wf-route.wf-evening{color:#fff0cd;background:#101f28}
+.wf-route .wf-desk{background:none;display:block;overflow:visible;border:0;color:inherit}
+.wf-route .wf-desk section{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:calc(var(--crown) + 4svh) 0 6svh;min-height:100svh;border:0}
+.wf-route .wf-desk h3{margin:0;letter-spacing:-.06em;font:400 clamp(52px,min(6.55vw,12.3svh),155px)/.97 Georgia,'Times New Roman',serif}
+.wf-route .wf-desk h3 em{font-weight:400}
+.wf-route .wf-desk p{font-size:var(--text);line-height:1.32;letter-spacing:-.02em;margin:1.4em 0 1.7em;max-width:21em;text-wrap:pretty}
+.wf-route .wf-desk span{color:inherit;opacity:.85;font-size:var(--small);margin:1em 0 0}
+.wf-route .wf-desk .wf-meadow,.wf-route .wf-desk .wf-plan{width:min(100%,41svh);border-radius:.25em;height:auto;aspect-ratio:1.62}
+.wf-route .wf-desk .wf-meadow{outline:1px solid #31311e20;background:#102219}
+.wf-route .wf-desk .wf-plan{aspect-ratio:1.24;background:radial-gradient(ellipse,#fff6c50a,transparent);gap:.25vw}
+.wf-route .wf-plan button{border-radius:50%;transition:background-color .58s}
+.wf-route .wf-plan button svg{width:clamp(30px,3.8vw,84px);height:auto;transform:rotate(var(--angle)) scale(.7);fill:#556461;transition:transform .92s var(--ease),fill .72s}
+.wf-route .wf-plan button circle{fill:#938f75}
+.wf-route .wf-plan button:hover{background:radial-gradient(#ffebbf20,transparent 70%)}
+.wf-route .wf-plan button[aria-pressed=true] svg{fill:#ffdfaa;filter:drop-shadow(0 0 .8em #f3a147a3);transform:rotate(calc(var(--angle) + 98deg)) scale(1.05)}
+.wf-route .wf-plan button[aria-pressed=true] circle{fill:white}
+.wf-guests{display:flex;align-items:center;justify-content:space-between;margin-top:1.5em;width:min(100%,41svh)}
+.wf-route .wf-guests span{margin:0}
+.case .wf-route .desk .wf-guests button{background:transparent;color:inherit;font-size:var(--small);min-height:2.7em;border-radius:2em;padding:0 1em;border:1px solid #fff2;box-shadow:none}
+.case .wf-route .desk .wf-guests button:hover{border-color:currentColor}
+.wf-route .wf-hint{min-height:0;padding:0}
+.wf-fixed{position:sticky;top:0;align-self:start;height:100svh;display:grid;align-items:center;isolation:isolate;min-width:0;padding-top:var(--crown);padding-bottom:2.5svh}
+.wf-fixed .exhibit{--view-h:min(43vw,72svh);--view-ar:auto}
+.wf-stars{pointer-events:none;position:absolute;inset:5% 0;opacity:0;transition:opacity 1.6s;z-index:-1;background:radial-gradient(ellipse,#ffc77014,transparent 69%)}
+.wf-evening .wf-stars{opacity:1}
+.wf-stars i{display:block;position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff1a6;box-shadow:0 0 7px #febf52;animation:wf-fly 5s calc(var(--d)*-5s) ease-in-out infinite alternate}
+@keyframes wf-fly{0%{opacity:.14;translate:3px 0}100%{opacity:.83;translate:-4px -18px}}
+.wf-sketch{padding:calc(var(--crown) + 2vw) var(--space) 5vw;position:relative}
+.wf-sketch .scene-shot{height:75svh;max-height:53vw}
+.has-story .wf-sketch .scene-shot img{position:absolute;top:-6%;height:112%;object-fit:cover;object-position:center 61%}
+.wf-sketch-note{display:block;font-size:var(--small);margin-top:1.25em}
+.wf-close-ups{display:grid;grid-template-columns:1fr 1fr;gap:2vw;margin-top:3.4vw}
+@media(max-width:1040px){
+ .wf-route{grid-template-columns:35% minmax(0,1fr);gap:1.2vw}
+ .wf-route .wf-desk h3{font-size:6.25vw}
+ .wf-route .wf-desk p{max-width:16em}
+}
+
+.wf-route .wf-desk h3{translate:0 calc(10svh * var(--entry,0))}
+.wf-route .wf-guide{translate:0 calc(15svh * var(--entry,0))}

@@ -228,7 +228,7 @@ window.MiniKit=(()=>{
     for(const m of materials)finishMaterial(T,m);
     if(!lamp)return;
     lamp.castShadow=true;const s=lamp.shadow;
-    const size=matchMedia('(max-width:700px)').matches||document.documentElement.classList.contains('timeline-monitor')?768:1152;
+    const size=globalThis.matchMedia?.('(max-width:700px)').matches||globalThis.document?.documentElement.classList.contains('timeline-monitor')?768:1152;
     s.mapSize.set(size,size);
     Object.assign(s.camera,{left:-6.62,right:6.62,top:6.35,bottom:-6.35,near:2,far:22});
     s.camera.updateProjectionMatrix();
@@ -281,13 +281,13 @@ window.MiniKit=(()=>{
   }
   const plaqueNames={
     lightwell:'LIGHTWELL',vivid:'VIVIDXPERIENCE',whisper:'WHISPER FIELD',
-    anno:'ANNO',colab:'COLAB',gyn:'GYN RESEARCH',
-    chunks:'CHUNKS',portfolio:'PORTFOLIO',investment:'INVESTMENT'
+    anno:'ANNO',colab:'COLAB',gyn:'GYN RADAR',
+    chunks:'CHUNKS',portfolio:'PORTFOLIO'
   };
   // A shadow is inset below the perimeter, so it follows the diorama through
   // a full turn and doesn't draw a grey outline around the objects above.
   function bed(T,w,d){
-    const map=document.createElement('canvas');map.width=768;map.height=448;
+    const map=makeCanvas();map.width=768;map.height=448;
     const c=map.getContext('2d'),W=w+2.72,D=d+2.48;
     c.scale(map.width/W,map.height/D);
     c.shadowOffsetX=2*map.width;
@@ -323,7 +323,7 @@ window.MiniKit=(()=>{
     badge(width+.053,.327,.065,rubber,z-.026);
     badge(width,.294,.05,satin,z+.021);
     // Screen-print the name and stamp the enamel square.
-    const label=document.createElement('canvas');label.height=112;label.width=Math.round(width*400);
+    const label=makeCanvas();label.height=112;label.width=Math.round(width*400);
     const c=label.getContext('2d');c.scale(400,400);c.translate(width/2,.14);c.textBaseline='middle';
     c.scale(.001,.001);c.font='680 143px "Inter Tight",Arial,sans-serif';c.letterSpacing='13px';
     c.fillStyle='#24231f';c.textAlign='center';c.fillText(name,76,5,1000*(width-.726));
@@ -363,7 +363,7 @@ window.MiniKit=(()=>{
       return mesh(p,m,new T.TubeGeometry(c,n,r,k,closed));
     }
     function texture(w,h,draw){
-      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const c=makeCanvas();c.width=w;c.height=h;
       draw(c.getContext('2d'),w,h);const map=new T.CanvasTexture(c);
       map.colorSpace=T.SRGBColorSpace; map.anisotropy=4;return map;
     }
@@ -483,40 +483,69 @@ window.MiniKit=(()=>{
     view();
     return {scene,stage,camera,plinth,view,compose,orbitCenter,...tools,lights:{hemi,key,rim,fill}};
   }
-  const root=new URL('../',document.currentScript.src || location.href);
+  const root=new URL('../',globalThis.document?.currentScript?.src || globalThis.AYSceneRoot || self.location.href);
+  function makeCanvas(){return globalThis.document?document.createElement('canvas'):new OffscreenCanvas(1,1)}
   const revisions={
-    'scenes/colab.js':'d9e9816b7f',
-    'scenes/gyn.js':'c141d6985a',
-    'scenes/chunks.js':'b14f36d975',
-    'scenes/portfolio.js':'f4c229e739',
-    'scenes/anno.js':'7c62d11d84',
-    'scenes/vivid.js':'eb08fa8358',
-    'scenes/whisper.js':'c5ea767dc7',
-    'scenes/lightwell.js':'517e291d45',
-    'scenes/investment.js':'2d6224cf5d',
+    'motion/details/anno-band.webp':'88db9cc431',
+    'motion/details/anno-tray.webp':'cb026cbce2',
+    'motion/details/chunks-recall.webp':'1e427201db',
+    'motion/details/chunks-reveal.webp':'f2832057d2',
+    'motion/details/colab-lecture.webp':'7c92a1dcbb',
+    'motion/details/colab-team.webp':'c2a5f7fb40',
+    'motion/details/gyn-brief.webp':'10a9cce322',
+    'motion/details/gyn-grades.webp':'ad66026fb4',
+    'motion/details/portfolio-knight.webp':'786cec86a6',
+    'motion/details/portfolio-timeline.webp':'946ee08d7d',
+    'motion/details/vivid-bridge.webp':'5aa0b01f01',
+    'motion/details/vivid-sails.webp':'fe05922d1a',
+    'motion/details/whisper-bloom.webp':'7e223ff9a7',
+    'motion/details/whisper-grass.webp':'a37c2a3168',
+    'scenes/colab.js':'28394a7779',
+    'scenes/gyn.js':'b2da87c75d',
+    'scenes/chunks.js':'5323fd6b7b',
+    'scenes/portfolio.js':'20b25b0f7b',
+    'scenes/anno.js':'fdd58149f3',
+    'scenes/vivid.js':'184d43bd7f',
+    'scenes/whisper.js':'359a1cbc7b',
+    'scenes/lightwell.js':'3a82eaa814',
     'fly-through/assets/oriel.js':'043851fc8b',
     'model/ANNO.glb':'9bc9fb62a3',
     'model/ANNO.glb.gz':'2880e35018',
     'model/Vivid.glb':'72aef67a0d',
     'model/Vivid.glb.gz':'786a283d1b',
     'Assets/mini/colab.webp':'4fcb07b42a',
-    'Assets/mini/gyn.webp':'fa927207e6',
+    'Assets/mini/gyn.webp':'0ed18d58cb',
     'Assets/mini/chunks.webp':'9bc3789ade',
-    'Assets/mini/portfolio.webp':'0b335bcb0c',
+    'Assets/mini/portfolio.webp':'5e4b6767f3',
     'Assets/mini/anno.webp':'0bcb661fcb',
     'Assets/mini/vivid.webp':'f205f58283',
     'Assets/mini/whisper.webp':'7253e206cd',
     'Assets/mini/lightwell.webp':'4a66484e76',
-    'Assets/mini/investment.webp':'aa88e4d32b',
     'Assets/mini/thumb/colab.webp':'1dd82dcba7',
-    'Assets/mini/thumb/gyn.webp':'f07ad3f672',
+    'Assets/mini/thumb/gyn.webp':'fa56865820',
     'Assets/mini/thumb/chunks.webp':'779707c4e9',
-    'Assets/mini/thumb/portfolio.webp':'f44d09495d',
+    'Assets/mini/thumb/portfolio.webp':'b6ec9df9e7',
     'Assets/mini/thumb/anno.webp':'f5c9c819e9',
     'Assets/mini/thumb/vivid.webp':'906f73dbfd',
     'Assets/mini/thumb/whisper.webp':'e072524382',
     'Assets/mini/thumb/lightwell.webp':'f462832b43',
-    'Assets/mini/thumb/investment.webp':'b06c61c6f9'
+    'motion/letterforms.js':'f4ce30f5ff',
+    'motion/reel/anno.mp4':'e1f94b39ff',
+    'motion/reel/anno.webp':'4b90af791c',
+    'motion/reel/chunks.mp4':'b47fe0ebb9',
+    'motion/reel/chunks.webp':'ed02a8a9fb',
+    'motion/reel/colab.mp4':'b5367b6c2f',
+    'motion/reel/colab.webp':'503f41058e',
+    'motion/reel/gyn.mp4':'fcfee6eaaa',
+    'motion/reel/gyn.webp':'891fa3e0e2',
+    'motion/reel/lightwell.mp4':'caa56facc2',
+    'motion/reel/lightwell.webp':'f3bbfd6095',
+    'motion/reel/portfolio.mp4':'5fb73bb9ad',
+    'motion/reel/portfolio.webp':'f404c2adab',
+    'motion/reel/vivid.mp4':'253d8e7404',
+    'motion/reel/vivid.webp':'85eac4bf99',
+    'motion/reel/whisper.mp4':'6cf9f1024c',
+    'motion/reel/whisper.webp':'3ec393cec7'
   };
   const asset=path=>{
     const embedded=window.StudioAssets?.[path];
@@ -527,10 +556,14 @@ window.MiniKit=(()=>{
   };
   // Both paths deliver the same GLB after decompression.
   // A small static host need not know how to compress GLB responses.
+  // A case can use the same source in its opening and the independent inspector.
+  // Re-parse cached bytes so animations and materials remain isolated.
+  const projectModels=new Map();
   async function loadModel(T,name){
     const loader=new T.GLTFLoader();
     const path='model/'+name+'.glb';
-    if(location.protocol!=='file:'&&typeof DecompressionStream==='function'){
+    if(projectModels.has(name))return loader.parseAsync(projectModels.get(name).slice(0),'');
+    if(!window.StudioAssets?.[path]&&location.protocol!=='file:'&&typeof DecompressionStream==='function'){
       try{
         const response=await fetch(asset(path+'.gz'));
         if(!response.ok)throw new Error('Model archive unavailable');
@@ -539,12 +572,14 @@ window.MiniKit=(()=>{
         const payload=new Uint8Array(bytes)[0]===0x1f
           ?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
           :bytes;
-        return await loader.parseAsync(payload,'');
+        const model=await loader.parseAsync(payload,'');
+        if(globalThis.document?.documentElement.classList.contains('wide-project'))projectModels.set(name,payload);
+        return model;
       }catch{
         // A blocked, corrupt or unsupported archive can use the original file.
       }
     }
     return loader.loadAsync(asset(path));
   }
-  return {studio,parts,tintBatch,room,asset,loadModel,configure,prepare,pedestal,surface,slab,palette};
+  return {studio,parts,makeCanvas,tintBatch,room,asset,loadModel,configure,prepare,pedestal,surface,slab,palette};
 })();

@@ -7,15 +7,6 @@ body.case .exhibit[data-loading] #study-actions[hidden]{display:flex!important;v
 .case .ask-aiden{background:none;border:none;gap:7px;font-size:14px;min-height:44px;padding:0}
 .case .ask-aiden:hover span,.case .ask-aiden[aria-expanded=true] span{text-decoration:underline;text-underline-offset:4px}
 .case .cs-chat-wrap{padding:0;inset:58px 20px auto auto;max-width:calc(100vw - 40px);width:415px;display:block;background:none;pointer-events:auto}
-.case #chat{border:1px solid #24231f42;border-radius:5px;box-shadow:0 16px 70px #25201a26,0 2px 5px #0001;overflow:hidden}
-.case #chat .chat-log{height:auto;transition:none}
-.case #chat .chat-top{align-items:center;justify-content:space-between;padding-left:16px}
-.case #chat .chat-top::before{content:"Ask AI Aiden";font-size:15px;font-weight:600}
-.case #chat .chat-msgs{max-height:min(325px,46dvh);padding-bottom:17px}
-.case #chat .chat-msgs:empty{display:none}
-.case #chat form{border-top:1px solid var(--soft)}
-.case #chat input{outline:none}
-.case #chat form:focus-within{background:var(--card)}
 .case .cs-hero:has(.exhibit:not([hidden])){padding-top:clamp(76px,7.6vw,112px);padding-bottom:0}
 .case .cs-tag{font-size:13px}
 .case .cs-cta{gap:18px;flex-wrap:wrap;margin-bottom:29px}

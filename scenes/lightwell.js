@@ -94,7 +94,7 @@ window.MiniProjects.lightwell=async function(T,Kit){
   }
   if(window.orielBinary&&window.DecompressionStream){
     const packed=Uint8Array.from(atob(window.orielBinary),c=>c.charCodeAt(0));
-    const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const stream=new Response(packed).body.pipeThrough(new DecompressionStream('gzip'));
     const model=await new T.GLTFLoader().parseAsync(await new Response(stream).arrayBuffer(),'');
     const finishes={'Graphite':graphite,'Obsidian':dark,'Satin champagne':polish,
       'Patinated brass':burnish,'Opal glass':opal};

@@ -8,7 +8,7 @@ P.mount('proto',root=>{
         <div class="wf-meadow" tabindex="0" role="group" aria-label="Move over the grass or use the arrow keys to move its light">
           <canvas width="460" height="320" aria-hidden="true"></canvas>
         </div>
-        <span>120 ms delay · 15 cm</span>
+        <span>120 ms delay</span>
       </section>
       <section>
         <h3>Flower canopy</h3>
@@ -16,7 +16,7 @@ P.mount('proto',root=>{
         <span class="wf-count" role="status"></span>
       </section>
     </div>
-    <div class="wf-hint"><p>Brush the grass. Tap a flower to add a visitor.</p><button type="button" class="soft">Reset</button></div>`;
+    <div class="wf-hint"><p>Move through the grass. Click a flower to add a visitor.</p><button type="button" class="soft">Reset</button></div>`;
   const $=s=>root.querySelector(s);
   const pad=$('.wf-meadow'),cv=$('canvas'),ctx=cv.getContext('2d'),plan=$('.wf-plan');
   const state=Studio.state.field={guests:[],touch:null};
@@ -42,7 +42,7 @@ P.mount('proto',root=>{
     btn.onclick=()=>{
       state.guests[i]=!state.guests[i];guests();
       if(Studio.action!=='night')Studio.show('bloom');
-      hint.textContent='Flowers open above each visitor. Tap again to remove one.';
+      hint.textContent='Flowers open above each visitor. Click again to remove one.';
     };
   }
   const trail=[],blades=[];
@@ -54,7 +54,7 @@ P.mount('proto',root=>{
   }
   function reset(){
     state.guests=controls.map((_,i)=>seeds.includes(i));guests();
-    hint.textContent='Brush the grass. Tap a flower to add a visitor.';
+    hint.textContent='Move through the grass. Click a flower to add a visitor.';
     trail.length=0;pointer=null;wasTouched=false;state.touch=null;prev=0;Studio.show('cube');field(performance.now());
   }
   $('.wf-hint button').onclick=reset;

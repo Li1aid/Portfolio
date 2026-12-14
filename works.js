@@ -1,5 +1,6 @@
 /* Only the active miniature uses WebGL. */
 (()=>{
+  if(document.documentElement.classList.contains('motion-site'))return;
   const cards=[...document.querySelectorAll('[data-work]')];
   let current,live,timer;
   const selected=()=>current&&({

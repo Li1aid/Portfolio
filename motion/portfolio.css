@@ -1,0 +1,101 @@
+[data-film=portfolio]{--field:#173bc7;--print:#fff8df;--travel:127svh;--action:#153dbe;--leaf:#efede7}
+[data-film=portfolio] .mx-stage{background:linear-gradient(#142eac,#2c54d5 27%,#5e82ed 47%,#a4bcef 63%,#edd4b3 75%);--c1:#2247c9;--c2:#df4129;--c3:#f2c12e;cursor:crosshair}
+.tape-land,.tape-level{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.tape-hero{position:absolute;bottom:19.3%;left:0;will-change:transform}
+.tape-hero canvas{height:min(16.8vw,22.8svh);width:auto;display:block;image-rendering:pixelated}
+.tape-heading{position:absolute;inset:14.15% 0 auto;width:min(87vw,148svh);margin:auto;transform-origin:50% 35%}
+.tape-heading svg{display:block;width:100%;height:auto;overflow:visible}
+.tape-heading g{transform-box:fill-box;transform-origin:50% 100%;animation:tm-block .66s cubic-bezier(.22,1.34,.31,1) backwards;animation-delay:calc(.05s + .035s * var(--k))}
+@keyframes tm-block{0%{scale:.64;translate:0 -78%;opacity:0}90%{scale:1.04 1.02;opacity:1}100%{scale:1;translate:none}}
+.tape-name{position:absolute;left:7%;width:86%;top:38.8%;transform:translateY(-50%);opacity:clamp(0,(var(--mx-progress) - .34) * 4,1);background:#ffcb2f;clip-path:inset(0 clamp(0%,(.90 - var(--mx-progress)) * 176%,100%) 0 0)}
+.tape-name svg{width:100%;display:block;overflow:visible;stroke:#111832;stroke-width:1.51;fill:#111832;stroke-linejoin:round}
+.tape-ticks{position:absolute;inset:80.6% 0 0;background:#0a1942;border-top:4px solid #fff5d7;pointer-events:none}
+.tape-ticks::before,.tape-ticks::after{content:'';position:absolute;left:0;right:0;top:0;height:1.69svh;background:repeating-linear-gradient(to right,#fffaeea8 0 2px,transparent 2px 1.25vw)}
+.tape-ticks::after{height:3.12svh;background:repeating-linear-gradient(to right,#fffaee 0 2px,transparent 2px 6.25vw)}
+.tape-pin{position:absolute;left:0;top:-.15em;background:#ffca29;width:clamp(20px,1.64vw,37px);height:clamp(22px,3.41svh,53px);z-index:1;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.case .tape-jump{cursor:pointer;color:inherit;gap:.6em;font-weight:580;border:0;padding:0 1.5em;background:none}
+.tape-jump svg{width:1.4em;height:auto;color:#ffcb30;transition:transform .25s}
+.tape-jump:hover svg{transform:translateY(-3px)}
+@media(max-aspect-ratio:13/10){.tape-heading{top:21%;width:93vw}.tape-hero canvas{height:20svh}}
+
+/* A pixel title, keyboard caps and a working frame deck carry the horizon
+   into the original site's motion studies. */
+body.case.has-story[data-film=portfolio]{--foot:#efede7;--foot-ink:#101832}
+.ts-edit{--c1:#2247c9;--c2:#df4129;--c3:#ffcb2d;--inset:3.35vw;--rail:#434e6c;--hair:#515c77;--frame:none;--paper:#efede7;--ink:#101832;--card:#fff8e7;--mute:#bcc8ed;--subtle:#2e3a5c;display:grid;align-items:center;min-height:100svh;padding:calc(var(--crown) + 3svh) var(--edge-x) 6svh;background:#101832;color:#fff8e7}
+.ts-edit .workbench{scroll-margin-top:var(--crown)}
+.ts-edit .bench-heading{min-height:0;border:none;padding:0 0 min(4.35svh,3.2vw)}
+.ts-edit .ts-stamp{width:min(29.5vw,42svh);line-height:0;color:#ffcb2d;filter:drop-shadow(0 .38vw 0 #b94822)}
+.ts-edit .ts-stamp svg{width:100%;shape-rendering:crispEdges}
+.ts-edit .bench-tabs{display:flex;gap:.69em;font-size:var(--small)}
+.ts-edit .bench-tabs button,.ts-edit .desk .ts-step button,.ts-edit .desk .ts-control .ts-action,.ts-rack .ts-project{font:545 1.08em/1.14 var(--display);padding:0 1.22em;min-height:2.9em;border:0;border-radius:4px;letter-spacing:-.017em;color:#101832;background:#fff8e7;box-shadow:0 .29em #918d84;transition:transform .32s var(--ease),background .32s,box-shadow .3s}
+.ts-edit .bench-tabs button::before{display:none}
+.ts-edit .bench-tabs button[aria-pressed=true]{background:#ffcb2d;box-shadow:0 .17em #b77f0e;transform:translateY(.12em)}
+.ts-edit .bench-tabs button:not([aria-pressed=true]):hover,.ts-edit .desk .ts-step button:enabled:hover,.ts-rack .ts-project:hover{color:#101832;background:#ffdb61;transform:translateY(-.12em);box-shadow:0 .41em #bd7b07}
+.ts-edit .workbench .desk{display:grid;align-content:center;padding:0;margin:0;min-height:65svh;--accent:#ffcb2d;--thumb:#ffcb2d;font-size:var(--small);color:#fff8e7}
+.ts-edit .workbench .desk[hidden]{display:none}
+.ts-edit .ts-monitor{grid-template-columns:minmax(0,3.3fr) minmax(207px,1fr)}
+.ts-edit .ts-screen{min-height:0;height:min(35vw,54.3svh);aspect-ratio:auto}
+.ts-edit .ts-instruments>span{font-size:var(--small)}
+.ts-edit .ts-instruments h3{display:flex;align-items:baseline;color:#ffcb2d;font-weight:535;line-height:1.05;min-height:2.11em;font-size:clamp(24px,min(3vw,4.44svh),78px);letter-spacing:-.04em;margin:.21em 0 .38em}
+.ts-edit .ts-instruments dl div{font-size:var(--small);min-height:min(3.2vw,5.1svh)}
+.ts-edit .ts-instruments dd,.ts-edit .ts-control .ts-counter,.ts-edit .ts-waterfall span{font:480 1em/1.4 "SFMono-Regular",Consolas,"Liberation Mono",monospace;color:#fff8e7}
+.ts-edit .ts-step{gap:.84em;margin-top:1.65vw}
+.ts-edit .desk .ts-step button{min-height:1.91em;font-size:1.44em;padding:0;box-shadow:0 .18em #918d84}
+.ts-edit .desk .ts-step button:enabled:hover{box-shadow:0 .28em #bd7b07}
+.ts-edit .ts-control{gap:1.55em;margin-top:min(4.12svh,3vw)}
+.ts-edit .ts-control .ts-counter{width:6em}
+.ts-edit .desk .ts-control .ts-action{background:#ffcb2d;box-shadow:0 .27em #b47303;min-width:6em}
+.ts-edit .desk .ts-control .ts-action:hover{background:#ffdb65;transform:translateY(-.08em);box-shadow:0 .35em #b47303}
+.ts-edit .ts-scene{height:min(27vw,37.3svh);--ink:#141414}
+.ts-edit .ts-frames{gap:1vw;margin-top:4svh}
+.ts-edit .ts-frames button{border:none;border-radius:0;background:#efede7;box-shadow:none;font-size:max(13px,.98vw);padding:.48em}
+.ts-edit .ts-frames button:is(:hover,[aria-current=true]){background:#ffcb2d;box-shadow:0 5px #b94822}
+.ts-edit .ts-frames button svg{max-height:10svh}
+.ts-edit .ts-word{padding:min(4vw,6.5svh) 6%;background:#ffcb2d}
+.ts-edit .ts-waterfall{gap:.4em;margin-top:3.2svh}
+.ts-edit .ts-waterfall span{font-size:.9em}
+.ts-edit .ts-waterfall b{background:#4e5977}
+.ts-edit .ts-waterfall i{height:1.4svh}
+.ts-edit .ts-waterfall em{background:linear-gradient(to right,#ffcb2d 0 62%,#fc5d38 62%)}
+.ts-tape{display:grid;align-items:center;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:3.15vw;min-height:100svh;padding:calc(var(--crown) + 3.5svh) var(--edge-x) 8svh var(--space);color:#fff8e7;background:radial-gradient(ellipse at 34% 48%,#4568ed,transparent 64%),#2744cc}
+.ts-tape .exhibit{--view-ar:auto;--view-h:min(47vw,71svh)}
+.ts-tape h2{font-size:clamp(36px,4.44vw,116px);line-height:1;letter-spacing:-.054em;color:inherit;font-weight:545}
+.ts-takes{display:grid;grid-template-columns:1fr 1fr;gap:1.85vw 1.3vw;margin:2.55vw 0}
+.ts-rack .ts-cell{display:block;background:transparent;border:0;color:inherit;padding:0;text-align:left;text-decoration:none}
+.ts-rack .ts-cell span{display:flex;align-items:center;gap:.57em;font:485 var(--small)/1 var(--display);padding-top:.78em}
+.ts-rack .ts-cell span:before{content:'';width:.62em;aspect-ratio:1;box-shadow:inset 0 0 0 1px currentColor}
+.ts-rack .ts-cell img{width:100%;height:auto;display:block;aspect-ratio:16/9;transition:box-shadow .27s,transform .45s var(--ease);box-shadow:0 8px 15px #0d226949}
+.ts-rack .ts-cell:hover img{transform:translateY(-.43em)}
+.ts-rack .ts-cell[aria-pressed=true] img{box-shadow:0 0 0 3px #ffcb2d}
+.ts-rack .ts-cell[aria-pressed=true] span:before{background:#ffcb2d;box-shadow:none}
+.ts-rack .ts-project{font-size:var(--small);font-weight:560}
+.ts-land{background:#efede7;overflow:clip;width:100%;display:flex;justify-content:center}
+.ts-land img{display:block;width:116%;height:auto;max-width:none;flex:none;image-rendering:pixelated}
+body:has(.ts-projector[open]){overflow:hidden}
+.ts-projector{margin:auto;padding:0;width:min(88vw,141svh);height:auto;max-width:none;max-height:none;background:#101832;border:none;color:white}
+.ts-projector::backdrop{background:#060d24ed;backdrop-filter:blur(6px)}
+.ts-projector .ts-film-stage img{display:block;width:100%;height:auto}
+.ts-remote{display:flex;align-items:center;justify-content:center;gap:1em;position:relative;font-size:clamp(14px,1.23vw,26px);padding:.52em 0}
+.ts-remote button{background:transparent;color:inherit;border:none;font:inherit;padding:.73em 1em}
+.ts-remote button:hover{color:#ffcb2d}
+.ts-remote b{min-width:6em;text-align:center;font-weight:500}
+.ts-remote .ts-close{position:absolute;right:.5em}
+@media(max-width:1080px){
+ .ts-edit,.ts-tape{padding-inline:var(--space)}
+ .ts-edit .ts-instruments dd{font-size:13px}
+ .ts-tape{grid-template-columns:1.4fr 1fr}
+}
+@media(max-width:810px){
+ .ts-edit .bench-heading,.ts-edit .bench-tabs{flex-wrap:wrap;gap:1.2em}
+ .ts-edit .ts-monitor,.ts-tape{grid-template-columns:1fr}
+ .ts-edit .ts-screen{height:46vw}
+ .ts-edit .ts-frames{grid-template-columns:repeat(4,1fr)}
+ .ts-tape .exhibit{--view-h:65vw}
+}
+
+.ts-edit .ts-stamp svg{overflow:visible}
+.ts-edit .ts-stamp path{transform-box:fill-box;translate:0 calc(var(--entry,0) * var(--drop) * 31%)}
+.ts-edit .ts-monitor{translate:0 calc(9svh * var(--entry,0))}
+.ts-tape .ts-rack{translate:0 calc(15svh * var(--entry,0))}
+@keyframes ts-refresh{from{clip-path:inset(47% 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:no-preference){.ts-edit .desk:not([hidden]) :is(.ts-scene,.ts-word,.ts-screen){animation:ts-refresh .43s var(--ease) backwards}}
