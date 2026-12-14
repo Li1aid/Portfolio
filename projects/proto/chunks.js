@@ -27,18 +27,26 @@
   [['run into', '偶遇', 'I ran into my old tutor at the station.'], ['sort it out', '把事情解决', 'Leave it with me, I’ll sort it out.'], ['on second thought', '转念一想', 'On second thought, let’s walk.'], ['give it a go', '试一试', 'I’ve never surfed, but I’ll give it a go.'],
    ['catch up', '叙旧', 'Let’s catch up over coffee.'], ['wrap up', '收尾', 'We should wrap up by five.'], ['bear with me', '稍等我一下', 'Bear with me while I find the file.'], ['a heads-up', '提前说一声', 'Thanks for the heads-up.']
   ].forEach(function (c, i) { add(c[0], c[1], c[2], '', now - (5 + i * 0.3) * DAY); });
-  // Visitors can go straight from the opening cards to the review stack.
-  if(document.documentElement.classList.contains('wide-project')){
-    add('no worries','没关系','No worries, we can do it tomorrow.','',now-8*DAY);
-    add('take your time','慢慢来','Take your time. I’ll wait.','',now-9*DAY);
-  }
   var S = [
     ['我今天实在不想做饭，咱们点外卖吧。', 'I really don’t feel like cooking today. Let’s just order in.', [['don’t feel like doing', '不想做…', 'I don’t feel like going out tonight.'], ['order in', '点外卖', 'We ordered in and watched a film.']]],
     ['这件事我们改天再聊吧，我得先走了。', 'Let’s pick this up another day. I’ve got to run.', [['pick this up', '回头接着聊', 'Can we pick this up after lunch?'], ['another day', '改天', 'Let’s do it another day.'], ['I’ve got to run', '我得先走了', 'Sorry, I’ve got to run.']]],
     ['我本来想早点到的，结果路上堵得要命。', 'I meant to get here early, but the traffic was a nightmare.', [['meant to', '本来想', 'I meant to call you yesterday.'], ['was a nightmare', '糟透了', 'Parking was a nightmare.']]],
-    ['别着急，慢慢来，我们时间很充裕。', 'No rush, take your time. We’ve got plenty of time.', [['no rush', '不着急', 'No rush, send it whenever.'], ['take your time', '慢慢来', 'Take your time, I’ll wait.'], ['plenty of', '很充裕', 'There’s plenty of room.']]]
+    ['别着急，慢慢来，我们时间很充裕。', 'No rush, take your time. We’ve got plenty of time.', [['no rush', '不着急', 'No rush. Send it when you’re ready.'], ['take your time', '慢慢来', 'Take your time. I’ll wait.'], ['plenty of', '很充裕', 'We have plenty of time to catch the train.']]]
   ];
 
+  // The desktop story follows one worked example, then skips ahead to
+  // its first review. It shares the app's scheduler with the small-screen demo.
+  Studio.state.printDeck=[...S[3][2],...deck.slice(0,8).map(c=>[c.en,c.zh,c.ex])];
+  if(document.documentElement.classList.contains('wide-project')){
+    const sample=S[3];
+    Studio.state.cards={sample,current:null,grade:null,last:null};
+    Studio.firstReviewDays=grade=>{
+      const fresh={state:0};
+      rate(fresh,grade,now);
+      return Math.round(fresh.iv);
+    };
+    return;
+  }
   P.mount('proto',root=>{
     const start=now;
     root.innerHTML=`
@@ -86,8 +94,6 @@
     const $=s=>root.querySelector(s),el=(s,t)=>$(s).textContent=t;
     let choice=0,revealed=false,cur=null,leaving=false,queue=[],history=[],index=0;
     const demo=Studio.state.cards={sample:S[0],current:null,grade:null,last:null};
-    // Public samples only. Reviews in the opening never change the learner’s queue.
-    Studio.state.printDeck=[...S[3][2],...deck.slice(0,8).map(c=>[c.en,c.zh,c.ex])];
     function capture(){
       demo.sample=S[choice];demo.grade=null;
       Studio.show('capture');Studio.paint();

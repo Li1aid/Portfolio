@@ -5,7 +5,7 @@
   if(!matchMedia('(min-width:701px)').matches)return;
   const html=document.documentElement;
   const colours={lightwell:'#261f19',vivid:'#06081e',whisper:'#fad8a7',anno:'#dfe6e9',
-    colab:'#ff6437',gyn:'#2440da',chunks:'#ffca37',portfolio:'#173bc7',paper:'#efede7'};
+    colab:'#ff6437',gyn:'#2440da',chunks:'#ffffff',portfolio:'#173bc7',paper:'#efede7'};
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const token='ay:cut',ease='cubic-bezier(.68,.015,.18,1)';
   let current=null,original=null,failsafe;
@@ -150,7 +150,9 @@
       else image.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:'+data.position;
       wrap.append(image);
     }
-    document.body.append(wrap);
+    // Chunks loads the transition in the head so the incoming frame is
+    // already visible while the rest of the document is being parsed.
+    (document.body||html).append(wrap);
     const start=performance.now();
     function reveal(){
       const stage=document.querySelector('.mx-stage');
@@ -163,7 +165,8 @@
       if(image)image.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:mini?'scale(1.31)':'scale(1.045)'}],props);
       setTimeout(()=>wrap.remove(),duration+45);
     }
-    requestAnimationFrame(reveal);
+    if(document.body)requestAnimationFrame(reveal);
+    else document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(reveal),{once:true});
     setTimeout(()=>wrap.remove(),2230);
     addEventListener('pagehide',()=>wrap.remove(),{once:true});
   }
@@ -174,38 +177,46 @@
   }
   window.AYRoute={open,film,keyFor,colours};
   if(html.classList.contains('motion-site')){receive('paper');return}
+  const item=keyFor(location.pathname);
+  if(!document.body){
+    receive(item);
+    document.addEventListener('DOMContentLoaded',navigation,{once:true});
+    return;
+  }
   if(!document.querySelector('.cs-hero,.mast'))return;
-  const item=document.querySelector('.cs-hero')?.dataset.study||'lightwell';
   receive(item);
-  const body=document.body;
-  const back=body.querySelector('.cs-back,.project-route a:first-child');
-  if(back){
-    back.href='../index.html#'+item;
-    if(back.classList.contains('cs-back'))back.lastChild.textContent=' Back to gallery';
-    else{
-      const text=back.querySelector('[data-zh]');
-      if(text){text.textContent='Back to gallery';text.dataset.zh='返回作品'}
-      const up=body.querySelector('.end-links a[href="#3d"]');
-      if(up){
-        const row=up.parentElement;
-        back.after(up);
-        row.hidden=true;
+  navigation();
+  function navigation(){
+    const body=document.body;
+    const back=body.querySelector('.cs-back,.project-route a:first-child');
+    if(back){
+      back.href='../index.html#'+item;
+      if(back.classList.contains('cs-back'))back.lastChild.textContent=' Back to gallery';
+      else{
+        const text=back.querySelector('[data-zh]');
+        if(text){text.textContent='Back to gallery';text.dataset.zh='返回作品'}
+        const up=body.querySelector('.end-links a[href="#3d"]');
+        if(up){
+          const row=up.parentElement;
+          back.after(up);
+          row.hidden=true;
+        }
       }
     }
-  }
-  for(const a of body.querySelectorAll('.cs-overview,.back[href="../works.html"],.end-links [href="../works.html"],#directory [href="../works.html"]')){
-    a.href='../index.html#index';
-  }
-  body.addEventListener('click',e=>{
-    if(e.defaultPrevented||e.altKey||e.shiftKey||e.metaKey||e.ctrlKey||e.button!==0||reduced.matches)return;
-    const a=e.target.closest('.cs-name,.cs-run a,.cs-next,.cs-big,.cs-overview,.cs-back,.mx-all,.wordmark,.back,.project-route a:not([href^="#"]),.end-links a[href^="../index.html#"]');
-    if(!a||a.target||a.hasAttribute('download')||a.hasAttribute('aria-current')||!a.href)return;
-    const key=a.pathname.endsWith('/index.html')&&!a.pathname.includes('/fly-through/')?'paper':keyFor(a.pathname);
-    if(!colours[key])return;
-    e.preventDefault();
-    if(key==='paper'&&a.hash==='#index'){
-      try{sessionStorage.setItem('ay:index-return',item)}catch{}
+    for(const a of body.querySelectorAll('.cs-overview,.back[href="../works.html"],.end-links [href="../works.html"],#directory [href="../works.html"]')){
+      a.href='../index.html#index';
     }
-    open(a,key,a.querySelector('img'));
-  });
+    body.addEventListener('click',e=>{
+      if(e.defaultPrevented||e.altKey||e.shiftKey||e.metaKey||e.ctrlKey||e.button!==0||reduced.matches)return;
+      const a=e.target.closest('.cs-name,.cs-run a,.cs-next,.cs-big,.cs-overview,.cs-back,.mx-all,.wordmark,.back,.project-route a:not([href^="#"]),.end-links a[href^="../index.html#"]');
+      if(!a||a.target||a.hasAttribute('download')||a.hasAttribute('aria-current')||!a.href)return;
+      const key=a.pathname.endsWith('/index.html')&&!a.pathname.includes('/fly-through/')?'paper':keyFor(a.pathname);
+      if(!colours[key])return;
+      e.preventDefault();
+      if(key==='paper'&&a.hash==='#index'){
+        try{sessionStorage.setItem('ay:index-return',item)}catch{}
+      }
+      open(a,key,a.querySelector('img'));
+    });
+  }
 })();
