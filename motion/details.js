@@ -1,5 +1,5 @@
-/* The project keeps its original opener and working prototype. On desktop
-   its own script composes the remaining chapters from these live elements. */
+/* The project keeps its original opener and working prototype.
+   Each project script composes the remaining chapters from these live elements. */
 if(document.documentElement.classList.contains('wide-project'))window.AYStory=compose=>{
   'use strict';
   const q=(selector,root=document)=>root.querySelector(selector);
@@ -84,6 +84,27 @@ if(document.documentElement.classList.contains('wide-project'))window.AYStory=co
   const next=q('.cs-big',end);
   next.setAttribute('aria-label','Next project, '+q('span',next).textContent);
   let frame=0,selected=-1;
+  // Keep the same chapter and, for a pinned scene, the same point in
+  // the film when the phone rotates. Browser chrome only changes height.
+  const handheld=document.documentElement.classList.contains('phone-site');
+  const stage=q('.mx-stage',intro);
+  const stops=[intro,...sessions.map(s=>s.node).filter(n=>!intro.contains(n)),links,end].reverse();
+  let width=innerWidth,place;
+  function preserve(rect){
+    const screen=stage.clientHeight;
+    const length=r=>r.height>screen*1.35?r.height-screen:r.height;
+    if(width!==innerWidth&&place){
+      const {node,at}=place,box=rect(node);
+      const target=scrollY+box.top+length(box)*at;
+      scrollTo({top:target,behavior:'instant'});
+      width=innerWidth;
+      return true;
+    }
+    const node=stops.find(n=>rect(n).top<=1)||intro;
+    const box=rect(node);
+    place={node,at:clamp(-box.top/Math.max(1,length(box)))};
+    return false;
+  }
   function draw(){
     frame=0;
     const h=innerHeight;
@@ -92,6 +113,7 @@ if(document.documentElement.classList.contains('wide-project'))window.AYStory=co
       if(!pos.has(node))pos.set(node,node.getBoundingClientRect());
       return pos.get(node);
     };
+    if(handheld&&preserve(rect))pos.clear();
     const rects=sessions.map(s=>rect(s.node));
     const boxes=updates.map(s=>rect(s.node));
     for(let j=0;j<rects.length;j++){

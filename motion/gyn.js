@@ -181,6 +181,7 @@ window.ProjectOpening?.(async ({stage,state,find,smooth,lerp,clamp,wake,PI,T,ren
   const selection=[],links=pages.map(({mesh})=>mesh);
   let opening=0,open=false,override=null,scrollRef=0,active=0,q=0,hover=-1,drag;
   let breadth=1,depth=1,vw=1,vh=1;
+  const handheld=document.documentElement.classList.contains('phone-site');
   const read=i=>brief.read(mod(i));
   function choose(i){
     active=round(i);
@@ -263,7 +264,7 @@ window.ProjectOpening?.(async ({stage,state,find,smooth,lerp,clamp,wake,PI,T,ren
     drag.time=now;drag.v=lerp(drag.v,delta,.54);drag.dist=dist;
     if(abs(dist)>4||drag.moved){
       drag.moved=true;hover=-1;canvas.classList.add('dragging');
-      q=drag.start+dist/(vh*.51);wake();
+      q=drag.start+dist/(handheld?min(vh*.51,vw*.53):vh*.51);wake();
     }
   };
   canvas.onpointerleave=()=>{hover=-1;wake()};
@@ -281,6 +282,7 @@ window.ProjectOpening?.(async ({stage,state,find,smooth,lerp,clamp,wake,PI,T,ren
     vw=s.w;vh=s.h;
     camera.aspect=vw/vh;camera.position.z=3.35;
     depth=max(1.45,1.18/camera.aspect,1.09*vh/max(vh*.589,vh-min(241,max(148,vh*.234))));
+    if(handheld&&vw<vh)depth=max(1.67,1.035/camera.aspect);
     breadth=depth*camera.aspect;
     camera.fov=Math.atan2(depth*.5,camera.position.z)*360/PI;
     camera.updateProjectionMatrix();
@@ -306,6 +308,7 @@ window.ProjectOpening?.(async ({stage,state,find,smooth,lerp,clamp,wake,PI,T,ren
       label.textContent=open?'All covers':'Morning brief';
     }
     menu.inert=opening<.65;
+    if(handheld&&opening<.01&&menu.scrollTop)menu.scrollTop=0;
     const spot=smooth(.36,.99,opening);
     stage.style.setProperty('--open',opening.toFixed(4));
     stage.style.setProperty('--spot',spot.toFixed(4));
@@ -317,7 +320,8 @@ window.ProjectOpening?.(async ({stage,state,find,smooth,lerp,clamp,wake,PI,T,ren
     const move=s.reduce?0:clamp((q-last)/max(.004,s.dt)*.086,-1,1);
     const f=opening,t=s.time,intro=1-s.enter;
     const mx=s.reduce?0:s.x,my=s.reduce?0:s.y;
-    const home=breadth*.259*f,drift=.009*sin(t*.95);
+    const home=breadth*(handheld?.66:.259)*f,drift=.009*sin(t*.95);
+    const rise=handheld&&vw<vh?depth*.044:0;
     const scale=min(1,breadth*.52);
     let moving=abs(opening-goal)>.0006||abs(q-active)>.00035;
     for(let i=0;i<N;i++){
@@ -340,7 +344,7 @@ window.ProjectOpening?.(async ({stage,state,find,smooth,lerp,clamp,wake,PI,T,ren
       const z=-d*.39-.11*d*d+.036*lift-.02*far;
       mesh.visible=ease>.002;
       if(!mesh.visible)continue;
-      mesh.position.set(x,lerp(y,.01-.021*d,f)-.074*intro+drift,z+.023*anim-intro*.46);
+      mesh.position.set(x,lerp(y,.01-.021*d,f)-.074*intro+drift+rise,z+.023*anim-intro*.46);
       mesh.rotation.set(-.061+.084*cos(t*.65+i)+.065*my+.27*intro,
         (-.102+.079*anim+.088*mx)*(1-f*.42)-.43*rel*(1-f)+.19*move+intro*.76,
         (.016-.115*rel*(1-f)-.015*cos(.8*t+i)+.018*mx)*(1-.44*f)+intro*.2,'YXZ');
@@ -359,7 +363,7 @@ window.ProjectOpening?.(async ({stage,state,find,smooth,lerp,clamp,wake,PI,T,ren
       pos.needsUpdate=true;mesh.geometry.computeVertexNormals();
     }
     shade.scale.set(4.9-2.4*f,1.06-.18*f,1);
-    shade.position.set(home*1.38,-.58-.06*intro-.023*cos(t*.8),-1.05);
+    shade.position.set(home*1.38,rise-.58-.06*intro-.023*cos(t*.8),-1.05);
     R.render(scene,camera);
     return moving;
   }};
@@ -368,6 +372,7 @@ window.ProjectOpening?.(async ({stage,state,find,smooth,lerp,clamp,wake,PI,T,ren
 
 window.AYStory?.(({el,q,all,panel,chapter,visit,watch,clamp,reduced})=>{
   const brief=Studio.state.brief,docs=brief.samples;
+  const handheld=document.documentElement.classList.contains('phone-site');
   const blue='#233fe2',ink='#141928',white='#fffef9';
   const arrow=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>`;
   const mark=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.58" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3h13v18L12 16.5 5.5 21Z"/></svg>`;
@@ -455,6 +460,12 @@ window.AYStory?.(({el,q,all,panel,chapter,visit,watch,clamp,reduced})=>{
   const shelfButton=el('a','gr-to-shelf',mark+'Saved papers');
   shelfButton.href='#saved';
   q('.mx-scroll').replaceWith(shelfButton);
+  if(handheld){
+    const jump=el('a','gr-fallback','Read summary'+arrow);
+    jump.href='#demo';
+    jump.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();brief.read(current)}};
+    shelfButton.after(jump);
+  }
   let current=0,chinese=false,turning;
   const favourites=new Set();
   const storageKey='ay-sample-collection-v1';
@@ -594,6 +605,13 @@ window.AYStory?.(({el,q,all,panel,chapter,visit,watch,clamp,reduced})=>{
   function flip(direction){
     const items=indices();if(items.length<2)return;
     turning?.remove();turning=null;
+    if(handheld){
+      const start=reader.getBoundingClientRect().top;
+      show(items[(items.indexOf(current)+direction+items.length)%items.length],direction);
+      if(!reduced.matches)book.animate([{opacity:.55,translate:direction*28+'px'},{opacity:1,translate:'0px'}],{duration:280,easing:'ease-out'});
+      if(start<-64)visit(reader);
+      return;
+    }
     const move=!reduced.matches&&book.clientWidth>0;
     const front=move&&leafCopy(direction>0?right:left);
     show(items[(items.indexOf(current)+direction+items.length)%items.length],direction);
@@ -608,6 +626,20 @@ window.AYStory?.(({el,q,all,panel,chapter,visit,watch,clamp,reduced})=>{
       };
   }
   nav.forEach((b,i)=>b.onclick=()=>flip(i?1:-1));
+  if(handheld){
+    let touch;
+    book.addEventListener('pointerdown',e=>{
+      if(e.pointerType!=='touch'||!e.isPrimary||e.target.closest('button'))return;
+      touch={id:e.pointerId,x:e.clientX,y:e.clientY};
+    });
+    book.addEventListener('pointercancel',()=>{touch=null});
+    book.addEventListener('pointerup',e=>{
+      if(touch?.id!==e.pointerId)return;
+      const dx=e.clientX-touch.x,dy=e.clientY-touch.y;
+      touch=null;
+      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.6)flip(dx<0?1:-1);
+    });
+  }
   reader.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();flip(e.key==='ArrowRight'?1:-1);

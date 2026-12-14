@@ -2,8 +2,15 @@
    modified clicks keep their normal behaviour. */
 (()=>{
   'use strict';
-  if(!matchMedia('(min-width:701px)').matches)return;
   const html=document.documentElement;
+  // A phone in landscape stays on the touch route, including browser Back.
+  const handheld=matchMedia('(max-width:700px), (pointer:coarse)');
+  html.classList.toggle('phone-site',handheld.matches);
+  handheld.addEventListener('change',e=>{
+    if(!matchMedia('(pointer:coarse)').matches&&document.querySelector('#kinetic,.case.has-story'))location.reload();
+    else html.classList.toggle('phone-site',e.matches);
+  });
+  if(handheld.matches)return;
   const host=window.frameElement?.matches('iframe[data-project]')?window.frameElement:null;
   const destination=host?parent.location:location;
   const colours={lightwell:'#261f19',vivid:'#06081e',whisper:'#fad8a7',anno:'#dfe6e9',

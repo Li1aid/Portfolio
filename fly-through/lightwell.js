@@ -6,6 +6,7 @@
   const film=$('#film'), track=$('#track'), screen=$('.screen'), plate=$('#plate');
   const intro=$('.intro'), playback=$('.screen-ui'), controls=$('.object-ui');
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  const handheld=document.documentElement.classList.contains('phone-site');
   const stacked=matchMedia('(max-aspect-ratio:1/1),(max-width:700px) and (min-height:501px)');
   const constrained=!!navigator.connection?.saveData;
   const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
@@ -49,10 +50,13 @@
     if(target.getAttribute(key)!==String(value))target.setAttribute(key,value);
   };
   function recalc(){
+    const rotating=handheld&&width&&width!==stage.clientWidth&&at<=end;
     width=stage.clientWidth;height=stage.clientHeight;
     if(!width||!height)return;
     fitLampLink();
     css(span,'--unit',height+'px');
+    // The walkthrough and lamp share one scroll track measured in screens.
+    if(rotating)goTo(at);
     const style=getComputedStyle(span),num=k=>Number(style.getPropertyValue('--'+k));
     focus=num('film');arrival=num('arrival');lampStart=num('lamp');parts=num('parts');end=num('end');
     screenH=Math.min(height*1.11,Math.max(height,width*9/16,0));
@@ -63,7 +67,7 @@
       const space=panel.offsetTop;
       css(stage,'--panel-top',space+'px');
       css(stage,'--hint-bottom',(height-space-$('.control-panel h2').offsetHeight+5)+'px');
-      const topGap=Math.min(98,Math.max(57,height*.079));
+      const topGap=handheld?$('.mast').offsetHeight:Math.min(98,Math.max(57,height*.079));
       frameH=Math.max(140,Math.min((space-topGap-38)/.81,width*1.56,height*.64));
       framingX=width*.49;
       framingY=(space-28+topGap)/2;
@@ -93,7 +97,7 @@
   }
   function redraw(){
     renderId=0;
-    if(!height)return;
+    if(!height||handheld&&stage.clientWidth!==width)return;
     at=Math.max(0,-span.getBoundingClientRect().top/height);
     const stills=at>end+.82,visible=at<end+1;
     $('.mast').classList.toggle('solid',at>end+.06);

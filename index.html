@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>Aiden Yang · Selected Work</title>
     <meta name="description" content="Interactive projects, 3D models and animation by Aiden Yang in Sydney.">
@@ -281,18 +281,12 @@ body{overflow-x:hidden}
 .timeline-monitor :is(#chat,#expand-model,#all-works,#explore,.cs-chat-wrap){display:none!important}
 .timeline-monitor #tl-name path{animation:none!important;stroke-dashoffset:0!important;fill-opacity:1!important}
 </style>
-<script>
-/* An older link to the embedded timeline should still open today's portfolio. */
-(() => {
-  const wide = matchMedia('(min-width:701px)');
-  if (wide.matches) document.documentElement.classList.add('motion-site');
-  wide.addEventListener('change', () => location.reload());
-})();
-</script>
-<link rel="preload" href="vendor/three.min.js" as="script" media="(min-width:701px)">
-<link rel="preload" href="motion/letterforms.js?v=f4ce30f5ff" as="script" media="(min-width:701px)">
-<link rel="stylesheet" href="motion/folio.css?v=4c26127fc8" media="(min-width:701px)">
-<link rel="stylesheet" href="motion/flow.css?v=bbf80221a9" media="(min-width:701px)">
+<script>document.documentElement.classList.add('motion-site')</script>
+<link rel="preload" href="vendor/three.min.js" as="script">
+<link rel="preload" href="motion/letterforms.js?v=f4ce30f5ff" as="script">
+<link rel="stylesheet" href="motion/folio.css?v=4c26127fc8">
+<link rel="stylesheet" href="motion/flow.css?v=bbf80221a9">
+<link rel="stylesheet" href="motion/phone.css?v=2723225008">
 </head>
 <body>
 <div id="tl-root" style="--c1: #2247C9; --c2: #D9412C; --c3: #F2C12E; position: relative; height: 100vh; min-height: 560px; overflow: hidden; background: #EFEDE7; color: #141414; font-family: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif">
@@ -437,14 +431,15 @@ body{overflow-x:hidden}
 <script src="scenes/kit.js?v=ae3ab01762"></script>
 <script src="gallery.js?v=8e24cdf6ae"></script>
 <script src="viewer.js"></script>
-<script src="motion/travel.js?v=40a0372b21" defer></script>
+<script src="motion/travel.js?v=8bfb580d1e" defer></script>
 <script src="motion/outline.js?v=c7cc9b7447" defer></script>
-<script src="motion/press.js?v=7e6884231e" defer></script>
+<script src="motion/press.js?v=19255b3f7d" defer></script>
 <script src="motion/way.js?v=d5295cf1c5" defer></script>
 <script src="motion/land.js?v=44bae674de" defer></script>
 <script src="motion/ribbon.js?v=29997f8a4e" defer></script>
 <script src="motion/flow.js?v=c0f9283ea9" defer></script>
-<script src="motion/shell.js?v=5f3a803f6f" defer></script>
+<script src="motion/phone.js?v=e7011f1517" defer></script>
+<script src="motion/shell.js?v=ab85fc6546" defer></script>
 <script src="miniatures.js?v=98a8949455"></script>
 <script>
 

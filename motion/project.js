@@ -20,6 +20,11 @@
   chooser.className='mx-chooser';
   chooser.innerHTML=`<a class="mx-all" href="../index.html#index"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 2h5v5H2zM11 2h5v5h-5zM2 11h5v5H2zM11 11h5v5h-5z"/></svg>All work</a>`;
   menu.before(chooser);chooser.append(menu);
+  const mobile=html.classList.contains('phone-site');
+  if(mobile){
+    q('.mx-all',chooser).href='../works.html#'+key;
+    q('.mx-all',chooser).setAttribute('aria-label','All work');
+  }
   for(const a of all('a',menu)){
     const span=q('span',a);
     if(span)span.textContent=a.getAttribute('aria-label');
@@ -86,7 +91,9 @@
   function reading(){
     const scroll=max(0,scrollY);
     const h=state.h;
-    const target=clamp(scroll/pin,0,1+h/pin);
+    // A short opener has no pinned travel. A few pixels of browser scroll
+    // on focus must not advance a touch demo to its last frame.
+    const target=mobile&&pin===1?0:clamp(scroll/pin,0,1+h/pin);
     const delta=target-state.scroll;
     state.scroll=state.reduce||abs(delta)<.0002?target:state.scroll+delta*(1-exp(-state.dt*16));
     state.amount=clamp(state.scroll);state.progress=smooth(0,1,state.amount);
@@ -174,9 +181,10 @@
   q('.mx-scroll').addEventListener('click',e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
     e.preventDefault();
-    const destination=q('[data-first-chapter]')||q('.workroom,.cs-hero.live');
+    const destination=(mobile&&q('#demo'))||q('[data-first-chapter]')||q('.workroom,.cs-hero.live');
     const y=section.offsetTop+section.offsetHeight;
-    window.scrollTo({top:y,behavior:reduced.matches?'instant':'smooth'});
+    if(mobile)destination.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+    else window.scrollTo({top:y,behavior:reduced.matches?'instant':'smooth'});
     destination.tabIndex=-1;destination.focus({preventScroll:true});
   });
   // The renderer for the prologue is independent of the model inspector.

@@ -5,6 +5,14 @@ window.ProjectOpening?.(({stage,state,find,smooth,clamp,lerp,PI,wake})=>{
   const words=Studio.state.printDeck;
   // Match the first three phrases and avoid touching cards of the same colour at the seam.
   const stocks=[0,1,2,0,1,2,0,1,0,2,1];
+  // A portrait screen has room for two small hands of cards, above and
+  // below the word. They still flip, react to a drag and deal the first three.
+  const hand=[
+    [-.303,-.291,-.105],[0,-.306,.066],[.303,-.283,-.109],
+    [.166,-.157,.094],[-.16,-.162,-.11],
+    [-.30,.124,.08],[0,.145,-.12],[.297,.119,.095],
+    [.298,.258,-.09],[0,.276,.074],[-.296,.251,-.102]
+  ];
   const symbols=[
     '<path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2m-14.2 0L19.1 4.9" stroke="currentColor" stroke-width="3.7"/>',
     '<path d="M0 12q0-4 4-4t4 4 4 4 4-4 4-4 4 4" fill="none" stroke="currentColor" stroke-width="4.5"/>',
@@ -60,10 +68,12 @@ window.ProjectOpening?.(({stage,state,find,smooth,clamp,lerp,PI,wake})=>{
     drag=null;stage.classList.remove('holding');wake();
   });
   const heading=find('.word-sun');
-  let arrangement=false,clockOffset=0,landing=0;
+  let arrangement=false,clockOffset=0,landing=0,spaceW,spaceH;
   // The six-second film was recorded after the 1.61s entrance. Track its
   // clock during the overlap, including whichever face is turned forward.
-  return {continuous:true,draw(s){
+  return {continuous:true,fit(){
+    spaceW=rail.clientWidth;spaceH=rail.clientHeight;
+  },draw(s){
     const clip=window.AYRoute?.previewTime?.();
     if(clip!=null){
       clockOffset=1.61+clip-s.time;
@@ -89,6 +99,8 @@ window.ProjectOpening?.(({stage,state,find,smooth,clamp,lerp,PI,wake})=>{
       cardScale=lerp(1,.28*height/min(s.w*.169,s.h*.28),k);
       heading.style.scale=landing?lerp(1,.338*height/min(s.w*.1995,s.h*.338),k):'';
     }
+    const phone=document.documentElement.classList.contains('phone-site'),portrait=phone&&w<=h;
+    if(phone&&!portrait){w=spaceW;h=spaceH}
     const p=s.reduce?0:s.progress,t=s.time+clockOffset,group=smooth(.14,.91,p);
     const still=s.paused||s.reduce;
     const inside=!!touching||rail.matches(':focus-within');
@@ -114,16 +126,28 @@ window.ProjectOpening?.(({stage,state,find,smooth,clamp,lerp,PI,wake})=>{
       const drift=still?0:sin(t*1.14+4.217*i);
       const fly=1-smooth(.021*i,.71+.026*i,s.enter);
       const away=first?0:group;
-      const radiusX=.455+.13*away+.028*fly;
-      const radiusY=.29+.024*sin(2*a)**2+.39*away+.24*fly;
+      const radiusX=(phone?min(.402,.372+.014*w/h):.455)+.13*away+.028*fly;
+      const radiusY=(phone?.271:.29)+.024*sin(2*a)**2+.39*away+.24*fly;
       const px=side*radiusX+.006*drift-.011*s.x*depth;
       const py=-cos(a)*radiusY+.017*sin(a*2)+.008*drift-.008*s.y;
-      const x=w*lerp(px,(i-1)*.277*min(1,1.75*s.h/s.w),first?group:0);
-      const y=h*lerp(py,.163,first?group:0);
-      const scale=cardScale*lerp((.74+.23*depth+.027*drift)*(1-.5*fly),first?1.41:.62,group);
-      const tilt=(-.166*side+.142*cos(3*a)+drift*.061)*(1-group)+.025*group*(i-1);
-      const barrel=-.38*side+.14*s.x+.14*drift+fly*1.36;
-      const pitch=.39*cos(a)+.13*s.y+.12*drift;
+      let x=w*lerp(px,(i-1)*.277*min(1,1.75*s.h/s.w),first?group:0);
+      let y=h*lerp(py,.163,first?group:0);
+      let scale=cardScale*lerp((.74+.23*depth+.027*drift)*(1-.5*fly),first?1.41:.62,group);
+      let tilt=(-.166*side+.142*cos(3*a)+drift*.061)*(1-group)+.025*group*(i-1);
+      let barrel=-.38*side+.14*s.x+.14*drift+fly*1.36;
+      let pitch=.39*cos(a)+.13*s.y+.12*drift;
+      if(portrait){
+        const [cx,cy,turn]=hand[i];
+        const wave=sin(a*2+offset);
+        const row=cy<0?-1:1;
+        const bob=still?0:drift*.007;
+        x=w*lerp(cx+.009*wave+(i%2?1:-1)*fly*.27,(i-1)*.303,first?group:0);
+        y=h*lerp(cy+bob+row*(.123*fly+.32*away),.053,first?group:0);
+        scale=lerp(.99-.34*fly,first?1.052:.74,group);
+        tilt=lerp(turn+.055*wave,.059*(i-1),group);
+        barrel=.13*wave+.14*s.x+fly*1.3;
+        pitch=.07*drift+.11*s.y;
+      }
       const ry=(1-group)*barrel+PI*card.angle;
       // WebKit can flatten the two planes inside a perspective button. Cull
       // the reverse plane explicitly so a rotated glyph is never mirrored.
@@ -319,7 +343,7 @@ window.AYStory?.(({el,q,all,panel,chapter,watch,clamp,site,reduced})=>{
       vary(words[i],'paint',reduced?1:accent);
       vary(words[3+i],'paint',reduced?1:accent);
       const from=starts[i];
-      const x=(1-lift)*from.x+(i-1)*Math.min(width*.272,h*.413)*lift*(1-drop);
+      const x=(1-lift)*from.x+(i-1)*Math.min(width*(width<h?.304:.272),h*.413)*lift*(1-drop);
       // Let the letters clear the last baseline before the paper opens.
       const below=from.y+h*(.112-.16*ease(0,.21,t));
       const fromY=Math.max(below,h*(.22-.1*ease(.06,.26,t)));

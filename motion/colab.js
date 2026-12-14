@@ -62,7 +62,12 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
   casting(B,.976,0,paper);
   const bubbles=[[.393,.728,.058],[.557,.931,.048],[.3,.938,.026]].map(([x,y,r],i)=>mesh(title,new T.SphereGeometry(r,24,16),i===0?ink:gold,x,y,.028));
   // The positions below use the same units as the orthographic camera.
-  let w=16,h=10,grab=null,slot=0;
+  let w=16,h=10,grab=null,slot=0,portrait=false,framing=1;
+  const handheld=document.documentElement.classList.contains('phone-site');
+  if(handheld)find('.co-help').lastChild.data='Tap or drag us';
+  // Normalised camera coordinates keep the three animals away from the
+  // controls, regardless of which animal occupies a seat.
+  const seats=[[-.252,.232],[.232,-.046],[-.206,-.115]];
   const poses=[[-5.01,1.12,.854,.45,.25],[4.83,-1.69,1.48,-.27,-.15],[-3.54,-2.24,1.16,.44,.27]];
   const labels=[...stage.querySelectorAll('.co-labels span')];
   const toys=model.cast.map((src,i)=>{
@@ -120,7 +125,7 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
     return {x:w*((e.clientX-box.left)/box.width-.5),y:h*(.5-(e.clientY-box.top)/box.height)};
   }
   function pick(pt){
-    return toys.find(o=>Math.hypot(o.x-pt.x,o.y-pt.y)<o.r*.95);
+    return toys.find(o=>Math.hypot(o.x-pt.x,o.y-pt.y)<o.r*(handheld?framing*1.08:.95));
   }
   cv.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button)return;
@@ -165,11 +170,11 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
 
 
   function step(dt,p,still){
-    const framing=min(1,w/13.72);
+
     for(const [i,o] of toys.entries()){
       const picked=grab?.toy===o,j=(i+slot)%3,place=poses[j];
-      const tx=lerp(place[0]*framing,(j-1)*min(w*.26,4.5),p);
-      const ty=lerp(place[1]*framing,-.81,p);
+      const tx=portrait?lerp(w*seats[j][0],w*(j-1)*.311,p):lerp(place[0]*framing,(j-1)*min(w*.26,4.5),p);
+      const ty=portrait?lerp(h*seats[j][1],.26,p):lerp(place[1]*framing,-.81,p);
       const k=picked?310:101,drag=picked?25:15.3;
       const x=picked?grab.x-grab.dx:tx;
       const y=picked?grab.y-grab.dy:ty;
@@ -197,16 +202,19 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
   }
   return {continuous:true,fit(s){
     w=h*s.w/s.h;
+    portrait=handheld&&s.w<s.h;
+    framing=portrait?min(.95,w/9.6):min(1,w/13.72);
+    if(handheld)step(0,Number(open),true);
     cam.left=-w/2;cam.right=w/2;cam.top=h/2;cam.bottom=-h/2;cam.updateProjectionMatrix();
   },draw(s){
     const t=s.time,still=s.reduce||s.paused;
     offset=lerp(offset,Number(open),still?1:1-exp(-s.dt*5.85));
     const p=smooth(0,1,offset);
     stage.style.setProperty('--co-turn',p.toFixed(4));
-    const scale=min(w*.179,3.15),framing=min(1,w/13.72);
+    const scale=portrait?w*.203:min(w*.179,3.15);
     const drift=(i)=>still?0:sin(t*1.61+2.21*i);
     title.scale.setScalar(scale);
-    title.position.set(s.x*.117,.31+p*11,-.821);
+    title.position.set(s.x*(portrait?.052:.117),(portrait?.42:.31)+p*11,-.821);
     title.rotation.set(-.112+s.y*.085,s.x*.121,.117+s.x*.043);
     for(let i=0;i<characters.length;i++){
       const {o,y}=characters[i];
@@ -218,6 +226,7 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
       o.position.y=(i?.955:.736)+.067*drift(i*1.35);
       o.scale.setScalar(s.enter);
     }
+    if(portrait)framing=min(.95,w/9.6)*(1-.24*p);
     const dt=min(1/24,s.dt);
     for(let j=0;j<4;j++)step(dt/4,p,still);
     for(const [i,o] of toys.entries()){
@@ -228,7 +237,7 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
       const intro=1-smooth(.03+.137*i,.71+i*.138,s.enter);
       const jump=still?0:Math.min(1,Math.hypot(o.vx,o.vy)*.056);
       const amp=framing*o.scale*(1+.13*o.hot+.045*jump)*lerp(1,1.066,p);
-      g.position.set(o.x,o.y+drift(i)*.079+(i===2?-1:1)*9*intro,1.72+.08*(2-i)+.78*o.hot);
+      g.position.set(o.x,o.y+drift(i)*.079+(i===2?-1:1)*(handheld?1.45:9)*intro,1.72+.08*(2-i)+.78*o.hot);
       g.scale.setScalar(amp);
       g.rotation.set(.098+s.y*.13,lerp(o.yaw,(1-(i+slot)%3)*.48+.21,p)+s.x*.22,
         o.tilt*(1-p)+.04*drift(i)+lean*.7-.61*intro,'ZXY');
@@ -284,7 +293,7 @@ window.AYStory?.(({el,q,all,panel,chapter,watch,clamp,reduced,site})=>{
       <section class="cl-lesson cl-tutorial" tabindex="-1">
         <div class="cl-instruction">
           <h2>A tutor’s note</h2>
-          <p class="cl-feedback">“Tighten the <button data-word="k">kerning</button> in the title. Give it some <button data-word="n">negative space</button>. Try repeating a shape for <button data-word="r">rhythm</button> and vary the type size to show <button data-word="h">hierarchy</button>.”</p>
+          <p class="cl-feedback">“Tighten the <button data-word="k">kerning</button> in the title. Give it some <button data-word="n">negative space</button>&#8288;. Try repeating a shape for <button data-word="r">rhythm</button> and vary the type size to show <button data-word="h">hierarchy</button>&#8288;.”</p>
           <div class="cl-meaning" aria-live="polite"><h3></h3><p></p></div>
         </div>
       </section>

@@ -1,5 +1,4 @@
-/* Desktop stage and index. The mobile site, timeline and embedded editor keep their
-   own handlers. Project titles, links, order and renders come from the source HTML. */
+/* Both stages and the work index use the same project titles, links, order and renders. */
 (()=>{
   'use strict';
   const html=document.documentElement;
@@ -7,13 +6,14 @@
   const one=(q,el=document)=>el.querySelector(q);
   const all=(q,el=document)=>Array.from(el.querySelectorAll(q));
   const reduced=Gallery.reduced;
+  const phone=html.classList.contains('phone-site');
   const isGrid=!one('#tl-root');
   // Replay the opening on refresh. Direct links and browser Back still use
   // the project and exact scroll position saved by the horizontal gallery.
   if(history.state?.ayRestore){
     const {ayRestore,...saved}=history.state;
     history.replaceState(saved,'');
-  }else if(!isGrid&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
+  }else if(!phone&&!isGrid&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
     const {ayKey,ayPosition,ayHome,...state}=history.state||{};
     history.replaceState(state,'','#start');
   }
@@ -124,11 +124,13 @@
     reduced.addEventListener('change',fit);
     addEventListener('resize',()=>{if(!chat.hidden){fit();if(isGrid)set(tray.height)}});
   }
-  mountTray();
+  if(phone)AYPhone.chat(k,chat);
+  else mountTray();
   if(isGrid)els('.k-options').append(ask);
 
   if(!isGrid){
-    window.AYFlow({html,k,projects,ids,names,one,all,icon,els,stage,ask,chat,reduced,tray});
+    const flow=phone?AYPhone.home:AYFlow;
+    flow({html,k,projects,ids,names,one,all,icon,els,stage,ask,chat,reduced,tray});
     return;
   }
   const trays=all('.k-slot',k),cards=all('.k-card',k),targets=all('.k-object',k);
@@ -151,7 +153,7 @@
   Viewer.init({selected,update,restore(){
     const prev=active;clear();
     if(prev!=null){
-      one('.k-inspect',cards[prev]).focus({preventScroll:true});
+      one('.k-inspect',cards[prev]).focus({preventScroll:!phone});
     }
   }});
   function engage(i){
@@ -176,9 +178,9 @@
     const p=projects[i];
     const a=one('.k-jump',card);
     card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')engage(i)});
-    card.addEventListener('pointermove',()=>engage(i));
+    card.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')engage(i)});
     card.addEventListener('pointerleave',()=>leave(i));
-    a.addEventListener('focus',()=>engage(i));a.addEventListener('blur',()=>leave(i));
+    a.addEventListener('focus',()=>{if(!phone)engage(i)});a.addEventListener('blur',()=>leave(i));
     one('.k-inspect',card).onclick=()=>{Gallery.play(true);inspect(i)};
     for(const a of all('.k-jump',card))a.addEventListener('click',event=>{
       if(event.defaultPrevented||event.altKey||event.shiftKey||event.metaKey||event.ctrlKey||event.button!==0)return;
@@ -212,6 +214,7 @@
     try{if(which>=0&&sessionStorage.getItem('ay-view')==='index')switchLayout('index',false)}catch{}
     if(which>=0){
       const card=cards[which];card.classList.add('k-return');
+      if(phone)card.scrollIntoView({block:'nearest'});
       setTimeout(()=>card.classList.remove('k-return'),1650);
     }
     addEventListener('resize',update);
@@ -220,7 +223,7 @@
       if(e.defaultPrevented||Viewer.open||e.metaKey||e.ctrlKey||e.altKey||!chat.hidden)return;
       if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
       const n=cards.indexOf(document.activeElement.closest('.k-card')),a=e.key==='ArrowRight'?1:-1;
-      one('a',cards[n<0?(a===1?0:cards.length-1):(n+a+cards.length)%cards.length]).focus({preventScroll:true});
+      one('a',cards[n<0?(a===1?0:cards.length-1):(n+a+cards.length)%cards.length]).focus({preventScroll:!phone});
     });
     k.classList.add('k-lit');k.dataset.ready='true';
     return;

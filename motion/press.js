@@ -106,8 +106,8 @@ window.AYPress=function(node,redraw,reduced){
     if(on===active)return;
     active=on;tool.hidden=!on;stage.classList.toggle('f-touching',on);
   }
-  function point(e,down=false){
-    if(!e.isPrimary||e.pointerType==='touch'||reduced.matches)return;
+  function point(e,down=false,touch=false){
+    if(!e.isPrimary||(!touch&&e.pointerType==='touch')||reduced.matches)return;
     cursor={x:e.clientX,y:e.clientY};
     if(down)pressing=tap=true;
     tool.style.transform=`translate3d(${cursor.x}px,${cursor.y}px,0)`;

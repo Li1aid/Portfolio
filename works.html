@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://aidenyang.me/works.html">
 <meta name="description" content="Explore selected projects by Aiden Yang. Rotate each miniature or open the project to see it in use.">
 <title>Selected work · Aiden Yang</title>
@@ -10,15 +10,9 @@
 <link rel="stylesheet" href="miniatures.css?v=c7557945d3">
 <link rel="stylesheet" href="works.css?v=e10fc1204c">
 <link rel="stylesheet" href="chat.css?v=40dd1e8509">
-<script>
-/* An older link to the embedded timeline should still open today's portfolio. */
-(() => {
-  const wide = matchMedia('(min-width:701px)');
-  if (wide.matches) document.documentElement.classList.add('motion-site');
-  wide.addEventListener('change', () => location.reload());
-})();
-</script>
-<link rel="stylesheet" href="motion/folio.css?v=4c26127fc8" media="(min-width:701px)">
+<script>document.documentElement.classList.add('motion-site')</script>
+<link rel="stylesheet" href="motion/folio.css?v=4c26127fc8">
+<link rel="stylesheet" href="motion/phone.css?v=2723225008">
 </head>
 <body>
 <header class="works-head">
@@ -71,11 +65,12 @@
 <script src="scenes/kit.js?v=ae3ab01762"></script>
 <script src="gallery.js?v=8e24cdf6ae"></script>
 <script src="viewer.js"></script>
-<script src="motion/travel.js?v=40a0372b21" defer></script>
+<script src="motion/travel.js?v=8bfb580d1e" defer></script>
 <script src="motion/outline.js?v=c7cc9b7447" defer></script>
-<script src="motion/press.js?v=7e6884231e" defer></script>
+<script src="motion/press.js?v=19255b3f7d" defer></script>
 <script src="motion/way.js?v=d5295cf1c5" defer></script>
-<script src="motion/shell.js?v=5f3a803f6f" defer></script>
+<script src="motion/phone.js?v=e7011f1517" defer></script>
+<script src="motion/shell.js?v=ab85fc6546" defer></script>
 <script src="works.js?v=0af06fe426"></script>
 </body>
 </html>

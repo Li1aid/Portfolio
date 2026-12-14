@@ -1,12 +1,12 @@
 'use strict';
-// The mobile page keeps its inline demonstrations. On desktop a single
-// viewport carries the same artwork from the title into the monitor.
+// The case study carries the artwork from the title into the monitor.
+// Standalone embeds can still use the inline demonstrations.
 if(!window.AYStory){
   const find=s=>document.querySelector(s);
   AYStudies({score:find('.ts-score'),type:find('.ts-type'),field:find('.ts-cowboy'),model:find('.exhibit')});
 }else AYStory(({q,chapters,chapter,model,reduced})=>{
   const scene=q('.mx-opening'),stage=q('.mx-stage');
-  // The inline mobile demo is dormant while these deep links point into the film.
+  // Keep the inline sections dormant while these deep links point into the film.
   for(const n of q('.workbench').querySelectorAll('#type,#cowboy'))n.removeAttribute('id');
   const stops={demo:1.48,type:1.48,gallery:2.81,cowboy:4.94,model:6.54};
   const length=6.62;
@@ -217,6 +217,9 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
   const film=$('.pf-strip'),ctx=film.getContext('2d');
   const notes=$('.pf-notes'),line=$('.pf-line path'),dot=$('.pf-line circle'),copy=$('.pf-notes p');
   const controls=$('.pf-controls'),toggle=$('.pf-annotations');
+  const handheld=document.documentElement.classList.contains('phone-site');
+  let portrait=false;
+  if(handheld)toggle.setAttribute('aria-label','Annotations');
   const bar=$('.pf-time'),play=$('.pf-play'),slow=$('.pf-slow'),scrub=q('input',bar);
   const duration=AYOpening.duration;
   const range=$('.pf-scrub input'),projects=$('.pf-scrub');
@@ -262,14 +265,15 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
     if(node.style.visibility!==visibility)node.style.visibility=visibility;
   }
   function fit(s){
-    W=s.w;H=s.h;dpr=min(devicePixelRatio,2,2160/W);
+    W=s.w;H=s.h;portrait=handheld&&W<H;dpr=min(devicePixelRatio,2,2160/W);
     film.width=round(W*dpr);film.height=round(H*dpr);
     const bounds=mark.getBoundingClientRect();
     left=bounds.left;top=bounds.top+bounds.height/2;corner=mark.querySelector('svg').getBoundingClientRect().width;
     margin=max(W*.054,(W-H*1.79)/2);
     cap=min((W-2*margin)/press.widths[1],H*.218);
     margin=(W-cap*press.widths[1])*.5;
-    base=min(cap*5.22,W*.533);firstY=H*.515-cap*1.05;
+    base=portrait?W*.652:min(cap*5.22,W*.533);
+    firstY=H*(portrait?.56:.515)-cap*1.05;
     const view=$('#study-view');
     const widthModel=min(view.clientWidth*1.06,view.clientHeight*1.55,W-2);
     ratio=max(W,1.55*H)/max(1,widthModel);
@@ -309,7 +313,7 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
   function pointer(e){
     if(!interactive||reduced.matches)return;
     const b=type.getBoundingClientRect();
-    press.point({clientX:e.clientX-b.left,clientY:e.clientY-b.top,isPrimary:e.isPrimary,pointerType:e.pointerType},e.type==='pointerdown');
+    press.point({clientX:e.clientX-b.left,clientY:e.clientY-b.top,isPrimary:e.isPrimary,pointerType:e.pointerType},e.type==='pointerdown',handheld);
     if(e.type==='pointerdown')heldAt=performance.now();
     wake();
   }
@@ -318,7 +322,7 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
     if(!e.button){if(e.pointerType==='mouse')e.preventDefault();pointer(e)}
   });
   type.addEventListener('pointerleave',()=>{heldAt=0;touched=false;press.release(true);wake()});
-  addEventListener('pointerup',()=>{heldAt=0;press.release();wake()});
+  addEventListener('pointerup',e=>{heldAt=0;press.release(e.pointerType==='touch');wake()});
   addEventListener('pointercancel',()=>{heldAt=0;touched=false;press.release(true);wake()});
   addEventListener('keydown',e=>{
     if(interactive&&!Viewer.open&&!e.defaultPrevented&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&
@@ -372,10 +376,20 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
     annotated=true;show(notes,a);
     if(copy.textContent!==text)copy.textContent=text;
     notes.classList.toggle('place',place);
-    const [ex,ey]=point,tx=round(x),ty=round(y);
+    let [ex,ey]=point,tx=round(x),ty=round(y);
+    // On a tall canvas the annotation has a horizontal band of its own.
+    if(portrait){
+      tx=round(W*.09);ty=round(H*(place?.64:.21));
+      ex=clamp(ex,tx+10,W-tx-10);
+    }
     notes.style.color=place&&AYRibbon.dark?'#b4c6ff':blue;
     copy.style.transform='translate3d('+tx+'px,calc('+ty+'px - 50%),0)';
-    if(place){
+    if(portrait){
+      const tail=ty+min(H*.081,57);
+      const edge=place?ey-4:ey-7;
+      line.setAttribute('d','M'+ex+' '+edge+' V'+tail);
+      ey=edge;
+    }else if(place){
       // Keep the leader under the side preview and out of the project title.
       const tail=tx+W*.012;
       line.setAttribute('d','M'+ex+' '+ey+' L'+tail+' '+(ty+H*.078)+' V'+(ty+H*.049));
@@ -441,7 +455,7 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
     }
     if(u>1.085&&lead<.21){
       const text=inspect?'I bevelled the edges in Blender so they catch the light as the letter turns.':
-        touched&&playTime===1?'Hold a letter to turn it. The cursor follows its outline, including the hole in the O.':
+        touched&&playTime===1?(handheld?'Hold a letter to turn it.':'Hold a letter to turn it. The cursor follows its outline, including the hole in the O.'):
         playTime<.63?'I staggered the SVG paths by 64 ms so the letters overlap as they fill.':
         'The G in YANG fills in just as the last S in PRODUCTS lands.';
       const point=(touched||inspect)&&playTime===1?[margin+cap*7.02,firstY+cap*.03]:[margin+base*.95,py+base*.04];
@@ -482,11 +496,13 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
     }
     if(study<1){
       // Keep room for the callouts under the same three curved screens.
-      const panels=AYRibbon.arc({width:W,height:H*.696,index:pos,count:ids.length,
+      const projection=portrait?W*1.48:W;
+      const panels=AYRibbon.arc({width:projection,height:H*.696,index:pos,count:ids.length,
         seam:firstY+1.154*cap,lead,pan:pan*.18});
       const fade=1-rise(.04,.81,study);
       for(const [i,panel] of panels.entries()){
-        const {width:w,height:h,cx,focus,opacity,open,crop}=panel;
+        const {width:w,height:h,focus,opacity,open,crop}=panel;
+        const cx=panel.cx-(projection-W)/2;
         const cy=panel.cy+H*(.04*lead-.61*study),x=cx-w/2,a=fade*opacity;
         if(a<.002||x>W||x+w<0)continue;
         ctx.save();ctx.beginPath();
@@ -502,7 +518,7 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
         ctx.restore();
         const label=a*opening*rise(.46,.97,focus);
         if(label<.01)continue;
-        const font=min(W*.013,H*.022);
+        const font=handheld?min(22,max(15,W*.041)):min(W*.013,H*.022);
         ctx.globalAlpha=label;ctx.fillStyle=AYRibbon.dark?'#f5f4ee':'#151514';
         ctx.font='540 '+font+'px "Archivo Display","Inter Tight",sans-serif';
         ctx.letterSpacing=(-font*.025)+'px';
@@ -519,21 +535,23 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
     if(study>0){
       // Show every pose without a second diagram. Clicking one holds both
       // the enlarged drawing and its counterpart on the landscape below.
-      const unit=min(W*.093,H*.147),stride=unit*1.075;
-      const y=H*mix(.603,.413,study);
+      const columns=portrait?4:8;
+      const unit=portrait?min(W*.178,H*.118):min(W*.093,H*.147),stride=unit*1.075;
+      const y=H*mix(.603,portrait?.491:.413,study);
       ctx.imageSmoothingEnabled=false;
-      const left=(W-stride*8)/2;
+      const left=(W-stride*columns)/2;
       poses.style.setProperty('--left',left+'px');
       poses.style.setProperty('--stride',stride+'px');
       poses.style.setProperty('--row',y+'px');
       for(let i=0;i<8;i++){
-        const dx=left+stride*(i+.5),on=i===phase;
+        const dx=left+stride*(i%columns+.5),on=i===phase;
+        const cy=y+(portrait?(i<columns?-.69:.69)*stride:0);
         const a=rise(.10+i*.027,.744+i*.032,study);
-        const size=on?unit*1.17:unit*.86,dy=y+unit*(.84-a*.84)+(unit-size)*.48;
+        const size=on?unit*1.17:unit*.86,dy=cy+unit*(.84-a*.84)+(unit-size)*.48;
         ctx.globalAlpha=a;
         if(on){
           ctx.fillStyle='#ffcc34';
-          ctx.fillRect(round(dx-.482*stride),round(y-.618*unit),round(stride*.965),round(1.24*unit));
+          ctx.fillRect(round(dx-.482*stride),round(cy-.618*unit),round(stride*.965),round(1.24*unit));
         }
         ctx.globalAlpha=a*(on?1:.62);
         ctx.drawImage(frames[i],round(dx-size/2),round(dy-size/2),round(size),round(size));
@@ -547,7 +565,7 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
     ctx.save();
     ctx.translate(0,H*.27*(1-opening));
     ctx.imageSmoothingEnabled=false;
-    const pixelSize=min(W/456,H/422)*mix(1,1.83,study);
+    const pixelSize=portrait?min(W/320,H/485)*mix(.97,1.43,study):min(W/456,H/422)*mix(1,1.83,study);
     const landmark=way(ctx,{time:clock,W,H,q:pos,night,lead:opening,pan:study>.41?(walking?1:0):pan,
       tx:mouseX,motion:!s.reduce,scaleWidth:W,trackX:cursor,baseline,pixelSize,
       figureScale:.82,landmark:place.length>1?[place[1],place[2]]:null,
@@ -568,7 +586,7 @@ function folioCut({q,stage,model,reduced,wake,clamp,lerp:mix,smooth:rise}){
       note(place[0],pin,W*(right?.738:.078),H*.605,strength,true);
     }else if(study>.16){
       note('I drew the run on a 48 × 48 grid, with the arms four frames apart.',
-        [W*.543,H*.413-min(W*.093,H*.147)*.682],W*.61,H*.175,rise(.82,.982,study)*(1-rise(5.20,5.47,u)));
+        portrait?[W*.59,H*.491-min(W*.178,H*.118)*1.41]:[W*.543,H*.413-min(W*.093,H*.147)*.682],W*.61,H*.175,rise(.82,.982,study)*(1-rise(5.20,5.47,u)));
     }
   }
   function camera(t){
