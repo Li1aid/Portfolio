@@ -55,7 +55,7 @@ window.AYWorkshop=function({cards,ids,wake}){
     wake();
   }
   async function init(){
-    let src=MiniKit.asset('motion/live-scene.js?v=3ee593e855');
+    let src=MiniKit.asset('motion/live-scene.js?v=6bc5e5778b');
     if(file){
       await include('motion/local-render.js');
       const header='self.AYSceneRoot='+JSON.stringify(src)+';\n';

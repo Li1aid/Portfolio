@@ -1,6 +1,7 @@
 /* Desktop navigation and common reading rhythm. Every opening has its own stylesheet. */
 .wide-project{scrollbar-width:none;--mx-length:0}
 .wide-project::-webkit-scrollbar{display:none}
+.mx-arriving .mx-stage *{animation-play-state:paused!important}
 .wide-project body.case{--space:clamp(24px,3.8vw,120px);--nav-h:clamp(66px,9.35svh,104px);--gutter:clamp(32px,5.2vw,110px);--edge:clamp(18px,3.6svh,60px);--font:clamp(14px,min(1.16vw,2.1svh),21px);--ease:cubic-bezier(.18,.83,.18,1);--read-ink:#141414;--ink:#151515;--card:#fffcf8;--paper:var(--leaf,#efede7);--wash:color-mix(in srgb,var(--paper) 92%,transparent);color:var(--read-ink);background:var(--paper)}
 .wide-project .case .cs-head{padding:0 var(--space);height:var(--nav-h);font-size:var(--font);color:var(--print);font-weight:515;line-height:1.1;letter-spacing:-.008em;gap:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background-color .35s,color .35s,height .35s;animation:mx-nav .7s .09s var(--ease) backwards}
 .wide-project .cs-head::after{position:absolute;content:'';height:2px;left:0;right:0;bottom:0;transform:scaleX(var(--mx-length));transform-origin:left;background:var(--action,var(--lane));opacity:0;transition:opacity .35s;pointer-events:none}
@@ -34,14 +35,17 @@
 .mx-stage{position:sticky;top:0;height:100svh;isolation:isolate;overflow:hidden;background:var(--field);color:var(--print);font-size:var(--font);letter-spacing:-.008em;line-height:1.12;clip-path:inset(0 calc(3.8vw * var(--mx-exit)) 0 round calc(40px * var(--mx-exit)));user-select:none}
 .mx-stage :is(h1,h2,h3,p,figure){margin:0}
 .mx-stage .mx-view,.mx-stage .mx-cover{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
-.mx-stage .mx-cover{object-fit:cover;display:none}
-.mx-stage.flat .mx-cover,.mx-stage.waiting .mx-cover{display:block}
-.mx-stage:is(.flat,.waiting):not(:has(.vv-call,.wf-air)) .mx-cover{object-fit:contain}
-.mx-stage.waiting .mx-cover{animation:mx-rise .52s var(--ease) backwards}
+/* A slow load may already have a still on stage. Keep it behind the live
+   canvas until the first scene has faded in, including transparent models. */
+.mx-stage .mx-cover{object-fit:cover;visibility:hidden;opacity:0;transition:opacity .29s .22s,visibility 0s .52s}
+.mx-stage:is(.flat,.waiting) .mx-cover{visibility:visible;opacity:1;transition-delay:0s}
+.mx-stage:not(:has(.vv-call,.wf-air)) .mx-cover{object-fit:contain}
 .mx-stage.flat,.mx-stage.waiting{--mx-progress:0!important}
 .mx-opening:has(.mx-stage.flat){height:100svh}
 .mx-stage .mx-view{opacity:0;transition:opacity .48s}
 .mx-stage.playing .mx-view{opacity:1}
+/* While the live preview is on top, the first painted frame must be opaque. */
+.mx-match .mx-stage :is(.mx-view,.mx-cover){transition:none}
 .mx-dock{position:absolute;z-index:8;left:var(--space);right:var(--space);bottom:var(--edge);display:flex;align-items:center;justify-content:space-between;font-weight:520;pointer-events:none;animation:mx-nav .78s .28s var(--ease) backwards}
 /* Let the scene clear the fixed header without carrying its controls into it. */
 .mx-stage{--controls:clamp(0,calc((.52 - var(--mx-exit)) * 4),1)}

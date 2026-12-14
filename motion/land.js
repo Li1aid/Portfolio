@@ -32,8 +32,11 @@ window.AYLand=function(canvas,ids,wake,sky){
     if(W===w&&H===h&&dpr===ratio)return;
     W=w;H=h;dpr=ratio;
     for(const c of [ctx,art]){
-      c.canvas.width=round(W*dpr);c.canvas.height=round(H*dpr);
-      c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=false;
+      // Only the soft colour wash can be sampled at low resolution.
+      const scale=c===art?min(.375,dpr):dpr;
+      c.canvas.width=round(W*scale);c.canvas.height=round(H*scale);
+      c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
+      c.imageSmoothingEnabled=false;
     }
   }
   function glow(x,y,w,h,color,alpha){

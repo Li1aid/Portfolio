@@ -76,7 +76,7 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
     return {g,child,head:child.children[i===0?1:0],x,y,startX:x,startY:y,vx:0,vy:0,tilt,yaw,
       name:labels[i].textContent,r:scale*size.y*.47,scale,hot:0,flap:0};
   });
-  const paths=[['lecture','Grid lab'],['terms','Glossary'],['team','Team-up']];
+  const paths=[['lecture','Grid systems'],['terms','Glossary'],['team','Team-up']];
   const palette=find('.co-labels');
   const picker=document.createElement('button');
   picker.className='co-choose';picker.type='button';
@@ -93,10 +93,11 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
     palette.inert=!on;under=null;balloon.hidden=true;wake();
   }
   function visit(i){
-    const control=document.querySelector('[data-part="'+paths[i][0]+'"]');
-    control.click();
-    document.querySelector('#demo').scrollIntoView({behavior:state.reduce?'instant':'smooth',block:'start'});
-    control.focus({preventScroll:true});
+    const area=document.getElementById(paths[i][0]);
+    if(!area)return;
+    history.replaceState(history.state,'','#'+paths[i][0]);
+    area.scrollIntoView({behavior:state.reduce?'instant':'smooth',block:'start'});
+    area.focus({preventScroll:true});
   }
   function sync(){
     labels.forEach((label,i)=>{
@@ -242,45 +243,193 @@ window.ProjectOpening?.(({T,renderer,find,stage,model,wake,state,PI,clamp,lerp,s
   }};
 },{model:true});
 
-window.AYStory?.(({q,all,el,chapter,panel,tools,model,visit,site})=>{
-  const bone='#fff5e9',orange='#ff713e',ink='#281b16';
-  const classRoom=panel('co-class');
-  chapter(classRoom,'demo','Classroom',bone,ink);
-  classRoom.append(tools);
-  const desk=panel('co-table');
-  chapter(desk,'cast','Team up',orange,ink);
-  const aside=el('div','co-assembly',`<h2>Team up</h2>
-    <div class="co-roll"><p aria-live="polite"></p><button type="button">Team profile</button></div>
-    <div class="co-figures" role="group" aria-label="Choose up to three classmates"></div>`);
-  desk.append(model,aside);
-  const grid=q('.co-figures',aside),slots=q('.co-roll p',aside);
-  const team=q('[data-part=team]',tools);
-  q('.co-roll button',aside).onclick=()=>{
-    team.click();visit(classRoom);team.focus({preventScroll:true});
-  };
-  const roster=q('.co-options',tools),choices=all('button',roster);
-  const mates=choices.map(entry=>{
-    const name=q('b',entry).textContent;
-    const btn=el('button','co-mate');
-    const img=q('img',entry).cloneNode();
-    const label=el('b','',name);
-    btn.type='button';btn.title=entry.title;
-    btn.setAttribute('aria-description',entry.title);
-    btn.append(img,label);
-    btn.onclick=()=>{entry.click()};
-    grid.append(btn);
-    return btn;
+
+window.AYStory?.(({el,q,all,panel,chapter,watch,clamp,reduced,site})=>{
+  const ink='#261c16',paper='#fff6e6',persimmon='#ff713d';
+  const student=name=>'../Assets/classroom/'+name.toLowerCase()+'.webp';
+  const lesson=Studio.state.layout;
+  const arrow=`<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>`;
+  // One teaching print stays on the desk as the lecture gives way to a tutorial.
+  const studio=panel('cl-studio',`
+    <div class="cl-pin" aria-hidden="true">
+      <div class="cl-desk">
+        <div class="cl-stock cl-type" data-term="k">
+          <div class="cl-imprint"><b>CoLab</b> Type workshop</div>
+          <div class="cl-glyphs"><span>A</span><span>V</span></div>
+          <div class="cl-repeats">${'<i></i>'.repeat(7)}</div>
+          <div class="cl-caption"><strong>Kerning</strong><span lang="zh-Hant">字距調整</span></div>
+        </div>
+        <div class="cl-stock cl-print">
+          <div class="cl-sun"></div>
+          <div class="cl-title">Open<br>Studio</div>
+          <img class="cl-kook" src="${student('Kookaburra')}" alt="" width="800" height="800" draggable="false">
+          <div class="cl-barcode"><i></i><i></i><i></i></div>
+          <div class="cl-imprint"><b>CoLab</b> Sydney</div>
+          <div class="cl-guides">${'<i></i>'.repeat(12)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="cl-lessons">
+      <section id="lecture" class="cl-lesson" tabindex="-1">
+        <div class="cl-instruction">
+          <h2>Grid systems</h2>
+          <p>CoLab lets students try a layout during a lecture. Adjust the grid to see how it shapes the poster.</p>
+          <div class="cl-knobs"></div>
+          <div class="cl-toolbar">
+            <button type="button" class="cl-visibility" aria-pressed="true"><span aria-hidden="true"></span>Show guides</button>
+            <button type="button" class="cl-reset">Reset</button>
+          </div>
+        </div>
+      </section>
+      <section class="cl-lesson cl-tutorial" tabindex="-1">
+        <div class="cl-instruction">
+          <h2>A tutor’s note</h2>
+          <p class="cl-feedback">“Tighten the <button data-word="k">kerning</button> in the title. Give it some <button data-word="n">negative space</button>. Try repeating a shape for <button data-word="r">rhythm</button> and vary the type size to show <button data-word="h">hierarchy</button>.”</p>
+          <div class="cl-meaning" aria-live="polite"><h3></h3><p></p></div>
+        </div>
+      </section>
+    </div>`);
+  chapter(studio,'demo','Design class',paper,ink);
+  const tutorial=q('.cl-tutorial',studio);
+  chapter(tutorial,'terms','Glossary',paper,ink);
+  const poster=q('.cl-print',studio),proof=q('.cl-type',studio);
+  const line=q('.cl-guides',poster),guides=q('.cl-visibility',studio);
+  const knobs=[['n','Columns',2,12,1],['g','Gutter',0,32,2],['m','Margin',0,40,2]];
+  const initial={};
+  const controls=knobs.map(([key,label,min,max,step])=>{
+    initial[key]=lesson[key];
+    const group=el('label','',`<span>${label}</span><output></output>
+      <input type="range" min="${min}" max="${max}" step="${step}" aria-label="${label}">`);
+    q('.cl-knobs',studio).append(group);
+    const control=q('input',group);
+    control.oninput=()=>{lesson[key]=Number(control.value);layout()};
+    return {key,control,value:q('output',group)};
   });
-  function sync(){
-    const n=Studio.state.layout.members.length;
-    slots.textContent=n===3?'Team full':(3-n)+' open spot'+(n===2?'':'s');
-    for(const [i,item] of mates.entries()){
-      const src=choices[i];
-      item.disabled=src.disabled;
-      item.setAttribute('aria-pressed',src.getAttribute('aria-pressed'));
+  function layout(){
+    const {n,g,m}=lesson;
+    const margin=100*m/640, gap=100*g/640;
+    const step=(100-2*margin+gap)/n;
+    // Keep the sun and the three blocks aligned to the same moving guides.
+    const a=Math.floor(n*.5),b=Math.max(a+1,Math.round(n*.75));
+    poster.style.setProperty('--margin',margin+'%');
+    poster.style.setProperty('--gap',gap+'cqw');
+    poster.style.setProperty('--cols',n);
+    poster.style.setProperty('--anchor',(margin+step*a-gap*.5)+'%');
+    poster.style.setProperty('--right',(margin+step*b-gap*.5)+'%');
+    poster.style.setProperty('--title-size',(21.25-m*.082-(n%2?1.15:0))+'cqw');
+    all('i',line).forEach((x,i)=>x.hidden=i>=n);
+    for(const {key,control,value} of controls){
+      control.value=lesson[key];Studio.track(control);
+      value.value=lesson[key]+(key==='n'?'':' px');
+      control.setAttribute('aria-valuetext',value.value);
     }
+    Studio.show('lecture');Studio.paint();
   }
-  new MutationObserver(sync).observe(roster,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
-  sync();
-  if(site)aside.append(site);
+  function grid(on){
+    guides.setAttribute('aria-pressed',String(on));poster.classList.toggle('clean',!on);
+  }
+  guides.onclick=()=>grid(guides.getAttribute('aria-pressed')!=='true');
+  q('.cl-reset',studio).onclick=()=>{Object.assign(lesson,initial);grid(true);layout()};
+  layout();
+  const words={
+    k:['Kerning','字距調整','The space between a pair of letters. The sloping edges of A and V let them sit closer together.'],
+    n:['Negative space','負空間','The space around a shape. Here, a wider margin draws the eye to the letters.'],
+    r:['Visual rhythm','視覺節奏','A repeated shape sets a pace for the eye. Follow the orange bars across the page.'],
+    h:['Hierarchy','視覺層級','Size tells you where to look first. The title now takes the lead.']
+  };
+  const terms=all('[data-word]',studio);
+  function explain(key){
+    const [en,zh,text]=words[key];
+    terms.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.word===key)));
+    proof.dataset.term=key;
+    q('.cl-caption strong',proof).textContent=en;q('.cl-caption span',proof).textContent=zh;
+    q('.cl-meaning h3',studio).innerHTML=`${en} <span lang="zh-Hant">${zh}</span>`;
+    q('.cl-meaning p',studio).textContent=text;
+    Object.assign(lesson,{effects:[key],term:[en,zh],kerning:key==='k',version:lesson.version+1});
+    Studio.show('kerning');Studio.paint();
+  }
+  for(const term of terms){
+    term.onpointerenter=e=>{if(e.pointerType!=='touch')explain(term.dataset.word)};
+    term.onclick=term.onfocus=()=>explain(term.dataset.word);
+  }
+  explain('k');
+  const ease=x=>x*x*(3-2*x);
+  watch(studio,({top,h,reduced})=>{
+    const arrive=reduced?0:ease(clamp(top/h));
+    studio.style.setProperty('--arrive',arrive.toFixed(4));
+  });
+  watch(tutorial,({top,h,reduced})=>{
+    const turn=reduced?Number(top<h*.5):ease(clamp((.9-top/h)/.78));
+    studio.style.setProperty('--turn',turn.toFixed(4));
+  });
+
+  // Each student is represented by the animal and skill on their CoLab profile.
+  const roster=[['Koala','Research'],['Wombat','Prototyping'],['Cockatoo','Development'],
+    ['Emu','Motion'],['Kookaburra','Facilitation'],['Platypus','Data visualisation']];
+  const backdrops=[['usyd','University of Sydney'],['bondi','Bondi Beach'],['harbour','Sydney Harbour']];
+  const table=panel('cl-table',`
+    <div class="cl-group">
+      <div class="cl-invite">
+        <h2>Team up</h2>
+        <p>Pick up to three classmates for a studio project. Each profile shows what they bring to the team.</p>
+        <div class="cl-places" role="group" aria-label="Photo background">
+          <button type="button" aria-label="Previous backdrop">${arrow}</button>
+          <span aria-live="polite"></span>
+          <button type="button" aria-label="Next backdrop">${arrow}</button>
+        </div>
+      </div>
+      <div class="cl-snapshot" aria-label="Group photo" role="img">
+        <div class="cl-view"><div class="cl-sky"></div><div class="cl-pose"></div></div>
+        <div class="cl-sign"><strong>CoLab</strong><span aria-live="polite"></span></div>
+      </div>
+    </div>
+    <div class="cl-students" role="group" aria-label="Choose classmates"></div>`);
+  chapter(table,'team','Team up',persimmon,ink);
+  const group=q('.cl-pose',table),photo=q('.cl-snapshot',table),names=q('.cl-sign span',photo);
+  let place=0;
+  function backdrop(n){
+    place=(n+backdrops.length)%backdrops.length;
+    const [asset,label]=backdrops[place];
+    q('.cl-places span',table).textContent=label;
+    q('.cl-sky',table).dataset.place=asset;
+  }
+  all('.cl-places button',table).forEach((button,i)=>button.onclick=()=>backdrop(place+(i?1:-1)));
+  backdrop(0);
+  const team=new Set([0,2]);
+  const choices=roster.map(([name,skill],i)=>{
+    const entry=el('button','cl-mate',`<div><img width="320" height="320" src="${student(name)}" alt="" draggable="false"><i aria-hidden="true"></i></div><strong>${name}</strong><span>${skill}</span>`);
+    entry.type='button';
+    entry.onclick=()=>{
+      if(team.has(i))team.delete(i);else if(team.size<3)team.add(i);
+      takePhoto();
+    };
+    q('.cl-students',table).append(entry);
+    return entry;
+  });
+  function takePhoto(){
+    const ids=[...team],list=ids.map(i=>roster[i][0]);
+    names.textContent=ids.length?list.join(' + '):'Pick a classmate';
+    photo.setAttribute('aria-label',list.length?'Group photo of '+list.join(', '):'Empty group photo');
+    choices.forEach((button,i)=>{
+      button.setAttribute('aria-pressed',String(team.has(i)));
+      button.disabled=!team.has(i)&&team.size===3;
+    });
+    for(const child of [...group.children])if(!team.has(Number(child.dataset.i)))child.remove();
+    ids.forEach((i,j)=>{
+      let img=q('[data-i="'+i+'"]',group);
+      if(!img){
+        img=q('img',choices[i]).cloneNode();img.dataset.i=i;group.append(img);
+        if(!reduced.matches)img.animate([{translate:'0 90%',scale:.8},{translate:'0 -5%',scale:1.03,offset:.72},{translate:'0',scale:1}],{duration:490,easing:'cubic-bezier(.18,.72,.3,1)'});
+      }
+      img.style.left=(50+(j-(ids.length-1)/2)*(ids.length===3?28:34))+'%';
+      img.style.rotate=(j-(ids.length-1)/2)*7+'deg';
+      img.style.zIndex=j===1?'2':'1';
+    });
+    lesson.members=ids.map(i=>[...roster[i],paper]);lesson.version++;Studio.paint();
+  }
+  takePhoto();
+  if(site)q('.cl-invite',table).append(site);
+  watch(table,({top,h,reduced})=>{
+    table.style.setProperty('--rise',(reduced?0:ease(clamp(top/h))).toFixed(4));
+  });
 });

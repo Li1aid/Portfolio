@@ -59,6 +59,18 @@
     }else if(visible)Gallery.invalidate();
   };
   // The same rendering stays in place until the first interactive frame.
-  Gallery.request(key);update();
+  // CoLab uses the inspector's model on the opening shot.
+  // The other openings can render without building an offscreen scene.
+  if(document.documentElement.classList.contains('mx-match')&&key!=='colab'){
+    if(key==='gyn')Studio.openingAssets=Gallery.prepare(key);
+    if(exhibit.isConnected){
+      const near=new IntersectionObserver(entries=>{
+        if(!entries.some(e=>e.isIntersecting))return;
+        near.disconnect();Gallery.request(key);
+      },{rootMargin:'65% 0px'});
+      near.observe(exhibit);
+    }
+  }else Gallery.request(key);
+  update();
   addEventListener('online',()=>{if(Gallery.availability(key)==='error')Gallery.request(key,true)});
 })();

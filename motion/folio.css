@@ -49,8 +49,10 @@ html.motion-site::-webkit-scrollbar{display:none}
 #kinetic .k-views :is(button,a){padding:0 1.05em;min-height:2.7em;border-radius:3em;transition:background-color .24s}
 #kinetic .k-views :is(button,a):hover:not([aria-pressed=true]){background:#1212120a}
 #kinetic .k-views [aria-pressed=true]{background:#171717;color:white}
-.k-collection{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,3.8svh,55px) min(.88vw,22px);margin:0 auto;width:min(100%,143svh);align-items:center}
+.k-collection{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,3.8svh,55px) min(.88vw,22px);margin:0 auto;width:min(100%,110svh);align-items:center}
 .k-slot{position:relative}
+.k-work:not(.is-list) .k-slot{grid-column:span 2}
+.k-work:not(.is-list) .k-slot:nth-child(4){grid-column:2/span 2}
 .k-card{position:relative;transform-origin:50% 50%}
 .k-object{display:block;position:relative;width:100%;aspect-ratio:1.55;transform:translateZ(0);transition:transform .57s cubic-bezier(.2,.75,.22,1);cursor:pointer}
 .k-object img{width:100%;height:auto;display:block;-webkit-user-drag:none}
@@ -67,7 +69,7 @@ html.motion-site::-webkit-scrollbar{display:none}
 #kinetic .k-inspect:hover{background:var(--ultra)}
 .k-card:is(:hover,:focus-within,.k-here) .k-object{transform:translateY(-3%) scale(1.075)}
 .k-card{isolation:isolate}
-.k-work.is-list .k-collection{display:grid;grid-template-rows:repeat(8,1fr);grid-template-columns:1fr;gap:0;width:100%;align-items:stretch}
+.k-work.is-list .k-collection{display:grid;grid-auto-rows:1fr;grid-template-rows:none;grid-template-columns:1fr;gap:0;width:100%;align-items:stretch}
 .k-work.is-list .k-slot{grid-column:auto;border-top:1px solid #2224;min-height:0}
 .k-work.is-list .k-card,.k-work.is-list .k-jump{height:100%}
 .k-work.is-list .k-jump{display:grid;grid-template-columns:12% 47% 30%;align-items:center;transition:translate .28s}
@@ -172,7 +174,7 @@ html.motion-site::-webkit-scrollbar{display:none}
  #kinetic{--top:68px;--base:47px}
  #kinetic .k-work h2{font-size:8.2svh}
  #kinetic .k-work{gap:1.3svh}
- #kinetic .k-collection{width:min(100%,137svh);row-gap:1.4svh}
+ #kinetic .k-collection{width:min(100%,101svh);row-gap:1.4svh}
  #kinetic .k-jump h3{font-size:2.18svh}
  #kinetic .k-jump p{font-size:1.98svh}
 }

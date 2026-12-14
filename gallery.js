@@ -2,9 +2,9 @@
    Always show the same miniature, including during loading or context loss. */
 const Gallery=(()=>{
   'use strict';
-  const keys=['start','chunks','lightwell','vivid','whisper','anno','colab','gyn','portfolio','contact'];
+  const keys=['start','chunks','lightwell','colab','gyn','portfolio','contact'];
   const projects=new Set(keys.slice(1,-1));
-  const monitor=window!==parent&&new URLSearchParams(location.search).get('view')==='timeline';
+  const monitor=!document.documentElement.classList.contains('motion-site')&&window!==parent&&new URLSearchParams(location.search).get('view')==='timeline';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=n=>Math.max(0,Math.min(1,n));
   const ease=n=>clamp(n)**2*(3-2*clamp(n));
@@ -74,11 +74,14 @@ const Gallery=(()=>{
       cache.delete(id);dispose(model);
     }
   }
+  function prepare(key){
+    return Promise.all([loadEngine(),fetchScript(key),document.fonts.load("600 18px 'Inter Tight'")]);
+  }
   function request(key,retry=false){
     if(!projects.has(key)||blocked||lost||pending.has(key)||cache.has(key))return;
     if(retry)failed.delete(key);
     if(failed.has(key))return;
-    const p=Promise.all([loadEngine(),fetchScript(key),document.fonts.load("600 18px 'Inter Tight'")])
+    const p=prepare(key)
       .then(async()=>{
         if(blocked||lost)return;
         const model=await window.MiniProjects[key](THREE,MiniKit);
@@ -197,7 +200,7 @@ const Gallery=(()=>{
       // Keep the top edge, the plinth and any extended parts inside the
       // same frame, including when freely turning a close-up.
       const turn=ease(sweep*1.8);
-      const margin=({tray:.055,band:.012,pulse:.047,reading:.005,knight:.04})[action]||0;
+      const margin=({tray:.055,band:.012,pulse:.047,reading:.005,cowboy:.04})[action]||0;
       const pullback=action==='tray'?.253:action==='reading'?.225:.158;
       const close=(1-margin)*(1-pullback*turn);
       const zoom=close+overview*(.847+.072*Math.cos(sweep)**2-close);
@@ -311,7 +314,7 @@ const Gallery=(()=>{
   function availability(key){
     return lost||blocked?'unavailable':failed.has(key)?'error':cache.has(key)?'ready':pending.has(key)?'pending':'idle';
   }
-  return {canvas,keys,reduced,request,invalidate,availability,model:key=>cache.get(key),display,bind,reset,orbit,controls,setAction,snapshot,
+  return {canvas,keys,reduced,prepare,request,invalidate,availability,model:key=>cache.get(key),display,bind,reset,orbit,controls,setAction,snapshot,
     change:fn=>activity.addEventListener('update',fn),setVisible:v=>{
       if(v===seen)return;
       seen=v;last=0;

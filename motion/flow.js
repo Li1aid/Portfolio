@@ -2,7 +2,7 @@
    one horizontal axis. Drag, wheel, direct access and browser history all use it. */
 'use strict';
 window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,chat,reduced,tray}){
-  const {min,max,round,sin,PI,floor,exp,abs,sign,pow}=Math;
+  const {min,max,round,floor,exp,abs,sign,pow}=Math;
   const clamp=(n,a=0,b=1)=>max(a,min(b,n)),mix=(a,b,t)=>a+(b-a)*t;
   const ease=t=>clamp(t)**2*(3-2*clamp(t));
   const translate=(x,y)=>`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
@@ -10,7 +10,6 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
   const count=projects.length,finalWork=count-1,last=count;
   const titles=['Start',...projects.map(p=>p.title),'Contact'];
   const contacts=all('#tl-world .ends a');
-  const split=all('#tl-world [data-lane="1"][data-clip]').length;
   const logo=els('.k-logo');
   const normalClick=e=>!e.defaultPrevented&&!e.altKey&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&e.button===0;
   stage.setAttribute('role','main');
@@ -23,22 +22,22 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     <div class="f-list" id="work-strip">
      ${projects.map((p,i)=>`<article class="f-item" data-key="${p.key}" aria-hidden="true" inert>
         <a class="f-goto" href="${p.href}" draggable="false" aria-label="Open ${p.title}">
-          <span class="f-art" data-pan>
-            <img src="${p.small}"
-              width="620" height="400" alt="${p.alt}" decoding="async" draggable="false">
+          <span class="f-art" aria-hidden="true">
+            <img class="f-strip" src="${AYRibbon.strip(p.key)}" alt="" draggable="false" decoding="async">
+            <span class="f-wide">
+              <img src="${AYRibbon.cover(p.key)}" alt="" draggable="false" decoding="async">
+              <video muted playsinline disablepictureinpicture preload="none"></video>
+            </span>
           </span>
           <h2><span>${p.title}</span></h2>
         </a>
-        <button class="f-inspect" aria-label="Inspect ${p.title} in 3D" title="Inspect in 3D" type="button">${icon('orbit')}</button>
       </article>`).join('')}
     </div>
-    <button type="button" class="f-invite" hidden>Contact ${icon('next')}</button>
     <section class="f-end" aria-labelledby="f-hello" inert hidden>
       <h2 id="f-hello" class="f-help">Ready to start?</h2>
       <nav class="f-links" aria-label="Contact"></nav>
     </section>`;
   const end=els('.f-end'),links=els('.f-links');
-  const invite=els('.f-invite');
   for(const a of contacts){
     const link=document.createElement('a');
     link.href=a.getAttribute('href');link.innerHTML=`<span>${a.textContent}</span>`;
@@ -62,43 +61,38 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
         ${names.map((name,i)=>`<button class="f-marker" type="button" data-stop="${name}" aria-label="${titles[i]}"><i></i><b>${titles[i]}</b></button>`).join('')}
         <span class="f-puck" aria-hidden="true"></span>
       </div>
-      <div class="f-tools">
-        <button class="f-reel" type="button" aria-expanded="false"><i>${icon('play')}</i>Reel</button>
-      </div>
+      <div class="f-tools"></div>
     </nav>
     <div class="f-help" role="status" aria-live="polite"></div>`);
   els('.f-tools').append(ask);
   k.append(chat);
   const toggle=els('.k-indexlink');
   const cards=all('.f-item',k).map((box,i)=>({
-    box,i,link:one('.f-goto',box),art:one('.f-art',box),label:one('h2',box),button:one('.f-inspect',box)
+    box,i,link:one('.f-goto',box),art:one('.f-art',box),label:one('h2',box),
+    poster:one('.f-wide img',box),wide:one('.f-wide',box),video:one('video',box),strip:one('.f-strip',box)
   }));
   const marks=all('.f-marker',k),scale=els('.f-scale'),puck=els('.f-puck');
-  const prev=els('.f-prev'),next=els('.f-next'),play=els('.f-reel');
-  const label=els('.f-index-label'),status=els('.f-help');
+  const prev=els('.f-prev'),next=els('.f-next');
+  const label=els('.f-index-label'),status=els('[role=status]');
   const list=els('.f-list'),titleArt=els('.f-press'),air=els('.f-ambience');
+  let project;
+  function projectMedia(){
+    if(project!==undefined)return project;
+    try{project=AYRibbon.projector(list,cards,wake)}
+    catch{project=null}
+    return project;
+  }
   const press=AYPress(titleArt,wake,reduced);
   const landEl=els('.f-land'),direction=els('.f-direction');
   const land=AYLand(landEl,[...ids,'contact'],wake,els('.f-ambience'));
-  let W,H,M,top,base,gap,peak,grow,step,home,headH,gridW,scaleWidth,scaleOffset;
+  let W,H,M,top,peak,step,home,headH,scaleWidth,scaleOffset;
   let q=0,want=0,flight=null,drag=null,skip=0,grid=0,gridTo=0,gridMove=null;
-  let raf=0,epoch=0,prevTime=0,time=0,dirty=true,paused=false,resetTimer,small=false;
-  let px=0,py=0,mx=0,my=0,v=0,live=-1,interest=-1,hover=-1,actor=-1,load,selected=-1;
+  let raf=0,epoch=0,prevTime=0,time=0,dirty=true,paused=false,resetTimer;
+  let px=0,py=0,mx=0,my=0,v=0,hover=-1,selected=-1;
   let lastPress=-1,first=true,rest,gesture=null;
-  let endX,endY,endCap,endGap,screenH,headSize,navSize,nativePeak;
-  const strip=one('.nmbg',logo);
-  const signature=all('.nm',logo).map(path=>({path,length:parseFloat(path.style.getPropertyValue('--l'))}));
+  let endX,endY,endCap,endGap,screenH,headSize,navSize;
+  const drawSignature=AYOpening.signature(logo);
   let drawn=-1;
-  function drawSignature(progress){
-    if(progress===drawn)return;
-    drawn=progress;
-    strip.style.transform='scaleX('+rise(0,.605,progress)+')';
-    for(const [i,{path,length}] of signature.entries()){
-      const t=(progress-.056-i*.054)/.512;
-      path.style.strokeDashoffset=length*(1-rise(0,.57,t));
-      path.style.fillOpacity=rise(.38,1,t);
-    }
-  }
   // A native fragment navigation updates location before hashchange runs.
   // A finishing animation must never replace that incoming URL in between.
   let currentHash=location.hash;
@@ -129,7 +123,6 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
   const targetIndex=id=>id==='contact'?last:ids.indexOf(idsToKey(id));
   const at=i=>i<0?home:clamp(i,0,last);
   const nearest=n=>n<home*.5?-1:clamp(round(n),0,last);
-  const images=cards.map(c=>one('img',c.art));
   function mark(i){
     if(selected===i&&!first)return;
     selected=i;
@@ -143,7 +136,7 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
   function address(immediate=false){
     clearTimeout(resetTimer);
     const write=()=>{
-      if(location.hash!==currentHash||paused||Viewer.open||html.classList.contains('in-transit'))return;
+      if(location.hash!==currentHash||paused||html.classList.contains('in-transit'))return;
       const key=gridTo?'index':names[nearest(q)+1];
       if(!key||(!location.hash&&key==='start'))return;
       if(location.hash.slice(1)!==key||history.state?.ayPosition!==q)remember(key,q);
@@ -180,13 +173,9 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     H=screenH-tray.height;
     headH=min(headSize,H*.128);
     top=navSize;
-    small=W/H<1.15;
-    base=min(W*.193,H*.338);
-    peak=min(W*(small?.62:.556),H*.842,(H-top-headH)*1.108);
-    grow=(peak-base)/(ease(.5+.5/1.6)*2-1);
+    peak=min(W*.568,H*.916);
     label.style.top=(H*.11)+'px';
     label.style.fontSize=min(.056*W,.086*H)+'px';
-    gridW=min((W-2*M)/4.10,(H-top-headH)*.419*1.55);
     fitContact();
     dirty=true;
   }
@@ -202,8 +191,6 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     navSize=els('.f-ui').offsetHeight;top=navSize;
     headSize=els('.k-head').offsetHeight;
     step=min(W*.245,screenH*.475);
-    gap=min(W*.036,screenH*.071);
-    nativePeak=min(W*(W/screenH<1.15?.62:.556),screenH*.842,(screenH-top-headSize)*1.108);
     home=-.517*W/step;
     letterWidth();reframe();
 
@@ -218,57 +205,51 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     marks.forEach((btn,i)=>btn.style.left=(i?100*(i-1-home)/(last-home):0)+'%');
     dirty=true;
   }
-  function activate(i){
-    if(interest===i)return;
-    interest=i;clearTimeout(load);
-    if(live!==-1){
-      cards[live].art.classList.remove('k-live');
-      live=-1;if(!Viewer.open)Gallery.reset();
-    }
-    if(i<0||navigator.connection?.saveData||reduced.matches)return;
-    load=setTimeout(()=>{
-      if(interest!==i||Viewer.open||paused||document.hidden)return;
-      actor=i;Gallery.request(ids[i]);wake();
-    },96);
+  // Only the overview expands on hover. The main gallery remains coupled
+  // to the wheel, the pointer drag and the cowboy's progress.
+  const weights=cards.map(()=>0);
+  let opening=null,over=0,overTarget=0;
+  function expand(index){
+    if(hover===index)return;
+    hover=index;
+    opening={from:weights.slice(),start:performance.now()};
+    wake();
   }
-  const workshop=window.AYWorkshop?.({cards,ids,wake});
-  function updateLive(i){
-    if(workshop){
-      const eligible=!reduced.matches&&!paused&&!Viewer.open&&!document.hidden&&!navigator.connection?.saveData;
-      const cx=W*(1+px)*.5,cy=H*(1-py)*.5;
-      const box=i>=0?cards[i].bounds:null;
-      const x=box?2*(cx-box.cx)/box.width:0;
-      const y=box?2*(box.cy-cy)/box.height:0;
-      const near=abs(x)<1&&abs(y)<1;
-      if(workshop.present(eligible?i:-1,nativePeak,near?x:0,near?y:0,grid?0:clamp((q-i)*1.42,-1,1),near)){
-        if(live!==-1)activate(-1);
-        return;
-      }
-    }
-    activate(i);
-    if(i<0||Viewer.open||paused||reduced.matches||navigator.connection?.saveData)return;
-    const a=cards[i].art;
-    if(Gallery.availability(ids[i])==='ready'&&live!==i){
-      live=i;actor=i;
-      Viewer.place(a,nativePeak);
-      Gallery.bind(ids[i],a,'home');Gallery.display(nativePeak,0,1,1420);
-      if(Gallery.availability(ids[i])==='ready')a.classList.add('k-live');
-    }
+  function advance(ms){
+    if(!opening)return;
+    const p=reduced.matches?1:clamp((ms-opening.start)/470);
+    const t=1-pow(1-p,3)*(1+2*p);
+    for(let i=0;i<count;i++)weights[i]=mix(opening.from[i],i===hover?1:0,t);
+    if(p===1)opening=null;
   }
-  Viewer.init({
-    selected:()=>projects[actor],
-    update:wake,
-    restore(){
-      const i=actor;
-      if(live!==-1)cards[live].art.classList.remove('k-live');
-      interest=live=-1;
-      if(i>=0)cards[i].button.focus({preventScroll:true});
-      prevTime=0;wake();
+  // Only request a clip when its frame opens. Keep the still under the
+  // video for blocked autoplay, reduced motion and a seamless reel restart.
+  let live=-1;
+  function preview(i){
+    if(paused||document.hidden||!chat.hidden||reduced.matches||navigator.connection?.saveData)i=-1;
+    if(i===live)return;
+    if(live>=0){
+      const {video}=cards[live];
+      video.pause();video.classList.remove('playing');
     }
-  });
-  function inspect(i){
-    workshop?.sleep();actor=i;clearTimeout(load);
-    Gallery.request(ids[i],true);Viewer.inspect();
+    live=i;
+    if(i<0)return;
+    const {video}=cards[i];
+    if(!video.hasAttribute('src')){
+      video.muted=true;
+      video.src=MiniKit.asset('motion/reel/'+ids[i]+'.mp4');
+      video.addEventListener('playing',()=>{
+        if(live===i)video.classList.add('playing');
+        else video.pause();
+      });
+      video.addEventListener('timeupdate',()=>{
+        if(video.duration-video.currentTime<.12)video.classList.remove('playing');
+      });
+      video.addEventListener('ended',()=>{
+        if(live===i)video.play().catch(()=>{});
+      });
+    }else if(video.readyState>=1)video.currentTime=0;
+    video.play().catch(()=>{});
   }
   function clearRest(){
     clearTimeout(rest);gesture=null;
@@ -281,15 +262,15 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
       const swipe=gesture;gesture=null;
       if(!swipe||disabled()||drag||flight||gridTo)return;
       const dist=want-swipe.from;
-      const aim=sign(dist),travel=abs(dist)*step;
+      const direction=sign(dist),travel=abs(dist)*step;
       let dest=at(nearest(want));
       const lead=want<0||swipe.from<-.001;
       if(want<0){
         // A single small wheel notch can open the first work. A tiny
         // accidental nudge at either end should leave the view in place.
-        if(swipe.from<=.02&&travel>min(42,W*.039)&&!swipe.marker)dest=aim>0?0:home;
+        if(swipe.from<=.02&&travel>min(42,W*.039)&&!swipe.marker)dest=direction>0?0:home;
       }else if(!lead&&!swipe.marker&&travel>min(66,step*.216)&&abs(dist)<.5&&abs(swipe.from-round(swipe.from))<.22){
-        dest=clamp(round(swipe.from)+aim,0,last);
+        dest=clamp(round(swipe.from)+direction,0,last);
       }
       const d=dest-q;
       if(reduced.matches||abs(d)<.003){
@@ -320,7 +301,7 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
   }
   function setGrid(on,immediate=false,updateAddress=true){
     clearRest();gridTo=+on;press.release(true);
-    gridMove=null;hover=-1;clearTimeout(resetTimer);
+    gridMove=null;expand(-1);overTarget=0;clearTimeout(resetTimer);
     flight=null;want=q;
     toggle.setAttribute('aria-expanded',String(on));
     toggle.title=on?'Back':'All work';
@@ -333,6 +314,7 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     wake();
   }
   function viewFromHash(){
+    if(paused)return;
     clearTimeout(resetTimer);
     currentHash=location.hash;
     const raw=currentHash.slice(1);
@@ -345,8 +327,11 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     if(!raf&&!paused&&!document.hidden)raf=requestAnimationFrame(tick);
   }
   function tick(ms){
-    raf=0;if(paused||Viewer.open||document.hidden)return;
-    if(!epoch)epoch=ms;
+    raf=0;if(paused||document.hidden)return;
+    // Start on a composed frame. Input always takes precedence over warming
+    // the lettering, including a wheel gesture during a cold load.
+    if(first&&!press.ready&&q===home&&want===home&&!flight&&!gridMove&&!gridTo&&!drag)return;
+    if(!epoch)epoch=Math.max(ms,performance.now());
     const dt=prevTime?min(.064,(ms-prevTime)*.001):.016;
     prevTime=ms;
     const moving=!reduced.matches;
@@ -368,6 +353,7 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     const speed=moving?clamp((q-start)/max(.001,dt)/7.1,-1,1):0;
     v=mix(v,speed,1-exp(-dt*(abs(speed)>abs(v)?11:7.96)));
     if(abs(v)<.0002)v=0;
+    const shiftingGrid=!!gridMove;
     if(gridMove){
       const progress=clamp((ms-gridMove.t)/gridMove.ms);
       grid=mix(gridMove.from,gridMove.to,ease(ease(progress)*.72+progress*.28));
@@ -377,56 +363,39 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     // the entrance early, without blocking the move into the gallery.
     const turn=clamp((q-home)/(-home));
     const progress=!moving||k.classList.contains('arrived')?1:
-      max(drawn,clamp((ms-epoch)/1180+max(turn*3.1,grid*3.6)));
+      max(drawn,clamp((ms-epoch)/AYOpening.duration+max(turn*3.1,grid*3.6)));
     const intro=1-progress;
     const signing=drawn!==progress;
-    drawSignature(progress);
+    drawSignature(progress);drawn=progress;
     if(progress===1&&!k.classList.contains('arrived'))k.classList.add('arrived');
     const shifted=abs(start-q)>.000005;
-    const force=dirty||shifted||!!gridMove||abs(v)>.001||signing;
+    const force=dirty||shifted||shiftingGrid||abs(v)>.001||signing;
     if(shifted)address(!flight&&want===q&&!drag&&!gesture);
-    paint({intro,force,motion:moving,ms});
+    const changing=!!opening||abs(over-overTarget)>.0001||abs(mx-tx)+abs(my-ty)>.0001;
+    over=moving?mix(over,overTarget,1-exp(-dt*8)):0;
+    if(abs(over-overTarget)<.0001)over=overTarget;
+    advance(ms);
+    paint({intro,force:force||changing,motion:moving,ms});
     first=false;dirty=false;
-    k.dataset.ready='true';
-    if(moving&&grid<1||gridMove||abs(q-want)>.00001||flight||abs(v)>.0001){
+    if(!k.dataset.ready)k.dataset.ready='true';
+    if(moving&&grid<1||opening||gridMove||abs(q-want)>.00001||flight||abs(v)>.0001){
       raf=requestAnimationFrame(tick);
     }else prevTime=0;
   }
 
   function paint({intro,force,motion,ms}){
     const lead=clamp(1-q/home);
-    const frame=min(H,W/1.25);
-    // Ease the camera back to its resting width as the scroll settles.
-    // A tiny residual speed should not keep shifting the navigation targets.
-    const speed=abs(v);
-    const room=min(.193,speed*.185)*rise(0,.28,speed)*rise(.7,1.12,1+q*.84);
-    const panoramic=1-room;
     const margin=max(min(40,M),(W-H*1.805)/2);
     const cap=min((W-margin*2)/press.widths[1],H*.245);
     const logoBase=min(cap*5.22,W*.536);
     const logoEnd=max(134,min(W*.139,H*.246,315));
     const markH=logoBase*66/748;
     const firstY=H*.502-cap*1.112;
-    const y2=max(headH+peak/3.1+H*.025,H*.413);
-    // The centre keys part first. This gap is also the centre of the first
-    // model, so the scroll can reverse at any point without a camera cut.
-    const spread=base+gap;
-    const project=x=>W*.5+panoramic*(x*spread+(ease(.5+x/1.6)-.5)*grow);
     const letters=[0,1].map(i=>({
       x:margin-grid*W*1.07,y:firstY+i*1.216*cap,h:cap
     }));
     const seam=firstY+1.154*cap;
-    const stageMix=rise(.18,.97,lead);
-    const scaleIn=mix(.235,1,stageMix);
-    const focusY=mix(seam,y2,stageMix);
-    const edge=(i,s)=>{
-      const pos=project(i-max(0,q)+s*.5)-s*gap*.5*panoramic;
-      return W*.5+(pos-W*.5)*scaleIn;
-    };
-    const reveal=rise(.018,.614,grid);
     const finish=clamp(q-finalWork);
-    const closing=ease(finish);
-    list.style.opacity=mix(rise(.195,.498,lead)*(1-rise(.63,.93,finish)),1,reveal);
     const space=1-ease(grid*1.46);
     const bookend=finish>0;
     if(lead>.11&&finish<.975||!chat.hidden)press.release(true);
@@ -447,7 +416,12 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     }
     landEl.style.opacity=space;
     titleArt.style.opacity=space;
-    air.style.opacity=space;
+    const dark=AYRibbon.dark?rise(.275,.694,lead)*(1-rise(.02,.692,finish))*(1-rise(.12,.81,grid)):0;
+    if(force||first){
+      k.style.setProperty('--night',dark.toFixed(4));
+      k.classList.toggle('night',dark>.52);
+    }
+    air.style.opacity=space*(AYRibbon.dark?1-.941*dark:.25);
     const focus=nearest(q);
     if(force||first||selected!==focus){
       mark(focus);
@@ -464,76 +438,53 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
       el.style.opacity=comp;el.style.transform=translate(0,(1-comp)*H*.031);
       el.style.visibility=comp<.01?'hidden':'visible';
     }
-    const slow=abs(v)<.23&&!flight&&!drag;
-    const current=grid===1?hover:!grid&&focus>=0&&focus<count&&(abs(q-focus)<.497&&slow||focus===0&&q<0&&lead>.604&&abs(v)<.78)?focus:-1;
-    const spacing=gridW*1.031;
+    const arc=AYRibbon.arc({width:W,height:H,index:q,count,seam,lead,finish,
+      pan:v,x:mx,y:my,over});
+    const index=grid>0?AYRibbon.layout({width:W,height:H,margin:M,bottom:H*.769,weights}):null;
+    const ready=lead>.96&&finish<.065&&grid===0;
+    const shots=[];
+    let playing=-1;
+    const baseType=clamp(min(.0122*W,.0198*H),12,25);
     for(const card of cards){
-      const {i,box,link,art,label,button}=card;
-      const high=i<split;
-      const delta=i-q;
-      const a=edge(i,-1),b=edge(i,1);
-      if(!images[i].dataset.sharp&&abs(delta)<1.17&&peak*devicePixelRatio>670){
-        images[i].dataset.sharp='true';images[i].src=projects[i].image;
-      }
-      const amt=clamp((b-a-base*panoramic)/(peak-base)/panoramic);
-      const dx=(a+b)*.5;
-      const sideEntry=i>0?rise(.72,1,lead):1;
-      const camX=dx-closing*W*.263+(1-sideEntry)*W*.184;
-      const camY=focusY+stageMix*frame*(1-amt)*.035;
-      const ix=i-(high?0:split);
-      const indexX=W*.5+spacing*(ix-((high?split:count-split)-1)*.5);
-      const indexY=H*.542+(high?-1:1)*min(H*.174,gridW*.361+H*.051);
-      const t=ease(grid+sin(PI*grid)*.019*((i-finalWork/2)/max(1,finalWork)));
-      const width=mix(b-a,gridW*.936,t);
-      const height=width/1.55;
-      const shift=sin(PI*grid)*clamp((camX-clamp(camX,0,W))*.109,-W*.198,W*.198);
-      const cx=mix(camX,indexX,t)-shift;
-      const cy=mix(camY,indexY,t)+(high?-1:1)*sin(PI*grid)*min(H*.053,width*.125);
-      const left=cx-width*.5,top=cy-height*.5;
-      card.bounds={cx,cy,width,height};
-      const seen=left<W+4&&left+width>-4&&width>9&&(lead>.119||grid>.004);
-      const accessible=(finish<.45&&lead>.654&&sideEntry>.32||t>.42)&&seen&&left+width*.675>=0&&left+width*.325<=W&&(!gridMove||gridTo&&t>.61);
-      if(box.inert===!!accessible){
+      const {i,box,label,wide,strip}=card;
+      const p=arc[i],flat=index?.[i];
+      const t=ease(grid);
+      const width=mix(p.width,flat?.width||0,t);
+      const height=mix(p.height,flat?.height||0,t);
+      const cx=mix(p.cx,flat?.cx||0,t);
+      const cy=mix(p.cy,flat?.cy||0,t);
+      const alpha=mix(p.opacity,1,t);
+      const visible=alpha>.001&&cx+width*.5>0&&cx-width*.5<W;
+      card.bounds={cx,cy,width,height,crop:p.crop,gain:1-p.side*.165,focus:p.focus,bend:.674+.29*abs(v)};
+      const accessible=(ready||grid===1)&&visible;
+      if(box.inert===accessible){
         box.inert=!accessible;box.setAttribute('aria-hidden',String(!accessible));
       }
-      if(!seen){if(!box.hidden)box.hidden=true;continue}
-      box.hidden=false;
-      box.style.opacity=mix(sideEntry,1,reveal);
-      const smooth=motion?1:0;
-      const pitch=clamp(delta,-1,1)*mix(.347,1,stageMix);
-      const turn=(1-grid)*smooth*((1-amt)*pitch*-7.25+v*7.4);
-      const slant=(1-grid)*smooth*(v*2.22+sin(time*.887+i*1.315)*.23*(1-amt));
-      const scaleRot=abs(turn)>0.001||abs(slant)>0.001;
-      box.style.width=width.toFixed(2)+'px';box.style.height=height.toFixed(2)+'px';
-      box.style.transform=translate(left,top);
-      // Only the miniature follows the pointer. Keep its label and button
-      // anchored on the rail, also when returning via browser history.
-      const depth=frame*(1-t)*smooth;
-      const xParallax=depth*mx*.014*(1-amt);
-      const yParallax=depth*stageMix*(.018*v*clamp(delta,-1.1,1.1)-.012*my*(1-amt));
-      const shiftArt=abs(xParallax)+abs(yParallax)>.01?translate(xParallax,yParallax):'';
-      art.style.transform=shiftArt+(scaleRot?` perspective(1500px) rotateY(${turn.toFixed(2)}deg) rotateZ(${slant.toFixed(2)}deg)`:'');
-      const smallType=clamp(min(.01075*W,.0178*H),13,23);
-      const bigType=min(H*.0505,W*.0375);
-      const typeSize=mix(mix(smallType,bigType,ease(amt)),clamp(min(.01135*W,.0205*H),12,23),t);
-      label.style.fontSize=(round(typeSize*8)*.125)+'px';
-      const clearance=min(cx,W-cx)-(card.em||0)*typeSize*.5;
-      const caption=rise(0,1.25*typeSize,clearance);
-      label.style.opacity=caption*mix((.69+.31*amt)*rise(.661,.921,lead),1,t);
-      const inspectShow=(grid===1?hover===i||box.contains(document.activeElement):lead>.866&&amt>.6&&grid<.4);
-      button.hidden=!inspectShow;
-      if(inspectShow)button.style.opacity=grid===1?1:ease((amt-.59)/.36)*rise(.866,.977,lead);
+      if(!visible){if(!box.hidden)box.hidden=true;continue}
+      if(box.hidden)box.hidden=false;
+      const reveal=flat?rise(.22,.81,flat.focus):0;
+      if(force||first){
+        box.style.opacity=alpha;
+        box.style.width=width.toFixed(2)+'px';box.style.height=height.toFixed(2)+'px';
+        box.style.transform=translate(cx-width*.5,cy-height*.5);
+        wide.style.opacity=mix(1,reveal,t);
+        const size=min(baseType,(W-2*M)*.109/max(1,card.em));
+        const typeSize=mix(clamp(min(W*.014,H*.024),15,28),mix(size,min(W*.022,H*.035),reveal),t);
+        label.style.fontSize=typeSize.toFixed(2)+'px';
+        const name=rise(.81,.997,lead)*rise(.45,.97,p.focus)*(1-rise(.01,.16,finish));
+        label.style.opacity=flat?mix(name,max(1-rise(.04,.38,flat.spread),rise(.68,.97,flat.focus)),t):name;
+        label.style.left=((1-t)*50)+'%';
+        label.style.transform='translateX('+((1-t)*-50)+'%)'+translate(0,(1-t)*H*.017+(1-label.style.opacity)*8);
+      }
+      if(t)strip.style.objectPosition=(50+mx*2).toFixed(1)+'% 50%';
+      if((ready&&p.focus>.58)||(grid===1&&hover===i))playing=i;
+      if(!grid)shots.push({...p,i});
     }
-    updateLive(current);
-    invite.hidden=grid>.002||q<finalWork-.88||finish>.28;
-    if(!invite.hidden){
-      const peek=rise(finalWork-.77,finalWork-.025,q);
-      invite.style.transform=translate((1-peek+rise(.02,.246,finish))*W*.21,0);
-      invite.style.opacity=peek*(1-rise(.015,.18,finish));
-      invite.inert=peek<.52||finish>.12;
-    }
-    end.hidden=!bookend||grid>.997;
-    end.inert=gridTo===1||grid>.2||finish<.86;
+    preview(playing);
+    if(shots.length||project)projectMedia()?.(W,H,shots,v,playing);
+    if(end.hidden!==(!bookend||grid>.997))end.hidden=!bookend||grid>.997;
+    const endInert=gridTo===1||grid>.2||finish<.86;
+    if(end.inert!==endInert)end.inert=endInert;
     if(!end.hidden){
       const land=rise(.27,.965,finish);
       end.style.transform=translate(endX+W*(grid+(1-land)*.46),endY-endGap);
@@ -542,12 +493,12 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     }
     const trackX=scaleOffset+scaleWidth*(q-home)/(last-home);
     if(grid<1)land.draw({...state,H:screenH,artHeight:H,trackX,trackY:screenH-top*.5,x:W*(mx+1)*.5,y:H*(1-my)*.5,
-      anchor:cards[0].bounds,peak,baseline:screenH-top*.5-17,frame,gap,grid,scaleOffset,scaleWidth,home});
-    k.dataset.focus=names[focus+1];
+      anchor:cards[0].bounds,peak,night:dark,baseline:screenH-top*.5-17,grid,scaleOffset,scaleWidth,home});
+    if(k.dataset.focus!==names[focus+1])k.dataset.focus=names[focus+1];
   }
 
   function disabled(){
-    return paused||Viewer.open||document.hidden||!chat.hidden||html.classList.contains('in-transit');
+    return paused||document.hidden||!chat.hidden||html.classList.contains('in-transit');
   }
   function cancelDrag(){
     const d=drag;drag=null;k.classList.remove('is-panning');
@@ -561,7 +512,7 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
       const ms=max(4,performance.now()-drag.t);
       drag.speed=mix(drag.speed,-dx/ms,.31);
       drag.t=performance.now();drag.prev=e.clientX;
-      want=clamp(drag.start+(drag.x-e.clientX)/step,home,last);
+      want=clamp(drag.start+(drag.x-e.clientX)/drag.step,home,last);
     }
     if(reduced.matches)q=want;
     wake();
@@ -574,7 +525,7 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     clearRest();
     const x=marker?scale.getBoundingClientRect().left:e.clientX;
     drag={id:e.pointerId,owner:marker?scale:stage,x,down:e.clientX,y:e.clientY,
-      prev:e.clientX,t:performance.now(),speed:0,start:q,marker,moved:false};
+      prev:e.clientX,t:performance.now(),speed:0,start:q,marker,moved:false,step:q<0?step:min(W*.578,H*.963)};
     if(marker&&!e.target.closest('button')){
       drag.moved=true;flight=null;drag.owner.setPointerCapture(e.pointerId);panTo(e);
     }
@@ -586,6 +537,10 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     if(disabled())return;
     px=clamp(2*e.clientX/W-1,-1,1);py=clamp(1-e.clientY*2/H,-1,1);
     if(grid===1)wake();
+    if(!gridTo&&!reduced.matches){
+      const panel=e.target.closest('.f-item');
+      overTarget=+(!drag&&panel?.dataset.key===ids[nearest(q)]);
+    }
     if(!drag||e.pointerId!==drag.id)return;
     if(!drag.moved){
       if(abs(e.clientX-drag.down)<5)return;
@@ -601,7 +556,7 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     if(drag.moved){
       skip=performance.now()+124;
       if(!drag.marker&&performance.now()-drag.t<65&&!reduced.matches)
-        want=clamp(want+clamp(drag.speed*134/step,-1.59,1.59),home,last);
+        want=clamp(want+clamp(drag.speed*151/drag.step,-1.59,1.59),home,last);
       gesture={from:drag.start,marker:drag.marker};settle(drag.marker?45:79);
       wake();
     }
@@ -609,7 +564,7 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
   });
   addEventListener('pointercancel',()=>{press.release(true);cancelDrag()});
   addEventListener('blur',()=>{px=py=0;press.release(true);cancelDrag()});
-  document.addEventListener('pointerleave',()=>{px=py=0;press.release(true)});
+  document.addEventListener('pointerleave',()=>{px=py=0;press.release(true);overTarget=0});
   k.addEventListener('dragstart',e=>e.preventDefault());
   k.addEventListener('click',e=>{
     if(e.detail&&skip>performance.now()){e.preventDefault();e.stopImmediatePropagation()}
@@ -626,21 +581,39 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     want=clamp(want+delta/step,home,last);
     settle(want<0?103:148);wake();
   },{passive:false});
-  for(const {i,link,art,box,button} of cards){
-    const enter=()=>{if(gridTo&&hover!==i){hover=i;wake()}};
-    const leave=()=>{if(hover===i&&!Viewer.open){hover=-1;wake()}};
+  // Keep the selected film running in the expanding screen, but do not
+  // spend frames projecting the gallery behind the live project.
+  function suspendPanel(on,film){
+    paused=on;k.inert=on;
+    if(on){
+      if(live>=0&&cards[live].video!==film)cards[live].video.pause();
+      clearRest();cancelDrag();clearTimeout(resetTimer);
+      cancelAnimationFrame(raf);raf=0;
+    }else{
+      prevTime=0;flight=null;overTarget=over=0;v=0;
+      if(live>=0&&!document.hidden)cards[live].video.play().catch(()=>{});
+      q=want=initialPosition(location.hash.slice(1));currentHash=location.hash;
+      if(gridTo)expand(-1);
+      wake();
+    }
+  }
+  for(const {i,link,art,box} of cards){
+    const enter=()=>{if(gridTo)expand(i)};
+    const leave=()=>{if(hover===i)expand(-1)};
     box.addEventListener('pointerenter',enter);box.addEventListener('pointerleave',leave);
-    box.addEventListener('focusin',enter);box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))leave()});
-    button.onclick=()=>inspect(i);
+    box.addEventListener('focusin',()=>{
+      if(gridTo)enter();
+      else if(link.matches(':focus-visible')&&!drag&&!disabled())go(i);
+    });box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))leave()});
     link.addEventListener('click',e=>{
       if(!normalClick(e))return;
+      if(paused){e.preventDefault();return}
       clearTimeout(resetTimer);
-      // A neighbouring card can open without becoming the centre of the rail.
-      // Save the position the visitor actually came from for browser Back.
-      remember(gridTo?'index':names[nearest(q)+1],q);
+      // Back should reopen the work even when clicked during a quick sweep.
+      remember(gridTo?'index':ids[i],gridTo?q:i);
       if(reduced.matches||!window.AYRoute)return;
       e.preventDefault();
-      AYRoute.open(link,ids[i],art);
+      AYRoute.panel(link,ids[i],art,list.classList.contains('f-projected')?cards[i].bounds:null,suspendPanel);
     });
   }
   prev.onclick=()=>stepTo(-1);next.onclick=()=>stepTo(1);
@@ -649,29 +622,15 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
     if(!normalClick(e))return;
     e.preventDefault();cancelDrag();setGrid(!gridTo);
   });
-  invite.onclick=()=>go(last);
   logo.addEventListener('click',e=>{
     if(normalClick(e)){e.preventDefault();go(-1)}
   });
-  let cinema;
-  play.onclick=()=>{
-    if(!window.AYFilm)return;
-    cinema??=AYFilm({k,projects,ids,icon,reduced,onPause:on=>{
-      if(on){press.release(true);workshop?.sleep();clearRest();cancelDrag();clearTimeout(resetTimer);Gallery.setVisible(false)}
-      paused=on;play.setAttribute('aria-expanded',String(on));
-      if(!on){Gallery.setVisible(true);prevTime=0;play.focus({preventScroll:true});wake()}
-    },onPick:i=>{
-      if(!gridTo){flight=null;v=0;q=want=i}
-      remember(gridTo?'index':ids[i],q);
-    }});
-    cinema.open(gridTo||nearest(q)===last?0:max(0,nearest(q)));
-  };
   addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||disabled())return;
     if(gridTo){
       if(e.key==='Escape'){setGrid(false);toggle.focus({preventScroll:true});return}
       if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;
-      const next={ArrowLeft:-1,ArrowRight:1,ArrowDown:split,ArrowUp:-split}[e.key];
+      const next={ArrowLeft:-1,ArrowRight:1,ArrowDown:1,ArrowUp:-1}[e.key];
       const n=cards.findIndex(c=>c.box.contains(document.activeElement));
       const i=n<0?(next<0?finalWork:0):clamp(n+next,0,finalWork);
       e.preventDefault();cards[i].link.focus({preventScroll:true});return;
@@ -696,15 +655,15 @@ window.AYFlow=function({html,k,projects,ids,names,one,all,icon,els,stage,ask,cha
   addEventListener('hashchange',viewFromHash);
   document.addEventListener('visibilitychange',()=>{
     prevTime=0;Gallery.setVisible(!document.hidden&&!paused);
-    if(!document.hidden)wake();else{press.release(true);workshop?.sleep();cancelAnimationFrame(raf);raf=0;cancelDrag()}
+    if(!document.hidden)wake();else{press.release(true);if(!paused)preview(-1);cancelAnimationFrame(raf);raf=0;cancelDrag()}
   });
-  addEventListener('pagehide',()=>{workshop?.sleep();clearRest();clearTimeout(resetTimer);clearTimeout(load);cancelAnimationFrame(raf);raf=0});
+  addEventListener('pagehide',()=>{if(!paused)preview(-1);clearRest();clearTimeout(resetTimer);cancelAnimationFrame(raf);raf=0});
   addEventListener('pageshow',e=>{
-    if(e.persisted){
+    if(e.persisted&&!paused){
       currentHash=location.hash;prevTime=0;
-      if(gridTo&&location.hash==='#index'){hover=-1;wake();return}
+      if(gridTo&&location.hash==='#index'){expand(-1);wake();return}
       q=want=initialPosition(location.hash.slice(1));
-      v=0;flight=null;wake();
+      overTarget=over=0;opening=null;v=0;flight=null;wake();
     }
   });
   document.fonts.ready.then(()=>{letterWidth();fitContact();wake()});

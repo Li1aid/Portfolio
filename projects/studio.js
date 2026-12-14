@@ -21,7 +21,7 @@ window.Studio=(()=>{
     else if(keys.length)switchTo(keys[0]);
     const demo=q('#demo');
     if(document.body.classList.contains('has-story')){
-      const part=btn&&document.getElementById(btn.getAttribute('aria-controls'));
+      const part=btn&&(document.getElementById(btn.dataset.part)||document.getElementById(btn.getAttribute('aria-controls')));
       (part?.closest('[data-chapter]')||demo).scrollIntoView({block:'start',behavior});
       return;
     }

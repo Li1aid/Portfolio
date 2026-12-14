@@ -2,7 +2,7 @@
    generation from the scroll loop. Reuse the case study geometry and lights. */
 'use strict';
 self.window=self;
-const known=new Set(['lightwell','vivid','whisper','anno','colab','gyn','chunks','portfolio']);
+const known=new Set(['lightwell','colab','gyn','chunks','portfolio']);
 const models=new Map(),loading=new Map();
 let target=null,buffer,renderer,prior,then=0,elapsed=0,shadow=0;
 let animation=0,waiting=false,x=0,y=0,distance=0,awakeUntil=0;
@@ -34,7 +34,7 @@ function trim(){
   }
 }
 function start(){
-  if(!self.THREE)importScripts('../vendor/three.min.js','../scenes/kit.js?v=cb73888dcf');
+  if(!self.THREE)importScripts('../vendor/three.min.js','../scenes/kit.js?v=ae3ab01762');
   buffer=new OffscreenCanvas(64,40);
   const gl=buffer.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!gl)throw Error('No worker WebGL context');
@@ -53,6 +53,9 @@ async function build(key,assets){
   if(!renderer)start();
   if(key==='lightwell'&&!window.orielBinary&&self.DecompressionStream)
     importScripts(MiniKit.asset('fly-through/assets/oriel.js'));
+  // The worker has its own global scope. Use the homepage's actual cuts
+  // before constructing the monitor, even if no inspector has opened.
+  if(key==='portfolio'&&!self.AYTypeCuts)importScripts(MiniKit.asset('motion/outline.js'));
   if(!self.MiniProjects[key])importScripts(MiniKit.asset('scenes/'+key+'.js'));
   if(self.fonts?.ready)await fonts.ready;
   const model=await self.MiniProjects[key](THREE,MiniKit);

@@ -193,11 +193,13 @@ window.AYWay=function(ids,wake){
     contact:[[94,89,76],[237,165,25]]
   };
   const lerp=(a,b,k)=>a.map((n,i)=>mix(n,b[i],k));
-  function inks(value){
+  function inks(value,night=0){
     const a=max(0,min(ids.length-1,value)),b=regions[ids[floor(a)]],c=regions[ids[Math.ceil(a)]];
     const [dark,accent]=b.map((v,i)=>lerp(v,c[i],rise(0,1,a-floor(a))));
-    const colour=(v,k)=>'rgb('+lerp(paper,v,k).map(round).join(',')+')';
-    return [0,.072,.138,.218,.336,.486,.635,.801].map(t=>colour(dark,t))
+    const ground=lerp(paper,[12,12,14],night);
+    const skyline=lerp(dark,lerp(dark,[218,223,247],.43),night);
+    const colour=(v,k)=>'rgb('+lerp(ground,v,k).map(round).join(',')+')';
+    return [0,.072,.138,.218,.336,.486,.635,.801].map(t=>colour(skyline,t))
       .concat([colour(accent,.36),colour(accent,.75),colour(accent,.98),'#fffdf4','#fed051','#3c3734']);
   }
   const scene=canvas(1,1),c=scene.getContext('2d');
@@ -484,10 +486,11 @@ window.AYWay=function(ids,wake){
     link(x-11,y+12,x-16,y+15+sin(move*1.21)*2,6);
   }
   const settings={lightwell,vivid,whisper,anno,colab,gyn,chunks,portfolio,contact};
+  const dogPos=ids.indexOf('anno');
   function landscape(s){
     const q=max(0,s.q);
     c.clearRect(0,0,width,74);c.globalAlpha=1;
-    offset=0;ink=inks(q);
+    offset=0;ink=inks(q,s.night);
     seed=36;
     for(let j=0;j<16;j++){
       const x=((rnd()*width-q*18-t*.71+width*4)%(width+40))-20;
@@ -503,11 +506,13 @@ window.AYWay=function(ids,wake){
       }
     }
     const field=max(475,width*.82);
+    let focalX;
     for(const i of [floor(q)-1,floor(q),floor(q)+1]){
       if(!ids[i])continue;
       const x=width/2+(i-q)*field-4*s.tx;
       if(x<-263||x>width+263)continue;
       offset=round(x);seed=8751+31*i;
+      if(i===round(q))focalX=offset;
       settings[ids[i]]();
     }
     offset=0;
@@ -523,32 +528,35 @@ window.AYWay=function(ids,wake){
     for(const [v,a] of [[0,0],[.03,.24],[.108,1],[.89,1],[.969,.24],[1,0]])mask.addColorStop(v,'rgba(0,0,0,'+a+')');
     c.globalCompositeOperation='destination-in';c.fillStyle=mask;c.fillRect(0,0,width,74);
     c.globalCompositeOperation='source-over';
+    return focalX;
   }
   let facing=1,foot=0,previous;
   function draw(ctx,s){
     const {q,pan,lead,trackX,baseline,scaleWidth,H,W,time}=s;
     const reveal=rise(.836,.997,lead);
     if(!reveal)return;
-    const size=max(.99,min((s.artHeight??H)*.00194,W*.00126,3.4));
+    const size=s.pixelSize??max(.99,min((s.artHeight??H)*.00194,W*.00126,3.4));
     const w=round(scaleWidth+min(W*.268,164*size));
     const n=max(280,round(w/size));
     if(width!==n){width=n;scene.width=n;scene.height=74}
     t=time;
-    landscape(s);
+    const focalX=landscape(s);
     const x=round((W-w)*.5),y=round(baseline+12*(1-reveal));
     ctx.save();
     ctx.globalAlpha=.88*reveal;
     ctx.drawImage(scene,x,y-round(74*size),w,round(74*size));
-    const runner=rise(.862,1,lead),step=min(2.72,max(1,size*.86));
+    // The case study uses smaller sprites without changing the pixel grid of the scenery.
+    const figure=s.figureScale??1;
+    const runner=rise(.862,1,lead),step=min(2.72,max(1,size*.86))*figure;
     if(runner>.001){
       const speed=abs(pan);
       if(speed>.069)facing=pan<0?-1:1;
-      if(speed<.004&&abs(q-ids.indexOf('anno'))<.52)facing=1;
+      if(dogPos>=0&&speed<.004&&abs(q-dogPos)<.52)facing=1;
       const moving=s.motion&&speed>.018;
       const px=round(trackX),jump=sin(PI*runner)*step*9;
       if(previous!=null&&moving)foot+=min(.88,abs(px-previous)/(step*4.6));
       previous=px;
-      const im=AYTraveller.sample(time,moving,foot);
+      const im=s.pose||AYTraveller.sample(time,moving,foot);
       const span=round(step*48);
       ctx.globalAlpha=runner;
       ctx.translate(px,y-round(jump));ctx.scale(facing,1);
@@ -561,17 +569,21 @@ window.AYWay=function(ids,wake){
           ctx.fillRect(-step*(9+a*21),-step*(1+5*sin(a*PI)),2.2*step,1.46*step);
         }
       }
-      const dogPos=ids.indexOf('anno');
-      if(abs(q-dogPos)<.58){
+      if(dogPos>=0&&abs(q-dogPos)<.58){
         ctx.restore();ctx.save();
         const p=1-rise(.29,.58,abs(q-dogPos));
         c.clearRect(0,0,width,74);offset=0;
         dog(50,0,s);
         ctx.globalAlpha=p;
-        ctx.drawImage(scene,21,42,64,32,px+11*step,y-32*size,size*64,size*32);
+        const dogSize=size*figure;
+        ctx.drawImage(scene,21,42,64,32,px+11*step,y-32*dogSize,dogSize*64,dogSize*32);
       }
     }
     ctx.restore();
+    // Project a point in the current landscape through the same parallax offset.
+    if(s.landmark&&focalX!=null){
+      return [x+round((focalX+s.landmark[0])*w/width),y-round(s.landmark[1]*size)];
+    }
   }
   return draw;
 };

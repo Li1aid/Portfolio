@@ -22,6 +22,13 @@
       q: 'How do immune cells behave inside adenomyosis lesions?', d: 'Tissue samples and a mouse model.', r: 'A shift in macrophage type tracked with lesion depth.', l: 'Small sample; no clinical outcome.',
       tcm: 'A candidate marker if a later herbal study needs a tissue-level readout.' }
   ];
+  const papers=D.map(({g,type,t,tier,q1,was})=>({
+    grade:g,type,title:t,category:was?'Version comparison':[tier===type?'':tier,q1].filter(Boolean).join(' · ')
+  }));
+  if(document.documentElement.classList.contains('wide-project')){
+    Studio.state.brief={papers,index:0,saved:false,counts:[3,2,1],version:0,samples:D};
+    return;
+  }
   P.mount('proto',root=>{
     const star=`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke="currentColor" stroke-width="1.6"><path d="M12 2.9l2.9 5.9 6.6 1-4.8 4.6 1.2 6.5-5.9-3-5.9 3 1.2-6.5-4.8-4.6 6.6-1z"/></svg>`;
     root.innerHTML=`
@@ -47,9 +54,7 @@
     let sel=0,onlySaved=false;
     const brief=Studio.state.brief={counts:[3,2,1],index:0,saved:false,version:0};
     // The covers and the reading cards are views of the same six sample papers.
-    brief.papers=D.map(({g,type,t,tier,q1,was})=>({
-      grade:g,type,title:t,category:was?'Version comparison':[tier===type?'':tier,q1].filter(Boolean).join(' · ')
-    }));
+    brief.papers=papers;
     const fav=new Set(),grades=new Set(['A','B','C']),filters={},rows=[],stars=[];
     const all=D.map((_,i)=>i);
     const visible=()=>all.filter(i=>grades.has(D[i].g)&&(!onlySaved||fav.has(i)));

@@ -1,12 +1,44 @@
 /* Orthographic type blocks. The same outlines define the faces, the
    feel of a keystroke and the vector renderer used without WebGL. */
 'use strict';
+// The homepage, the movable type specimen and the miniature share this score.
+// These are fractions of a single pass. At 1, both the G and the final S rest.
+window.AYOpening=(()=>{
+  const duration=1180;
+  const ease=x=>{const a=Math.min(1,Math.max(0,x));return a*a*(3-2*a)};
+  const band=p=>ease(p/.605);
+  function ink(p,i){
+    const t=(p-.056-i*.054)/.512;
+    return {stroke:ease(t/.57),fill:ease((t-.38)/.62)};
+  }
+  const arrival=(p,i,j)=>ease((p*1.041-.042*j-.16*i-.04)/.547);
+  function signature(root){
+    const strip=root.querySelector('.nmbg');
+    const paths=Array.from(root.querySelectorAll('.nm'),path=>{
+      const length=parseFloat(path.style.getPropertyValue('--l'))||Math.ceil(path.getTotalLength());
+      path.style.strokeDasharray=length;
+      return {path,length};
+    });
+    let drawn=-1;
+    return progress=>{
+      if(drawn===progress)return;
+      drawn=progress;
+      strip.style.transform='scaleX('+band(progress)+')';
+      paths.forEach(({path,length},i)=>{
+        const {stroke,fill}=ink(progress,i);
+        path.style.strokeDashoffset=length*(1-stroke);
+        path.style.fillOpacity=fill;
+      });
+    };
+  }
+  return {duration,ink,arrival,band,signature};
+})();
 window.AYPress=function(node,redraw,reduced){
   const {abs,min,max,exp,sin,cos,round,sign,PI}=Math;
   const clamp=(x,a=0,b=1)=>max(a,min(b,x));
   const ease=x=>clamp(x)**2*(3-2*clamp(x));
   const cuts=window.AYTypeCuts;
-  // The shallow relief is also visible during first paint and on machines
+  // The shallow relief is the fallback for slow connections and devices
   // without WebGL. Keep the front and the return a continuous colour.
   const ramps=[['#4069fb','#3459f1','#1936b6','#203fbf'],['#ff603d','#ff482a','#c22a14','#dc371e']];
   const walls=['#122581','#9e1e0f'];
@@ -58,6 +90,7 @@ window.AYPress=function(node,redraw,reduced){
     plate=next;({rows,vectors,enamel}=plate);
     for(const box of vectors)box.hidden=false;
   }
+  node.hidden=true;
   const stage=node.parentElement;
   const tool=document.createElement('div');
   tool.className='f-striker';tool.hidden=true;tool.setAttribute('aria-hidden','true');
@@ -185,21 +218,25 @@ window.AYPress=function(node,redraw,reduced){
     const axis=(home-s.W*.5)/s.W;
     const zip=ease((s.lead-.032-abs(axis)*.724)/.562);
     // The final S and final stroke of the wordmark reach rest together.
-    const arrival=ease(((1-s.intro)*1.041-.042*j-.16*i-.04)/.547);
+    const arrival=AYOpening.arrival(1-s.intro,i,j);
     const lift=1-arrival;
     const arch=sin(PI*zip);
     const travel=i?s.H-line.y+h*.16:line.y+h*1.16;
     const play=s.motion?1-ease((s.lead+s.grid)/.19):0;
     const load=b.s*play;
-    const pitch=(lift*1.02+arch*.563)*side+play*b.pitch+load*.074;
-    const yaw=arch*axis*.37+play*b.roll*1.5;
+    // On the making-of page a long press turns one piece of type out
+    // of its row. The homepage continues to use the normal key stroke.
+    const turn=s.inspect?.row===i&&s.inspect.column===j?s.inspect.amount:0;
+    const pitch=turn*.235+(lift*1.02+arch*.563)*side+play*b.pitch+load*.074;
+    const yaw=turn*(axis<0?.68:-.68)+arch*axis*.37+play*b.roll*1.5;
     const roll=arch*axis*side*.44+play*b.roll;
     const scale=1-lift*.35-arch*.048-clamp(load)*.036;
     const scatter=ease(s.lead/.52);
     let x=home+axis*h*scatter*1.19+h*load*.014;
     let y=line.y+h*.5+side*travel*zip+h*(lift*.55-.062*sin(PI*arrival)+load*.093);
-    const extrusion=(1-clamp(load)*.93)*(1+max(0,-load)*.89);
+    const extrusion=(1-clamp(load)*.93*(1-turn))*(1+max(0,-load)*.89);
     const flash=ease(b.accent/.171)*play;
+    if(turn)y-=h*turn*.08;
     if(s.finish){
       // A horizontal return stroke. Each letter rolls upright, following
       // the same scroll coordinate on the way in and on the way out.
@@ -219,26 +256,34 @@ window.AYPress=function(node,redraw,reduced){
     s.src=MiniKit.asset(path);s.onload=resolve;s.onerror=reject;
     document.head.append(s);
   });
-  let started=false,render=null,glReady=false;
+  let started=false,render=null,glReady=false,ready=false,usedOutline=false;
+  let limit;
+  function unlock(){
+    clearTimeout(limit);
+    ready=true;redraw();
+  }
   function start(){
     if(started)return;
     started=true;
     const canvas=document.createElement('canvas');
     canvas.className='f-faces';
     const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power',premultipliedAlpha:true});
-    if(!gl)return;
+    if(!gl){unlock();return}
+    // A connection that stalls must not hold the page or lose a scroll.
+    limit=setTimeout(unlock,650);
     Promise.all([
       window.THREE||load('vendor/three.min.js'),
       window.AYLetterforms||load('motion/letterforms.js')
     ]).then(()=>{
+      glReady=!gl.isContextLost();
       render=setup(THREE,window.AYLetterforms,gl);
       node.append(canvas);
       canvas.addEventListener('webglcontextlost',e=>{
-        e.preventDefault();glReady=false;node.classList.remove('f-ink');redraw();
+        e.preventDefault();glReady=false;node.classList.remove('f-ink','f-mix');redraw();
       });
       canvas.addEventListener('webglcontextrestored',()=>{glReady=true;redraw()});
-      requestAnimationFrame(()=>{glReady=!gl.isContextLost();redraw()});
-    }).catch(()=>{/* The outlines are exactly registered to the solid lettering. */});
+      unlock();
+    }).catch(()=>{glReady=false;unlock()});
   }
   function setup(T,model,gl){
     const renderer=new T.WebGLRenderer({canvas:gl.canvas,context:gl,alpha:true,antialias:true});
@@ -357,6 +402,11 @@ window.AYPress=function(node,redraw,reduced){
       scene.add(mesh);b.mesh=mesh;
     }
     for(const sheet of plates)for(const row of sheet.rows)row.forEach(die);
+    // Compile the shared material on a detached canvas. The first clock tick
+    // no longer pays for the shader or exposes an unpositioned letter.
+    const sample=plates[0].rows[0][0].mesh;
+    sample.visible=true;renderer.render(scene,camera);sample.visible=false;
+    renderer.clear();
     let prevW,prevH,prevD;
     return function paint({W,H,tx,ty}){
       const res=min(2,devicePixelRatio*1.15,Math.sqrt(3900000/(W*H)));
@@ -407,10 +457,27 @@ window.AYPress=function(node,redraw,reduced){
     node.hidden=false;
     if(!started)start();
     for(const row of rows)for(const b of row)b.pose=pose(s,b);
-    if(glReady)render(s);
-    if(glReady){
-      if(!node.classList.contains('f-ink'))node.classList.add('f-ink');
-    }else vector(s);
+    // Stay on one material throughout an entrance, even if the timeout
+    // selected the vector renderer. Blend a late upgrade at rest only.
+    if(glReady&&(!usedOutline||s.intro===0||s.lead>=.98)){
+      render(s);
+      if(glReady){
+        if(usedOutline&&!reduced.matches){
+          node.classList.add('f-mix');
+          setTimeout(()=>node.classList.remove('f-mix'),215);
+        }
+        usedOutline=false;
+        if(!node.classList.contains('f-ink'))node.classList.add('f-ink');
+        if(node.classList.contains('f-mix'))vector(s);
+        return;
+      }
+    }
+    vector(s);
+    if(s.intro<.93)usedOutline=true;
   }
-  return {draw,start,point,release,key,get moving(){return spring||tap||!!cursor&&!active},widths:plates[0].widths,endWidths:plates[1].widths};
+  return {draw,start,point,release,key,get contact(){
+      const glyph=rows[0].find(b=>b.down)||rows[1].find(b=>b.down);
+      return glyph?{row:glyph.i,column:glyph.j}:null;
+    },
+    get ready(){return ready},get moving(){return spring||tap||!!cursor&&!active},widths:plates[0].widths,endWidths:plates[1].widths};
 };

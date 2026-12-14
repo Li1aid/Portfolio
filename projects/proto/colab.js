@@ -1,6 +1,10 @@
 /* CoLab. Three connected activities based on the original lesson. */
 (()=>{
   'use strict';
+  if(document.documentElement.classList.contains('wide-project')){
+    Studio.state.layout={n:6,g:12,m:24,progress:0,members:[],version:0};
+    return;
+  }
     var CH = [['Intro', 0, 3, 8, 20], ['Why grids', 45, 2, 16, 20], ['Columns', 185, 12, 12, 16], ['Baseline', 332, 6, 8, 12], ['Responsive', 550, 4, 20, 16], ['Breaking', 680, 8, 6, 10]], END = 765;
     var T = {
       k: ['Kerning', '字距調整', 'The adjustment of space between individual letter pairs to achieve visually pleasing and readable typography. Professional designers fine-tune kerning to create harmonious text.'],

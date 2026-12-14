@@ -6,16 +6,16 @@ This document is the single source of truth for the AI assistant on Aiden Yang's
 
 ## 0. This website (the page the visitor is looking at right now)
 
-Use this section for any question about "this site", "the homepage", "首页", "这个网站", the cowboy, the original knight, the colours or the order of the work.
+Use this section for any question about "this site", "the homepage", "首页", "这个网站", the cowboy, the colours or the order of the work.
 Keep these answers to the usual length (2–3 sentences): give the core idea, and for the full story point to https://aidenyang.me/projects/this-site.html rather than listing every detail below.
 
-- **Order of the work** — Chunks, Lightwell, vividXperience, Whisper Field, ANNO, CoLab, Gyn Radar, This Portfolio. On the last screen, email, LinkedIn and GitHub sit above READY TO START? in the same blue and red 3D lettering as the opening.
-- **Layout** — On desktop, scroll or drag horizontally, jump to a point on the timeline or open the grid at the lower left to see all eight projects. Reel plays six seconds per project.
+- **Order of the work** — Chunks, Lightwell, CoLab, Gyn Radar, This Portfolio. On the last screen, email, LinkedIn and GitHub sit above READY TO START? in the same blue and red 3D lettering as the opening.
+- **Layout** — On desktop, scroll or drag horizontally, jump to a point on the timeline or open the grid at the lower left to see all five projects.
 - **Opening screen** — AIDEN YANG fills in on a yellow band as DESIGNS in blue and PRODUCTS in red settle into place. The custom 3D lettering takes its shapes from the AIDEN YANG wordmark. A satin finish catches the light as you move the pointer. Click a letter or type it on the keyboard to press it down. As you scroll, the two rows part from the middle to reveal Chunks.
-- **Pixel character** — A pixel cowboy follows the selected project. He wears a wide-brimmed hat, a red neckerchief, a blue denim jacket over a cream shirt and straight black trousers. His low brown leather shoes match his satchel. He runs as you move and stops over the current project, with Sydney Harbour behind him for vividXperience and a robot dog beside him for ANNO. The original knight still appears in the older homepage demo in This Portfolio.
+- **Pixel character** — A pixel cowboy follows the selected project. He wears a wide-brimmed hat, a red neckerchief, a blue denim jacket over a cream shirt and straight black trousers. His low brown leather shoes match his satchel. He runs as you move and stops over the current project, with arches behind him in Lightwell and a moving swing in CoLab.
 - **How it was built** — HTML, CSS, JavaScript, Three.js and Blender. Each project has a separate page.
 - **Phones:** a separate upright version that scrolls top to bottom, with one column of large clips.
-- **The chat** — On the desktop homepage, Ask AI sits next to Reel at the bottom right. Opening the chat moves the work and timeline up. The suggested questions follow the current project. Press Escape to close the chat and return to the same spot.
+- **The chat** — On the desktop homepage, Ask AI sits at the bottom right. Opening the chat moves the work and timeline up. The suggested questions follow the current project. Press Escape to close the chat and return to the same spot.
 
 ---
 
@@ -84,9 +84,9 @@ Figma, Rhino, After Effects, Unreal Engine 5 (UE5), Processing, Web (HTML/CSS/JS
 
 ## 4. Projects
 
-The portfolio contains eight works. The display order is in section 0. The numbers below are reference numbers.
+The portfolio contains five works. The display order is in section 0. The numbers below are reference numbers.
 
-The demos illustrate the interactions. Chunks uses sample sentences, the Gyn Radar reading list contains fictional papers and ANNO shows simulated readings. The interactive Sydney scene is a web demo of the Vision Pro concept. The original prototype is in Figma.
+Chunks uses sample sentences. The Gyn Radar demo uses fictional papers.
 
 ### 4.1 Chunks — Language Learning App
 - **Category:** Language Learning · PWA + iOS · 2026
@@ -120,16 +120,20 @@ Aiden designed a pavilion around Oriel, a floor lamp with forty curved fins that
 
 **Design decisions:** the team should open one page and read only what earned their attention, so the pipeline does the scanning, grading and summarising. A journal whitelist keeps quality high, and a second search by publication type deliberately bypasses it, because guidelines can be published anywhere. Favourites are stored on the server with daily snapshots. Every AI analysis is cached per item and the number per run is capped, so cost stays predictable and nothing is analysed twice.
 
-### 4.4 This Portfolio — A Site You Scrub Like a Video Timeline
-- **Category:** Personal site · 2026 (redesigned November 2026)
-- **Role:** Design and direction; built with Claude
+### 4.4 This Portfolio — The Motion Behind the Homepage
+- **Category:** Personal site · 2026
+- **Role:** Design and direction. Claude helped with the original code.
 - **Status:** Live at aidenyang.me, running for about $3/month
 - **Stack:** Plain HTML, CSS and JavaScript on GitHub Pages, no framework and no build step · Cloudflare Worker AI chat at ai.aidenyang.me · D1 conversation log · Cloudflare Access admin
 - **Page:** https://aidenyang.me/projects/this-site.html
 
-**Current homepage** — See section 0. The opening uses twelve custom letter shapes modelled in Blender. Three.js renders the bevelled edges and the brushed metal beneath the coloured lacquer. The letters tilt under the pointer and spring back when it moves away. The scrolling timeline, artwork, model changes and the pixel character share the same position.
+**Signature** — I turned AIDEN YANG into nine SVG paths from Syne ExtraBold. A yellow strip grows from left to right. Outlines start about 64 ms apart, filling as the next ones take shape. In the Signature chapter, choose a letter to enlarge its path and control points, drag the playhead or replay at quarter speed.
 
-**Original timeline** — In This Portfolio, visitors can scrub the previous design, control the pixel knight and replay the signature. The desktop tape deck shows four frames from the earlier homepage. The original has four projects on each of two tracks. The playhead changes the width of the nearest clip and moves the scenery. The name is made from nine letter paths traced and filled in sequence. Aiden directed the project and used Claude for the original code and sprite rig.
+**3D lettering** — The blue DESIGNS row tips upright first. The red PRODUCTS row follows 181 ms later. The last S settles as the G in YANG finishes filling, 1.18 seconds into the opening. I modelled twelve distinct letter shapes in Blender. Three.js lights the bevels and satin finish. A cursor inside the hole of the O misses the letter. Clicking the rim or typing O presses it down. Neighbouring letters spring up in sequence, 34 ms apart.
+
+**From type to work** — A scroll parts the letters from the centre, moves my name into the top left and reveals Chunks. The opening is reversible. Scroll back to close the two rows. The Type chapter lets visitors replay and try this interaction.
+
+**Cowboy** — The 48 × 48 pixel character runs through eight poses. The two arms move four frames apart. The homepage uses distance along the project strip to advance his run, with a breathing and blinking pose at rest. In This Portfolio, selecting a pose pauses the run on the 3D tape deck and in the landscape. The scene arrows cycle through all five projects.
 
 **Behind it:** the AI assistant runs on a Cloudflare Worker that routes chat to Claude or DeepSeek by visitor region, logs conversations to D1 (auto-purged after 30 days), and serves an admin dashboard protected by Cloudflare Access.
 
@@ -144,39 +148,6 @@ Aiden designed a pavilion around Oriel, a floor lamp with forty curved fins that
 **Key features:** free team-up via skill-based profiles; standardized online lectures with quiz-verified attendance; in-class tutorial whiteboard with AI term explanations and live chat.
 
 **Details from the build:** students build a profile by picking a character (Australian animals and icons) and traits in three groups — Personality, Strengths and Team Role — then browse classmates in Team-up, save people and form a team. The sample lecture "Grid Systems in Interaction Design" has chapters (Intro, Why grids, Columns, Baseline, Responsive, Breaking) that each set a live grid's columns, gutter and margin, which students can also drag themselves. A short quiz closes each lecture; attendance is marked at 60% correct or more. In the live tutorial, design terms such as Kerning, Visual Rhythm, Negative Space and Hierarchy are highlighted; hovering one shows a plain explanation and a Chinese translation. Aiden was team lead, made the storyboard and logo, and wrote lecture code; it was a graduation studio team project.
-
-### 4.6 vividXperience — Vision Pro Cultural Tech
-- **Category:** Spatial Design · 2024 · IDEA9105 (design case study)
-- **Role:** UI/UX · Spatial
-- **Tools:** Figma, After Effects
-- **Tagline:** "Bring the magic of Vivid Sydney into your living room — through Vision Pro."
-- **Figma prototype:** https://www.figma.com/proto/pBlwlGPbSkKHGuwY6FfVLJ/Untitled?node-id=2-466&page-id=0%3A1&t=DlUesGIgp7iuU4Tv-1
-
-**What it is:** A Vision Pro application that lets users experience the vibrant atmosphere of Vivid Sydney from home. Through immersive AR/VR, users explore digital replicas of light installations, navigate a 3D panoramic map of the festival, and interact with key highlights.
-
-**Key features:** 3D panoramic map; event discovery; immersive scenes (Opera Light, Harbour Bridge, Drone Show); cross-device album.
-
-### 4.7 Anno — Companion Health Robot
-- **Category:** Health Tech · 2024 (design case study)
-- **Role:** Product · UX
-- **Tools:** Figma, Rhino, Web
-- **Tagline:** "A companion-shaped health system for older adults living alone."
-
-**What it is:** A puppy-shaped smart health companion for older adults living alone. It blends ambient health monitoring with the warmth of a pet — voice, gentle body language, and a small side screen instead of apps and notifications. Medication reminders, anomaly detection, SOS protocols and emotional feedback wrapped in a form that feels like company.
-
-**Key features:** voice-guided conversation; health monitoring + SOS via sensors and a wearable wristband; smart medication dispenser; emotion-based companion behaviours; privacy-respecting display; senior-friendly physical design.
-
-### 4.8 Whisper Field — Immersive Space for Neurodiversity
-- **Category:** Immersive Experience · 2024 (design case study)
-- **Role:** Spatial · Interaction
-- **Tools:** Unreal Engine 5, Processing, Figma
-- **Tagline:** "A non-intrusive, multi-sensory space for ADHD and broader neurodiversity."
-
-**What it is:** A two-part immersive system for people with ADHD and broader neurodiversity. Inside the **Cube**, four screens and a tactile grass floor co-create AI-generated landscapes that breathe through generation, presentation, and deconstruction. Outside, a **Catenary** canopy of flower-shaped lights blooms gently as people gather. Both share one principle — **guiding, never dominating**.
-
-**Key features:** three breathing phases; panoramic 4-wall screens; tactile grass floor; visitor-driven bloom meter; four light modes.
-
-**On the project page** — Move across the grass to see a delayed trail of light inside the Cube. Click a flower to add or remove a visitor beneath the outdoor canopy. On desktop, scroll from the Cube to the canopy to see the installation at night. The two images in Project notes open separate 3D views.
 
 ---
 

@@ -59,12 +59,40 @@ window.ProjectOpening?.(({stage,state,find,smooth,clamp,lerp,PI,wake})=>{
   stage.addEventListener('lostpointercapture',()=>{
     drag=null;stage.classList.remove('holding');wake();
   });
-  let arrangement=false;
+  const heading=find('.word-sun');
+  let arrangement=false,clockOffset=0,landing=0;
+  // The six-second film was recorded after the 1.61s entrance. Track its
+  // clock during the overlap, including whichever face is turned forward.
   return {continuous:true,draw(s){
-    const p=s.reduce?0:s.progress,t=s.time,group=smooth(.14,.91,p);
+    const clip=window.AYRoute?.previewTime?.();
+    if(clip!=null){
+      clockOffset=1.61+clip-s.time;
+      offset=.19+.113*(1.61+clip);
+      const back=clip>=.8&&clip<3.8;
+      if(spun!==back){
+        spun=back;button.setAttribute('aria-pressed',String(back));
+        flips.forEach(card=>card.update(back?1-card.initial:card.initial));
+      }
+      for(const card of flips){
+        const since=clip-(back ? .8 : 3.8);
+        const k=since<0?0:exp(-since*(13-card.i*.71));
+        card.angle=card.flip+(1-2*card.flip)*k;
+      }
+    }
+    // Keep the 16:9 preview crop until the film has cleared, then relax
+    // the orbit and type into the actual window's aspect ratio together.
+    let w=s.w,h=s.h,cardScale=1;
+    if(clip!=null||landing>0){
+      landing=clip!=null?1:max(0,landing-s.dt/.42);
+      const k=smooth(0,1,landing),height=max(s.h,s.w*9/16);
+      w=lerp(s.w,height*16/9,k);h=lerp(s.h,height,k);
+      cardScale=lerp(1,.28*height/min(s.w*.169,s.h*.28),k);
+      heading.style.scale=landing?lerp(1,.338*height/min(s.w*.1995,s.h*.338),k):'';
+    }
+    const p=s.reduce?0:s.progress,t=s.time+clockOffset,group=smooth(.14,.91,p);
     const still=s.paused||s.reduce;
     const inside=!!touching||rail.matches(':focus-within');
-    if(!drag&&!still){
+    if(clip==null&&!drag&&!still){
       speed*=exp(-s.dt*4);
       if(!inside)offset+=s.dt*(.113+speed);
     }
@@ -90,9 +118,9 @@ window.ProjectOpening?.(({stage,state,find,smooth,clamp,lerp,PI,wake})=>{
       const radiusY=.29+.024*sin(2*a)**2+.39*away+.24*fly;
       const px=side*radiusX+.006*drift-.011*s.x*depth;
       const py=-cos(a)*radiusY+.017*sin(a*2)+.008*drift-.008*s.y;
-      const x=s.w*lerp(px,(i-1)*.277*min(1,1.75*s.h/s.w),first?group:0);
-      const y=s.h*lerp(py,.163,first?group:0);
-      const scale=lerp((.74+.23*depth+.027*drift)*(1-.5*fly),first?1.41:.62,group);
+      const x=w*lerp(px,(i-1)*.277*min(1,1.75*s.h/s.w),first?group:0);
+      const y=h*lerp(py,.163,first?group:0);
+      const scale=cardScale*lerp((.74+.23*depth+.027*drift)*(1-.5*fly),first?1.41:.62,group);
       const tilt=(-.166*side+.142*cos(3*a)+drift*.061)*(1-group)+.025*group*(i-1);
       const barrel=-.38*side+.14*s.x+.14*drift+fly*1.36;
       const pitch=.39*cos(a)+.13*s.y+.12*drift;

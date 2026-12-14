@@ -15,12 +15,9 @@ Contact: AidenYang5995@gmail.com · https://www.linkedin.com/in/aiden-yang-ty ·
 
 - [Chunks](https://aidenyang.me/projects/chunks.html) — English practice with phrases from everyday conversations.
 - [Lightwell](https://aidenyang.me/fly-through/) — A pavilion walkthrough, interactive floor lamp and lighting studies.
-- [vividXperience](https://aidenyang.me/projects/vivid.html) — A Vision Pro concept for experiencing Vivid Sydney from home.
-- [Whisper Field](https://aidenyang.me/projects/whisper.html) — An installation with a responsive grass floor and a canopy of lights.
-- [ANNO](https://aidenyang.me/projects/anno.html) — A companion robot concept for older people living alone.
 - [CoLab](https://aidenyang.me/projects/colab.html) — A classroom platform for international design students at the University of Sydney.
 - [Gyn Radar](https://aidenyang.me/projects/gyn-dashboard.html) — A daily reading list for a medical research team. The demo uses fictional papers.
-- [This Portfolio](https://aidenyang.me/projects/this-site.html) — The original timeline, pixel knight and animated wordmark.
+- [This Portfolio](https://aidenyang.me/projects/this-site.html) — Replay the signature, press the 3D letters and step through the pixel cowboy’s eight running poses.
 
 ## Optional
 

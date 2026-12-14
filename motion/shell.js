@@ -10,12 +10,15 @@
   const isGrid=!one('#tl-root');
   // Replay the opening on refresh. Direct links and browser Back still use
   // the project and exact scroll position saved by the horizontal gallery.
-  if(!isGrid&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
+  if(history.state?.ayRestore){
+    const {ayRestore,...saved}=history.state;
+    history.replaceState(saved,'');
+  }else if(!isGrid&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
     const {ayKey,ayPosition,ayHome,...state}=history.state||{};
     history.replaceState(state,'','#start');
   }
   const roles={
-    lightwell:'Spatial study',vivid:'Mixed reality',whisper:'Installation',anno:'Companion robot',
+    lightwell:'Spatial study',
     colab:'Learning platform',gyn:'Research tool',chunks:'Language app',portfolio:'Creative coding'
   };
   const projects=all(isGrid?'[data-work]':'#tl-world .clip').map(el=>{

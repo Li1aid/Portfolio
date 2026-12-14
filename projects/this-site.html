@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="../motion/travel.js?v=40a0372b21"></script>
 <!-- Primary SEO -->
 <title>This Portfolio · Aiden Yang</title>
-<meta content="Scrub the original homepage timeline, move the pixel knight and replay the Aiden Yang wordmark." name="description"/>
-<meta content="interactive portfolio, timeline, motion design, Three.js, pixel animation, Aiden Yang, Xuejian Yang, Sydney designer" name="keywords"/>
+<meta content="A look inside the homepage, from the timing of the lettering to the little cowboy who tracks your place in the gallery." name="description"/>
+<meta content="interactive portfolio, kinetic typography, motion design, Three.js, pixel animation, Aiden Yang, Xuejian Yang, Sydney designer" name="keywords"/>
 <meta content="Xuejian (Aiden) Yang · 杨雪健" name="author"/>
 <link href="https://aidenyang.me/projects/this-site.html" rel="canonical"/>
 <!-- Open Graph -->
 <meta content="article" property="og:type"/>
 <meta content="https://aidenyang.me/projects/this-site.html" property="og:url"/>
 <meta content="This Portfolio · Aiden Yang" property="og:title"/>
-<meta content="An interactive look at the timeline, pixel knight and animated wordmark." property="og:description"/>
+<meta content="The motion behind Aiden Yang’s homepage, from the animated wordmark to a running pixel cowboy." property="og:description"/>
 <meta content="https://aidenyang.me/motion/selected-work.jpg" property="og:image"/>
 <meta content="Aiden Yang Portfolio" property="og:site_name"/>
 <link rel="stylesheet" href="case.css?v=af62de21a"/>
@@ -29,7 +30,7 @@
       "name": "This Portfolio",
       "url": "https://aidenyang.me/projects/this-site.html",
       "mainEntityOfPage": "https://aidenyang.me/projects/this-site.html",
-      "description": "Scrub the original homepage timeline, move the pixel knight and replay the Aiden Yang wordmark.",
+      "description": "A look inside the homepage, from the timing of the lettering to the little cowboy who tracks your place in the gallery.",
       "image": "https://aidenyang.me/motion/selected-work.jpg",
       "inLanguage": [
         "en",
@@ -72,9 +73,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C12E'/%3E%3Cpath d='M2 26L13 6h6l11 20h-7l-2-4H11l-2 4zm11-9h6l-3-6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../miniatures.css?v=c7557945d3"/>
 <link rel="stylesheet" href="studio.css?v=9be3f25010"/>
-<link rel="stylesheet" href="proto/this-site.css"/>
+<link rel="stylesheet" href="proto/this-site.css?v=79a77aae8a"/>
 <link rel="stylesheet" href="proto/linked.css?v=4279589d4b"/>
 <link rel="preload" as="script" href="../vendor/three.min.js">
+<link rel="preload" as="script" href="../motion/portfolio.js?v=5b72281f26">
+<link rel="preload" as="script" href="../motion/way.js?v=d5295cf1c5">
 <style>html:not(.wide-project) :is(.mx-opening,.mx-topic,.mx-copy){display:none}</style>
 <script>
 (() => {
@@ -83,93 +86,196 @@
   wide.addEventListener('change', () => location.reload());
 })();
 </script>
-<link rel="stylesheet" href="../motion/project.css?v=1c6700aed7" media="(min-width:701px)">
-<link rel="stylesheet" href="../motion/details.css?v=ecd785d669" media="(min-width:701px)">
-<link rel="stylesheet" href="../motion/portfolio.css?v=baf3feb809" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/project.css?v=2e8061bc51" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/details.css?v=912ae6b82e" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/folio.css?v=4c26127fc8" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/portfolio.css?v=ab3f4a1a04" media="(min-width:701px)">
 </head>
 <body data-film="portfolio" class="case lane-products">
-<header class="cs-head"><a class="cs-name" href="../index.html" aria-label="Aiden Yang, home"><svg viewBox="0 10 720 52" aria-hidden="true" fill="#141414"><path d="M0.7 59.4 31.6 13.3H51.6L82.8 59.4H63L58.5 52.4H25L20.5 59.4ZM51.5 41.6 41.7 26.5 32 41.6Z"/><path d="M87.5 13.3H105.5V59.4H87.5Z"/><path d="M166.3 13.3Q176 13.3 182.4 15.2Q188.7 17.1 192.3 20.3Q195.9 23.5 197.4 27.7Q198.9 31.8 198.9 36.4Q198.9 40.9 197.2 45Q195.5 49.2 191.8 52.4Q188 55.7 181.8 57.5Q175.5 59.4 166.3 59.4H114.5V13.3ZM132.5 45H165.6Q169.6 45 172.4 44.5Q175.2 43.9 176.9 42.8Q178.6 41.8 179.4 40.1Q180.1 38.5 180.1 36.4Q180.1 34.2 179.4 32.6Q178.6 31 176.9 29.9Q175.2 28.8 172.4 28.3Q169.6 27.7 165.6 27.7H132.5Z"/><path d="M224.1 40V45.7H278.8V59.4H206.1V13.3H278.6V27H224.1V32.8H268.7V40Z"/><path d="M351.5 41.3V13.3H369.5V59.4H351.5L304 31.9V59.4H286V13.3H304Z"/><path d="M469.2 13.3 440.1 47.7V59.4H422.1V47.7L392.9 13.3H414.1L431.1 34.8L448 13.3Z"/><path d="M455.9 59.4 486.8 13.3H506.8L538 59.4H518.2L513.6 52.4H480.2L475.7 59.4ZM506.7 41.6 496.9 26.5 487.1 41.6Z"/><path d="M607.1 41.3V13.3H625.1V59.4H607.1L559.6 31.9V59.4H541.6V13.3H559.6Z"/><path d="M675 60.8Q665.6 60.8 657.8 59.7Q650 58.6 644.3 55.9Q638.6 53.2 635.4 48.5Q632.3 43.8 632.3 36.7Q632.3 29.6 635.5 24.8Q638.6 20 644.6 17.2Q650.5 14.3 658.8 13.1Q667 11.9 677.2 11.9Q690.5 11.9 699.5 14.3Q708.6 16.8 713.3 21.3Q718.1 25.8 718.4 32H699.7Q698.8 30.4 696.5 28.9Q694.2 27.4 689.6 26.5Q685 25.6 677.2 25.6Q667.9 25.6 662.2 26.7Q656.4 27.8 653.8 30.2Q651.1 32.7 651.1 36.7Q651.1 40.2 653.8 42.6Q656.6 44.9 662.6 46Q668.7 47.2 678.6 47.2Q685.6 47.2 690.7 46.5Q695.9 45.9 700.1 44.6Q702.3 44 704.4 43.1H681V35.6H719.4V59.4H705.3Q705.3 57.2 705.9 54.5Q706.5 51.8 707.4 48.7Q707.6 48 707.8 47.3Q703.7 53 697 56.4Q688.2 60.8 675 60.8Z"/></svg></a><nav class="cs-run" aria-label="All works"><a class="p" href="chunks.html" aria-label="Chunks"><span></span></a><a class="d" href="../fly-through/index.html" aria-label="Lightwell"><span></span></a><a class="d" href="vivid.html" aria-label="vividXperience"><span></span></a><a class="d" href="whisper.html" aria-label="Whisper Field"><span></span></a><a class="d" href="anno.html" aria-label="ANNO"><span></span></a><a class="d" href="colab.html" aria-label="CoLab"><span></span></a><a class="p" href="gyn-dashboard.html" aria-label="Gyn Radar"><span></span></a><a class="p" href="this-site.html" aria-label="This Portfolio" aria-current="page"><span></span></a></nav><div class="cs-tools"><button class="ask-aiden" aria-controls="chat" aria-expanded="false" type="button" aria-label="Ask AI Aiden"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 01-1-4C3 7.3 6.8 4 12 4s9 3.3 9 8-3.8 8-9 8c-1.6 0-3-.3-4.3-.9L3 21z" fill="#F2C12E" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 11v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Ask AI</span></button><a class="cs-next" href="chunks.html">Chunks <span aria-hidden="true">→</span></a></div></header>
+<header class="cs-head"><a class="cs-name" href="../index.html" aria-label="Aiden Yang, home"><svg viewBox="0 10 720 52" aria-hidden="true" fill="#141414"><path d="M0.7 59.4 31.6 13.3H51.6L82.8 59.4H63L58.5 52.4H25L20.5 59.4ZM51.5 41.6 41.7 26.5 32 41.6Z"/><path d="M87.5 13.3H105.5V59.4H87.5Z"/><path d="M166.3 13.3Q176 13.3 182.4 15.2Q188.7 17.1 192.3 20.3Q195.9 23.5 197.4 27.7Q198.9 31.8 198.9 36.4Q198.9 40.9 197.2 45Q195.5 49.2 191.8 52.4Q188 55.7 181.8 57.5Q175.5 59.4 166.3 59.4H114.5V13.3ZM132.5 45H165.6Q169.6 45 172.4 44.5Q175.2 43.9 176.9 42.8Q178.6 41.8 179.4 40.1Q180.1 38.5 180.1 36.4Q180.1 34.2 179.4 32.6Q178.6 31 176.9 29.9Q175.2 28.8 172.4 28.3Q169.6 27.7 165.6 27.7H132.5Z"/><path d="M224.1 40V45.7H278.8V59.4H206.1V13.3H278.6V27H224.1V32.8H268.7V40Z"/><path d="M351.5 41.3V13.3H369.5V59.4H351.5L304 31.9V59.4H286V13.3H304Z"/><path d="M469.2 13.3 440.1 47.7V59.4H422.1V47.7L392.9 13.3H414.1L431.1 34.8L448 13.3Z"/><path d="M455.9 59.4 486.8 13.3H506.8L538 59.4H518.2L513.6 52.4H480.2L475.7 59.4ZM506.7 41.6 496.9 26.5 487.1 41.6Z"/><path d="M607.1 41.3V13.3H625.1V59.4H607.1L559.6 31.9V59.4H541.6V13.3H559.6Z"/><path d="M675 60.8Q665.6 60.8 657.8 59.7Q650 58.6 644.3 55.9Q638.6 53.2 635.4 48.5Q632.3 43.8 632.3 36.7Q632.3 29.6 635.5 24.8Q638.6 20 644.6 17.2Q650.5 14.3 658.8 13.1Q667 11.9 677.2 11.9Q690.5 11.9 699.5 14.3Q708.6 16.8 713.3 21.3Q718.1 25.8 718.4 32H699.7Q698.8 30.4 696.5 28.9Q694.2 27.4 689.6 26.5Q685 25.6 677.2 25.6Q667.9 25.6 662.2 26.7Q656.4 27.8 653.8 30.2Q651.1 32.7 651.1 36.7Q651.1 40.2 653.8 42.6Q656.6 44.9 662.6 46Q668.7 47.2 678.6 47.2Q685.6 47.2 690.7 46.5Q695.9 45.9 700.1 44.6Q702.3 44 704.4 43.1H681V35.6H719.4V59.4H705.3Q705.3 57.2 705.9 54.5Q706.5 51.8 707.4 48.7Q707.6 48 707.8 47.3Q703.7 53 697 56.4Q688.2 60.8 675 60.8Z"/></svg></a><nav class="cs-run" aria-label="All works"><a class="p" href="chunks.html" aria-label="Chunks"><span></span></a><a class="d" href="../fly-through/index.html" aria-label="Lightwell"><span></span></a><a class="d" href="colab.html" aria-label="CoLab"><span></span></a><a class="p" href="gyn-dashboard.html" aria-label="Gyn Radar"><span></span></a><a class="p" href="this-site.html" aria-label="This Portfolio" aria-current="page"><span></span></a></nav><div class="cs-tools"><button class="ask-aiden" aria-controls="chat" aria-expanded="false" type="button" aria-label="Ask AI Aiden"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 01-1-4C3 7.3 6.8 4 12 4s9 3.3 9 8-3.8 8-9 8c-1.6 0-3-.3-4.3-.9L3 21z" fill="#F2C12E" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 11v2m4-2v2m4-2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Ask AI</span></button><a class="cs-next" href="chunks.html">Chunks <span aria-hidden="true">→</span></a></div></header>
 <main>
 <section class="mx-opening" aria-label="This Portfolio">
   <div class="mx-stage">
-<canvas class="tape-land" aria-hidden="true"></canvas>
-    <div class="tape-level" aria-hidden="true">
-      <div class="tape-heading"></div>
-      <div class="tape-name"><svg viewBox="-2 9 724 55" aria-label="Aiden Yang"></svg></div>
-      <div class="tape-hero"></div>
-    </div>
-    <div class="tape-ticks" aria-hidden="true"><div class="tape-pin"></div></div>
-    <button class="tape-jump mx-centre" type="button"><svg viewBox="0 0 18 19" fill="currentColor" width="17" height="18" aria-hidden="true"><path d="M1 16v-4h2v2h12v-2h2v4ZM8 12V6H6v2H4V5h2V3h2V1h2v2h2v2h2v3h-2V6h-2v6Z"/></svg>Jump</button>
-    <div class="mx-dock">
-      <a class="mx-scroll" href="#demo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12l7 8 7-8M12 3v17"/></svg>Scrub the timeline</a>
-      <button type="button" class="mx-pause" aria-label="Pause motion" title="Pause motion" aria-pressed="false"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 20 20"><path class="stop" fill="currentColor" d="M5 4h3v12H5zm7 0h3v12h-3z"/><path class="play" fill="currentColor" d="M6 3l11 7-11 7Z"/></svg></button>
+    <div class="tape-sky">
+      <canvas class="tape-land" aria-hidden="true"></canvas>
+      <div class="tape-level" aria-hidden="true">
+        <div class="tape-heading"></div>
+        <div class="tape-hero"></div>
+      </div>
+      <div class="tape-ticks" aria-hidden="true"><div class="tape-pin"></div></div>
+      <button class="tape-jump mx-centre" type="button"><svg viewBox="0 0 18 19" fill="currentColor" width="17" height="18" aria-hidden="true"><path d="M1 16v-4h2v2h12v-2h2v4ZM8 12V6H6v2H4V5h2V3h2V1h2v2h2v2h2v3h-2V6h-2v6Z"/></svg>Jump</button>
+      <div class="mx-dock">
+        <a class="mx-scroll" href="#demo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12l7 8 7-8M12 3v17"/></svg>Explore the motion</a>
+        <button type="button" class="mx-pause" aria-label="Pause motion" title="Pause motion" aria-pressed="false"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 20 20"><path class="stop" fill="currentColor" d="M5 4h3v12H5zm7 0h3v12h-3z"/><path class="play" fill="currentColor" d="M6 3l11 7-11 7Z"/></svg></button>
+      </div>
     </div>
   </div>
 </section>
+<template id="folio-take">
+  <div class="pf-edit">
+    <canvas class="pf-strip" role="img" aria-label="The project gallery and the pixel landscapes beneath it"></canvas>
+    <div class="ts-print" aria-label="Aiden Yang designs products. Press the letters or use the matching keys." role="group" tabindex="0">
+      <div class="ts-lockup" aria-hidden="true"></div>
+      <div class="ts-blocks" aria-hidden="true"></div>
+    </div>
+    <div class="pf-notes" aria-hidden="true">
+      <svg class="pf-line" aria-hidden="true"><path/><circle r="4"/></svg>
+      <p></p>
+    </div>
+    <div class="pf-controls">
+      <div class="pf-time" role="group" aria-label="Replay the homepage opening">
+        <button class="pf-play" type="button" aria-label="Replay opening">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="pf-replay" d="M3 2v6h6M3 8a7 7 0 1 1 0 5"/><path class="pf-pause" d="M6 3v14M14 3v14"/><path class="pf-resume" d="M6 3v14l11-7Z"/></svg>
+          <span>Replay</span>
+        </button>
+        <input type="range" min="0" max="1180" step="1" value="1180" aria-label="Opening animation time">
+        <output aria-live="off">1.18 s</output>
+        <button class="pf-slow" type="button" aria-pressed="false" aria-label="Quarter speed">¼×</button>
+      </div>
+      <div class="pf-scrub" role="group" aria-label="Browse the project landscapes">
+        <span class="pf-current">Drag to browse</span>
+        <input type="range" min="0" max="4" step="0.01" value="0" aria-label="Project and pixel scene">
+      </div>
+      <div class="pf-cycle" role="group" aria-label="Inspect the run cycle">
+        <button type="button" class="pf-run">Pause</button>
+        <span></span>
+      </div>
+      <button class="pf-annotations" type="button" aria-pressed="true">
+        <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle class="pf-dot" cx="10" cy="10" r="4.5"/></svg>Annotations
+      </button>
+    </div>
+  </div>
+</template>
 <div class="workroom">
 <section class="cs-hero" data-study="portfolio"><div class="cs-col">
 <p class="cs-tag">Creative coding · 2026</p>
 <h1>This Portfolio</h1>
 
-<p class="cs-sub">An interactive version of the original homepage.</p>
-<p class="cs-cta"><a class="demo-jump" href="#demo">Try the timeline<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></p>
-<dl class="cs-meta"><div><dt>Role</dt><dd>Design · Direction</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Stack</dt><dd>HTML · CSS · JS, no build</dd></div><div><dt>Built With</dt><dd>Claude</dd></div></dl>
+<p class="cs-sub">How I animated the signature, the 3D type and the cowboy on my homepage.</p>
+<p class="cs-cta"><a class="demo-jump" href="#demo">Replay the opening<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v13m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></p>
+<dl class="cs-meta"><div><dt>Role</dt><dd>Design · Direction</dd></div><div><dt>Year</dt><dd>2026</dd></div><div><dt>Lettering</dt><dd>SVG and 3D type</dd></div><div><dt>Tools</dt><dd>Blender · Three.js · SVG · Canvas</dd></div></dl>
 </div>
 <figure class="exhibit" data-loading>
   <div class="exhibit-bar"><button type="button" id="expand-model" class="size-control" aria-label="Expand model" title="Expand model" aria-haspopup="dialog" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6m0 6l6.5-6.5"/></svg>
 </button>
 </div>
-  <div id="study-view"><img src="../Assets/mini/portfolio.webp?v=5e4b6767f3" alt="A miniature editing console with the portfolio timeline" width="1240" height="800" fetchpriority="high"/></div>
+  <div id="study-view"><img src="../Assets/mini/portfolio.webp?v=4ebd69e9ca" alt="A miniature reel-to-reel deck showing the homepage lettering" width="1240" height="800" fetchpriority="high"/></div>
   <div class="model-actions" id="study-actions" role="group" aria-label="Explore model" hidden></div>
 </figure></section>
-<section id="demo" class="workbench" aria-labelledby="lab-title">
-<div class="bench-heading"><h2 id="lab-title">Original homepage</h2><div class="bench-tabs" role="group" aria-label="Demos"><button type="button" data-part="timeline" aria-controls="proto" aria-pressed="true">Timeline</button><button type="button" data-part="knight" aria-controls="proto2" aria-pressed="false">Pixel knight</button><button type="button" data-part="signature" aria-controls="proto3" aria-pressed="false">Wordmark</button></div></div>
-<div class="desk" id="proto" role="group" aria-label="Timeline"></div>
-<div class="desk" id="proto2" role="group" aria-label="Pixel knight" hidden></div>
-<div class="desk" id="proto3" role="group" aria-label="Wordmark" hidden></div>
-</section>
+<div id="demo" class="workbench">
+  <section class="ts-score" aria-labelledby="ts-name-title">
+    <div class="ts-face">
+      <div class="ts-copy">
+        <h2 id="ts-name-title">The wordmark</h2>
+        <p>I turned my name into nine SVG paths. Each outline starts 64 milliseconds after the last and fills as the next one takes shape.</p>
+        <div class="ts-name" role="group" aria-label="Select a letter to see its outline"></div>
+        <p class="ts-select">Pick a letter to trace it.</p>
+      </div>
+      <figure class="ts-glyph">
+        <svg viewBox="0 0 480 368" class="ts-grid" aria-hidden="true">
+          <defs>
+            <pattern id="dots" patternUnits="userSpaceOnUse" width="14" height="14" x="2" y="2">
+              <circle cx="1" cy="1" r=".86" fill="currentColor" opacity=".32"/>
+            </pattern>
+          </defs>
+          <rect width="480" height="368" fill="url(#dots)"/>
+          <g class="ts-guides"></g>
+          <g class="ts-detail"></g>
+        </svg>
+        <figcaption><span class="ts-glyph-name"></span><span class="ts-glyph-mode">Outline</span></figcaption>
+      </figure>
+    </div>
+    <div class="ts-transport"></div>
+  </section>
+  <section class="ts-type" id="type" aria-labelledby="ts-type-title">
+    <div class="ts-fixed">
+      <div class="ts-type-head">
+        <h2 id="ts-type-title">The opening</h2>
+        <div class="ts-annotation">
+          <p class="ts-greeting">DESIGNS tips upright first. PRODUCTS follows 181 ms later. The last S lands as the G in YANG fills in.</p>
+          <p class="ts-parting">The centre letters part first. My name shrinks into the corner and Chunks comes through the gap.</p>
+        </div>
+      </div>
+      <div class="ts-print" role="group" aria-label="Aiden Yang designs products. Press a letter with your mouse or keyboard." tabindex="0">
+        <div class="ts-lockup" aria-hidden="true"></div>
+        <div class="ts-blocks" aria-hidden="true"></div>
+        <figure class="ts-chunks">
+          <img src="../Assets/mini/chunks.webp" width="1240" height="800" alt="Chunks emerging between the rows of type" loading="lazy" decoding="async">
+          <figcaption>Chunks</figcaption>
+        </figure>
+      </div>
+      <div class="ts-instructions">
+        <span class="ts-keys">Click or type a letter to send a ripple along its row.</span>
+        <button type="button" class="ts-through"><span>Open the rows</span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 1v15m-6-6 6 6 6-6"/></svg></button>
+      </div>
+      <div class="ts-transport"></div>
+    </div>
+  </section>
+  <section class="ts-cowboy" id="cowboy" aria-labelledby="ts-run-title">
+    <div class="ts-desk">
+      <div class="ts-gait">
+        <h2 id="ts-run-title">The run cycle</h2>
+        <p>The cowboy marks your place in the gallery. I drew his run on a 48 × 48 grid, with the arms four frames apart. When you stop, he catches his breath.</p>
+        <div class="ts-poses" role="group" aria-label="Choose a frame from the cowboy’s run"></div>
+        <button type="button" class="ts-run"></button>
+      </div>
+    </div>
+    <figure class="ts-crossing">
+      <canvas class="ts-country" aria-label="The cowboy running through the project landscapes"></canvas>
+      <figcaption>
+        <button type="button" aria-label="Previous landscape" class="ts-west">←</button>
+        <span aria-live="polite"></span>
+        <button type="button" aria-label="Next landscape" class="ts-east">→</button>
+      </figcaption>
+    </figure>
+  </section>
 </div>
-
+</div>
 <section class="cs-sec"><div class="cs-col">
-<h2>One playhead</h2>
-<p>I borrowed the two tracks from a video editor. The same scroll position controls the zoom, the width of each clip and the distance the knight travels.</p>
-<p>The knight fills a gap above the second track. Scrub backwards and the animation retraces the same steps.</p>
+<h2>The opening</h2>
+<p>I drew my name as SVG paths and set the two rows of 3D type on the same 1.18-second timeline. The G in YANG finishes filling as the final S in PRODUCTS settles.</p>
+<p>I modelled the bevels in Blender. The cursor can pass through the centre of the O. Press the rim and the neighbouring letters spring up in sequence.</p>
 </div></section>
-
-<details class="archive"><summary>Earlier homepage designs</summary><section class="cs-shots"><img src="../Assets/site/home-1.jpg" alt="The homepage at rest: the name, DESIGNS in blue and PRODUCTS in red on one timeline" width="2160" height="1215" decoding="async" fetchpriority="low" loading="lazy"/></section>
-<section class="cs-shots c2"><img src="../Assets/site/home-2.jpg" alt="Zoomed out: clips on two tracks under a ruler" width="2160" height="1215" decoding="async" fetchpriority="low" loading="lazy"/><img src="../Assets/site/home-3.jpg" alt="The knight attacking a skeleton on the empty stretch of the upper track" width="2160" height="1215" decoding="async" fetchpriority="low" loading="lazy"/></section>
-<section class="cs-shots"><img src="../Assets/site/knight-scene.png" alt="Close-up of the knight, three skeletons and the scenery" width="1780" height="340" decoding="async" fetchpriority="low" loading="lazy" class="px"/></section></details>
+<section class="cs-sec"><div class="cs-col">
+<h2>The gallery</h2>
+<p>The centre letters part first. I use the same scroll position to open the gap and bring Chunks forward, so the whole movement works in reverse.</p>
+<p>The cowboy tracks the progress bar. I drew a different scene for each project. He passes under the arches in Lightwell and runs past a swing in CoLab.</p>
+</div></section>
+<section class="cs-sec"><div class="cs-col">
+<h2>The monitor</h2>
+<p>I use the canvas that draws the cowboy as a live texture on the monitor. As the camera pulls back, the same run continues behind the curved glass.</p>
+</div></section>
 </main>
 <footer class="cs-end" style="--next-lane: #D9412C"><div class="cs-end-row"><span>Next</span></div><a class="cs-big" href="chunks.html"><span><i></i>Chunks</span><img src="../Assets/mini/chunks.webp?v=9bc3789ade" width="1240" height="800" decoding="async" fetchpriority="low" loading="lazy" alt=""/></a><nav class="cs-return" aria-label="Project navigation"><a class="cs-back" href="../index.html#portfolio"><span aria-hidden="true">←</span> Back to timeline</a><a href="../works.html" class="cs-overview"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M0 0h6v6H0zM8 0h6v6H8zM0 8h6v6H0zM8 8h6v6H8z"/></svg> All works</a></nav></footer>
 <div class="cs-chat-wrap" hidden><div id="chat" role="region" aria-label="Chat with AI Aiden">
 <div class="chat-log"><div class="chat-top"><button type="button" class="chat-close" aria-label="Close conversation"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div><div class="chat-msgs" aria-live="polite"></div></div>
 <form><span class="chat-dot" aria-hidden="true"></span><input type="text" aria-label="Ask AI Aiden" placeholder="Chat with AI Aiden" autocomplete="off"><button type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button></form>
 </div></div>
-<script src="../chat.js?v=48ec96fc50"></script>
-<script src="studio.js?v=67b96988de"></script>
-<script src="proto/kit.js"></script>
-<script src="proto/sprites.js?v=f8f5793cf"></script>
-<script src="proto/this-site.js?v=b1d8bde10d"></script>
+<script src="../chat.js?v=72b7c2974a"></script>
+<script src="studio.js?v=816d2b7b1a"></script>
+<script src="../motion/outline.js?v=c7cc9b7447"></script>
+<script src="../motion/press.js?v=7e6884231e"></script>
+<script src="../motion/way.js?v=d5295cf1c5"></script>
+<script src="proto/this-site.js?v=bcdfa028fd"></script>
 <dialog id="model-inspector" aria-labelledby="model-title">
   <header>
     <span id="model-title"></span>
     <a id="project-link" hidden>View project ↗</a>
-    <button type="button" class="size-control" aria-label="Collapse model" title="Collapse model (Esc)" autofocus>
+    <button type="button" class="size-control" aria-label="Collapse model" title="Collapse model (Esc)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10h-6V4m0 6l6.5-6.5M4 14h6v6m0-6l-6.5 6.5"/></svg>
     </button>
   </header>
   <div id="inspect-view"><img hidden alt=""></div>
   <div class="model-actions" id="model-actions" role="group" aria-label="Explore model" hidden></div>
 </dialog>
-<script src="../scenes/kit.js?v=cb73888dcf"></script>
-<script src="../gallery.js?v=55e871ff87"></script>
+<script src="../scenes/kit.js?v=ae3ab01762"></script>
+<script src="../gallery.js?v=8e24cdf6ae"></script>
 <script src="../viewer.js"></script>
-<script src="../study.js?v=92c0db683a"></script>
-<script src="../motion/travel.js?v=d730b497f3"></script>
-<script src="../motion/project.js?v=22a001e6fc"></script>
+<script src="../study.js?v=faabe04a83"></script>
+<script src="../motion/project.js?v=f89f505e21"></script>
 <script src="../motion/details.js?v=5822d26eed"></script>
-<script src="../motion/way.js?v=330bae060b"></script>
-<script src="../motion/portfolio.js?v=2c5270fe17"></script>
+<script src="../motion/ribbon.js?v=29997f8a4e"></script>
+<script src="../motion/portfolio.js?v=5b72281f26"></script>
 </body>
 </html>

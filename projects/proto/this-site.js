@@ -1,230 +1,378 @@
-/* The monitor is the real horizontal timeline in a read-only local frame.
-   Scrubbing, clip expansion, parallax and zoom use the homepage's numbers. */
-(()=>{
-  'use strict';
-  const edit=Studio.state.edit={};
-  Studio.linkViews({
-    timeline:['timeline','Try the timeline'],knight:['knight','Move the knight'],signature:['opening','Replay the wordmark']
-  });
-  P.mount('proto',root=>{
-    root.innerHTML=`
-      <div class="ts-monitor">
-        <div class="ts-screen" role="img" aria-label="Interactive preview of the homepage timeline"></div>
-        <section class="ts-instruments">
-          <span>Playhead</span>
-          <h3 aria-live="polite">ANNO</h3>
-          <dl>
-            <div><dt>Scroll</dt><dd>—</dd></div>
-            <div><dt>Zoom</dt><dd>—</dd></div>
-            <div><dt>Clip expansion</dt><dd>—</dd></div>
-            <div><dt>Far layer</dt><dd>—</dd></div>
-            <div><dt>Near layer</dt><dd>—</dd></div>
-          </dl>
-          <div class="ts-step">
-            <button type="button" aria-label="Previous stop">←</button>
-            <button type="button" aria-label="Next stop">→</button>
-          </div>
-        </section>
+/* A motion specimen built from the same strokes, meshes and run cycle as
+   the desktop homepage. The only extra clock here is the user's playback rate. */
+'use strict';
+Studio.state.edit={};
+window.AYStudies=({score,type,field,model})=>{
+  const {max,min,round,floor,abs,exp}=Math;
+  const clamp=(n,a=0,b=1)=>max(a,min(b,n)),mix=(a,b,x)=>a+(b-a)*x;
+  const rise=(a,b,n)=>{const t=clamp((n-a)/(b-a));return t*t*(3-2*t)};
+  const q=(s,root=document)=>root.querySelector(s);
+  const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const duration=AYOpening.duration;
+  const letters=all('.cs-name path');
+  const caps='AIDENYANG';
+  function nameplate(node){
+    node.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true" viewBox="-14 4 748 66" stroke-linejoin="round">
+      <rect class="nmbg" x="-14" y="4" width="748" height="66" fill="#f2c12e" stroke="none"/>
+    </svg>`);
+    const mark=q('svg',node);
+    for(const item of letters){
+      const copy=item.cloneNode();copy.classList.add('nm');mark.append(copy);
+    }
+    return AYOpening.signature(mark);
+  }
+  function visible(node,change,threshold=0,margin='0px'){
+    const io=new IntersectionObserver(([entry])=>{
+      change(entry.isIntersecting&&entry.intersectionRatio>=threshold);
+    },{threshold,rootMargin:margin});
+    io.observe(node);
+  }
+  function button(node,cls,label){
+    const b=document.createElement('button');
+    b.type='button';b.className=cls;b.setAttribute('aria-label',label);
+    node.append(b);return b;
+  }
+  const paths={
+    Play:'M5 3 18 10 5 17Z',
+    Pause:'M4 3h4v14H4zM12 3h4v14h-4z',
+    Replay:'M3 1v7h7L7 5a6 6 0 1 1-2.4 6H2A8.4 8.4 0 1 0 5.3 3.4Z'
+  };
+  function setLabel(b,title,suffix=''){
+    if(b.dataset.mode===title)return;
+    b.dataset.mode=title;
+    b.innerHTML=`<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="${paths[title]}"/></svg>${title}${suffix}`;
+  }
+  // Each timeline shows source time. Slow motion stretches real time only.
+  function transport(host,label,draw,ready=()=>true){
+    const bar=q('.ts-transport',host);
+    bar.innerHTML=`<button class="ts-toggle" type="button"></button>
+      <div class="ts-scale">
+        <div aria-hidden="true" class="ts-ruler"><i></i></div>
+        <input type="range" aria-label="${label} time" min="0" max="${duration}" step="1">
       </div>
-      <div class="ts-control">
-        <button class="ts-action" type="button">Play</button>
-        <input type="range" min="0" max="1000" step="1" value="500" aria-label="Scroll position">
-        <span class="ts-counter"></span>
+      <output aria-live="off"></output>
+      <div class="ts-rates" role="group" aria-label="${label} playback speed">
+        <button type="button" data-speed="0.25">¼×</button>
+        <button type="button" data-speed="1">1×</button>
       </div>`;
-    const $=s=>root.querySelector(s);
-    const labels=['Opening',...[...document.querySelectorAll('.cs-run a')].map(a=>a.getAttribute('aria-label')),'Contact'];
-    const stage=$('.ts-screen'),range=$('input'),toggle=$('.ts-action'),items=[...root.querySelectorAll('dd')];
-    const prev=$('.ts-step button'),next=$('.ts-step button:last-child');
-    const pic=P.h('iframe',{tabindex:'-1','aria-hidden':'true',title:'Homepage timeline',inert:'',scrolling:'no'},stage);
-    const dest=location.protocol==='file:'?'*':location.origin;
-    let v=.5,idx=labels.indexOf('ANNO'),playing=false,loaded=false,visible=false,stop=idx;
-    function send(data={}){
-      if(loaded)pic.contentWindow.postMessage({type:'timeline:seek',visible:visible&&!root.hidden,...data},dest);
+    const play=q('.ts-toggle',bar),range=q('input',bar),out=q('output',bar);
+    let time=reduced.matches?duration:0,rate=host===score?.25:1,seen=false,active=false;
+    let playing=false,frame=0,prev=0;
+    const rates=all('[data-speed]',bar);
+    const speed=()=>rates.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.speed===rate)));
+    function paint(){
+      const t=round(time),p=time/duration;
+      range.value=t;range.setAttribute('aria-valuetext',t+' milliseconds');
+      out.textContent=(t/1000).toFixed(2)+' s';
+      bar.style.setProperty('--time',p);
+      setLabel(play,playing?'Pause':time>=duration?'Replay':'Play');
+      draw(p);
     }
-    function play(on){
-      playing=on;
-      toggle.textContent=on?'Pause':v>=.999?'Replay':'Play';
-    }
-    function value(n){
-      stop=undefined;v=P.clamp(n,0,1);
-      range.value=Math.round(v*1000);Studio.track(range);
-      send({value:v});
-    }
-    function jump(n){
-      stop=P.clamp(n,0,labels.length-1);
-      play(false);send({stop});
-    }
-    function fit(){
-      if(root.hidden||!stage.clientWidth)return;
-      const w=Math.max(744,Math.min(1320,Math.floor(stage.clientWidth*1.47)));
-      const scale=stage.clientWidth/w;
-      pic.style.width=w+'px';pic.style.height=Math.ceil(stage.clientHeight/scale)+'px';
-      pic.style.transform='scale('+scale+')';
-      if(loaded)requestAnimationFrame(()=>send(stop==null?{value:v}:{stop}));
-    }
-    new ResizeObserver(()=>requestAnimationFrame(fit)).observe(stage);
-    addEventListener('message',e=>{
-      if(root.hidden||e.source!==pic.contentWindow||e.data?.type!=='timeline:meter'||(location.protocol==='file:'?!['null','file://'].includes(e.origin):e.origin!==location.origin))return;
-      const [sx,zoom,growth,far,near,i,max,frame]=e.data.meter;
-      if(!labels[i]||!Number.isFinite(max)||max<=0||!Number.isFinite(zoom))return;
-      idx=i;
-      const cursor=P.clamp(sx/max,0,1);
-      const position=Number.isFinite(frame)?frame:idx;
-      if(edit.cursor!==cursor||edit.stop!==idx||edit.frame!==position){
-        edit.cursor=cursor;edit.stop=idx;edit.frame=position;Studio.paint();
+    function wake(){if(!frame&&active&&playing&&!document.hidden)frame=requestAnimationFrame(tick)}
+    function tick(now){
+      frame=0;
+      if(!playing||!active||document.hidden)return;
+      if(ready()){
+        time=min(duration,time+(prev?min(60,now-prev):0)*rate);
+        if(time===duration)playing=false;
+        paint();
+        prev=now;
       }
-      if(!playing){
-        v=sx/max;range.value=Math.round(v*1000);Studio.track(range);
-        play(false);
-      }
-      if($('h3').textContent!==labels[idx])$('h3').textContent=labels[idx];
-      $('.ts-counter').textContent=String(idx+1).padStart(2,'0')+' / '+labels.length;
-      range.setAttribute('aria-valuetext',labels[idx]+', '+sx+' pixels');
-      [sx+' px',zoom+'%','+'+growth+' px',far+' px',near+' px'].forEach((txt,n)=>{if(items[n].textContent!==txt)items[n].textContent=txt});
-      prev.disabled=idx===0;next.disabled=idx===labels.length-1;
-    });
-    pic.onload=()=>{
-      if(!pic.getAttribute('src'))return;
-      loaded=true;fit();send(stop==null?{value:v}:{stop});
+      wake();
+    }
+    function seek(ms,run=false){
+      seen=true;prev=0;time=clamp(ms,0,duration);playing=run;
+      paint();wake();
+    }
+    play.onclick=()=>seek(time>=duration?0:time,!playing);
+    range.oninput=()=>seek(+range.value);
+    for(const b of rates)b.onclick=()=>{
+      rate=+b.dataset.speed;speed();
+      if(!playing)seek(time>=duration?0:time,true);
     };
-    new IntersectionObserver(([e])=>{
-      visible=e.isIntersecting&&!root.hidden;
-      if(!visible){send();return}
-      fit();
-      if(!pic.hasAttribute('src'))pic.src='../index.html?view=timeline';
-      else send(stop==null?{value:v}:{stop});
-    },{rootMargin:'80px'}).observe(root);
-    range.oninput=()=>{play(false);value(+range.value/1000)};
-    toggle.onclick=()=>{if(v>=.999)value(0);play(!playing)};
-    prev.onclick=()=>jump(idx-1);next.onclick=()=>jump(idx+1);
-    let first=0;
-    P.drag(stage,dx=>value(first-dx/Math.max(250,stage.clientWidth*1.45)),null,()=>{first=v;play(false)});
-    Studio.onPart(id=>{
-      if(id!=='timeline'){visible=false;play(false);send();return}
-      fit();
-    });
-    P.loop(root,dt=>{
-      if(!playing||!loaded||root.hidden)return;
-      value(v+dt/20500);if(v>=1)play(false);
-    });
-    Studio.track(range);
-  });
+    visible(host,on=>{
+      active=on;prev=0;
+      if(!seen&&on)seek(reduced.matches?duration:0,!reduced.matches);
+      wake();
+    },.44);
+    reduced.addEventListener('change',()=>{if(reduced.matches)seek(duration)});
+    document.addEventListener('visibilitychange',()=>{prev=0;wake()});
+    speed();paint();
+    return {seek,get progress(){return time/duration}};
+  }
 
-  P.mount('proto2',root=>{
-    const st=P.h('div',{class:'ts-scene','aria-label':'Drag to move the pixel knight',role:'img'},root);
-    const wl=P.h('div',{class:'ts-world'},st);
-    const far=P.h('div',{class:'ts-far'},wl),near=P.h('div',{class:'ts-near'},wl);
-    far.innerHTML=SPR.landscape[0];near.innerHTML=SPR.landscape[1];
-    P.h('div', { 'class': 'gd' }, wl);
-    var FRONT = 138, RUN = ['r0', 'r1', 'r2', 'r3'], ORDER = ['i0', 'r0', 'r1', 'r2', 'r3', 'a0', 'a1', 'a2'];
-    var kn = P.h('span', { style: 'position:absolute;left:0;top:0;width:258px;height:220px;display:block;will-change:transform' }, wl);
-    var svg = '<svg viewBox="0 0 86 62" shape-rendering="crispEdges" style="position:absolute;left:0;top:37px;width:258px;height:186px;overflow:visible">';
-    ORDER.forEach(function (k) { svg += '<g data-hf="' + k + '" style="display:none">' + (SPR.knight[k] || '') + '</g>'; });
-    kn.innerHTML = svg + '</svg>';
-    var frames = {}; ORDER.forEach(function (k) { frames[k] = kn.querySelector('[data-hf="' + k + '"]'); });
-    var obst = [520, 830, 1140].map(function (x, i) {
-      var el = P.h('span', { style: 'position:absolute;left:' + (x - 86) + 'px;top:82px;width:141px;height:141px;display:block;clip-path:inset(-300px -400px 0px -400px)' }, wl);
-      el.innerHTML = SPR.skel[i % Math.max(1, SPR.skel.length)] || '';
-      return { el: el, x: x, body: el.querySelector('[data-sf="body"]'), s0: el.querySelector('[data-sf="s0"]'), s1: el.querySelector('[data-sf="s1"]'), pile: el.querySelector('[data-sf="p"]'), st: null };
-    });
-    const controls=P.h('div',{class:'ts-control'},root);
-    let tx=0,playing=false,scale=1,pan=0;
-    const play=P.h('button',{type:'button',class:'ts-action',text:'Play'},controls);
-    const rng=P.range(controls,0,1060,0,1,'Push distance',value=>{playing=false;tx=value;draw()});
-    const pos=P.h('span',{class:'ts-counter'},controls);
-    const strip=P.h('div',{class:'ts-frames',role:'group','aria-label':'Knight poses'},root);
-    const labels=['Idle','Run 1','Run 2','Run 3','Run 4','Strike 1','Strike 2','Strike 3'];
-    const cells={};
-    ORDER.forEach((key,i)=>{
-      const b=P.h('button',{type:'button','aria-label':labels[i]},strip);
-      b.innerHTML='<svg aria-hidden="true" viewBox="0 0 86 62" shape-rendering="crispEdges">'+SPR.knight[key]+'</svg><span>'+labels[i]+'</span>';
-      b.onclick=()=>{playing=false;tx=[0,10,30,53,77,215,277,338][i];draw()};
-      cells[key]=b;
-    });
-    var pose = null;
-    function draw() {
-      kn.style.transform = 'translateX(' + tx.toFixed(1) + 'px)';
-      var p = tx > 0 && tx < 1060 ? RUN[Math.floor(tx / 22) % 4] : 'i0', front = tx + FRONT;
-      obst.forEach(function (o) {
-        var qd = front - o.x;
-        if (qd >= -196 && qd < -131) p = 'a0'; else if (qd >= -131 && qd < -70) p = 'a1'; else if (qd >= -70 && qd < -25) p = 'a2';
-        var s = qd < -260 ? 0 : (qd < -70 ? 1 : 2), rot = P.clamp((qd + 128) / 58, 0, 1) * 88, op = s === 2 ? P.clamp(1 - (qd + 60) / 90, 0, 1) : 1;
-        if (s !== o.st) {
-          o.st = s;
-          if (o.s0) o.s0.style.display = s === 0 ? '' : 'none';
-          if (o.s1) o.s1.style.display = s === 1 ? '' : 'none';
-          if (o.body) o.body.style.display = s === 2 ? 'none' : '';
-          if (o.pile) o.pile.style.display = s === 2 ? '' : 'none';
-        }
-        if (o.body) o.body.style.transform = 'rotate(' + rot.toFixed(1) + 'deg)';
-        o.el.style.opacity = op.toFixed(2);
-      });
-      if (p !== pose) { for (var k in frames) { if (frames[k]) frames[k].style.display = k === p ? '' : 'none'; cells[k].setAttribute('aria-current', k === p ? 'true' : 'false'); } pose = p; }
-      edit.motion=tx/1060;
-      edit.pose=ORDER.indexOf(p);
-      Studio.paint();
-      rng.value = Math.round(tx);
-      const travel=Math.max(0,1320*scale-st.clientWidth);
-      pan=travel*tx/1060;
-      wl.style.transform='translateX('+(-pan+(st.clientWidth-1320*scale+travel)*.5)+'px) scale('+scale+')';
-      far.style.transform='translateX('+((530-tx)*.2)+'px)';
-      near.style.transform='translateX('+((530-tx)*.11)+'px)';
-      pos.textContent=Math.round(tx)+' px';
-      play.textContent=playing?'Pause':tx>=1060?'Replay':'Play';
-      Studio.track(rng);
+  // Show the real outline, its endpoints and quadratic control handles.
+  // The nine paths use the absolute SVG commands M, L, H, V, Q and Z.
+  function knots(d,scale){
+    const nums=d.match(/[MLHVQZ]|[+-]?(?:\d*\.)?\d+/g);
+    const anchors=[],controls=[],lines=[];
+    let cmd,i=0,x=0,y=0;
+    const number=()=>+nums[i++];
+    while(i<nums.length){
+      if(/^[A-Z]$/.test(nums[i]))cmd=nums[i++];
+      if(cmd==='Z'){cmd='';continue}
+      if(!cmd)break;
+      if(cmd==='Q'){
+        const cx=number(),cy=number();
+        lines.push(`M${x} ${y}L${cx} ${cy}`);
+        controls.push(`<circle cx="${cx}" cy="${cy}" r="${1.73/scale}"/>`);
+        x=number();y=number();lines.push(`L${x} ${y}`);
+      }else if(cmd==='H')x=number();
+      else if(cmd==='V')y=number();
+      else{x=number();y=number()}
+      const r=2.85/scale;
+      anchors.push(`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}"/>`);
     }
-    function fit(){
-      if(!st.clientWidth)return;
-      scale=Math.max(.53,Math.min(1,st.clientWidth/1320,st.clientHeight/238));draw();
-    }
-    let start=0;
-    P.drag(st,dx=>{tx=P.clamp(start+dx/scale,0,1060);draw()},null,()=>{playing=false;start=tx;draw()});
-    play.onclick=()=>{if(tx>=1060)tx=0;playing=!playing;draw()};
-    new ResizeObserver(()=>requestAnimationFrame(fit)).observe(st);
-    let seen=false;
-    P.loop(root,dt=>{
-      if(!seen){seen=true;if(!P.reduce&&tx===0)playing=true}
-      if(playing){tx=P.clamp(tx+dt*.122,0,1060);if(tx>=1060)playing=false;draw()}
-    });
-    fit();
+    return `<g class="ts-handles" stroke-width="${1/scale}"><path fill="none" d="${lines.join('')}"/>${controls.join('')}</g>
+       <g class="ts-knots" stroke-width="${1.26/scale}">${anchors.join('')}</g>`;
+  }
+  const name=q('.ts-name',score),sign=nameplate(name);
+  const glyph=q('.ts-detail',score),guide=q('.ts-guides',score);
+  const glyphName=q('.ts-glyph-name',score),status=q('.ts-glyph-mode',score);
+  const anchors=all('.nm',name).map(p=>p.getBBox());
+  let chosen=-1,stroke,pen,length,fill;
+  function focus(i){
+    if(chosen===i)return;
+    chosen=i;
+    const {x,y,width:w,height:h}=anchors[i];
+    const s=min(390/w,250/h);
+    const dx=(480-w*s)/2,dy=(368-h*s)/2;
+    const d=letters[i].getAttribute('d');
+    glyph.setAttribute('transform',`translate(${dx-x*s} ${dy-y*s}) scale(${s})`);
+    guide.innerHTML=`<path d="M0 ${dy}H480M0 ${368-dy}H480M${dx} 0V368M${480-dx} 0V368"/>`;
+    glyph.innerHTML=`<path d="${d}" class="ts-ghost" stroke-width="${1.7/s}"/>
+      <path d="${d}" class="ts-solid"/>
+      <path d="${d}" class="ts-stroke" stroke-width="${2.9/s}"/>
+      ${knots(d,s)}<circle class="ts-pen" r="${5.7/s}" stroke-width="${2/s}"/>`;
+    stroke=q('.ts-stroke',glyph);pen=q('.ts-pen',glyph);fill=q('.ts-solid',glyph);
+    length=stroke.getTotalLength();stroke.style.strokeDasharray=length;
+    glyphName.textContent=caps[i]+'  /  SVG outline';
+    all('button',name).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  }
+  function plot(p){
+    sign(p);
+    const ink=AYOpening.ink(p,chosen);
+    stroke.style.strokeDashoffset=(1-ink.stroke)*length;
+    fill.style.fillOpacity=ink.fill;
+    const pt=stroke.getPointAtLength(length*ink.stroke);
+    pen.setAttribute('cx',pt.x);pen.setAttribute('cy',pt.y);
+    pen.style.opacity=ink.stroke===1?0:1;
+    status.textContent=ink.fill===1?'Filled':ink.fill>0?'Filling':ink.stroke?'Drawing':'Outline';
+  }
+  anchors.forEach((_,i)=>{
+    const b=button(name,'ts-glyph-key','Trace '+caps[i]+' in '+(i<5?'Aiden':'Yang'));
+    const edge=j=>j===0?-14:j===anchors.length?734:
+      (anchors[j-1].x+anchors[j-1].width+anchors[j].x)/2;
+    b.style.left=(edge(i)+14)/7.48+'%';
+    b.style.width=(edge(i+1)-edge(i))/7.48+'%';
+    b.onclick=()=>{
+      focus(i);signature.seek(duration*(.056+.054*i),!reduced.matches);
+      if(reduced.matches)signature.seek(duration);
+    };
   });
+  focus(0);
+  const signature=transport(score,'Signature',plot);
 
-  P.mount('proto3',root=>{
-    const box=P.h('div',{class:'ts-word'},root);
-    const svg=P.s('svg',{viewBox:'-6 5 732 62',role:'img','aria-label':'Aiden Yang'},box);
-    const bars=P.h('div',{class:'ts-waterfall','aria-hidden':'true'},root);
-    const paths=SPR.name.map((l,i)=>{
-      const el=P.s('path',{d:l.d},svg),len=el.getTotalLength()||+l.l;
-      el.setAttribute('stroke-dasharray',len);
-      const row=P.h('div',{},bars);P.h('span',{text:'AIDENYANG'[i]},row);
-      const track=P.h('i',{},row);
-      const bar=P.h('b',{style:'left:'+(100*.1*i/1.95)+'%;width:'+(100*1.15/1.95)+'%'},track);
-      return {el,len,fill:P.h('em',{},bar)};
-    });
-    const ct=P.h('div',{class:'ts-control'},root);
-    const btn=P.h('button',{type:'button',text:'Replay',class:'ts-action'},ct);
-    const duration=1.95;
-    let t=duration,playing=false,seen=false;
-    const rng=P.range(ct,0,1000,1000,1,'Draw progress',v=>{playing=false;t=v/1000*duration;draw()});
-    const time=P.h('span',{class:'ts-counter'},ct);
-    function draw(){
-      paths.forEach(({el,len,fill},i)=>{
-        const u=P.clamp((t-.1*i)/1.15,0,1),d=P.smooth(u/.62),f=P.clamp((u-.62)/.38,0,1);
-        el.style.strokeDashoffset=len*(1-d);
-        el.style.fillOpacity=f;el.style.strokeOpacity=u>0?1:0;
-        fill.style.transform='scaleX('+u+')';
-      });
-      edit.reveal=t/duration;Studio.paint();
-      rng.value=Math.round(t/duration*1000);Studio.track(rng);
-      rng.setAttribute('aria-valuetext',t.toFixed(2)+' seconds');
-      btn.textContent=playing?'Pause':t>=duration?'Replay':'Play';
-      time.textContent=t.toFixed(2)+' s';
+
+  // Stage the actual type renderer in local rather than viewport coordinates.
+  // Scroll drives the centre-out separation. The replay clock drives settling.
+  const fixed=q('.ts-fixed',type),surface=q('.ts-print',type);
+  const plate=q('.ts-lockup',type),signType=nameplate(plate);
+  const chunks=q('.ts-chunks',type),blocks=q('.ts-blocks',type),open=q('.ts-through',type);
+  const rail=q('.ts-transport',type),greeting=q('.ts-greeting',type),parting=q('.ts-parting',type);
+  const jump=document.createElement('a');
+  jump.className='ts-open-work';jump.href='chunks.html';jump.textContent='Open Chunks ↗';
+  rail.after(jump);jump.hidden=true;
+  const press=AYPress(blocks,wakeType,reduced);
+  let frame=0,inView=false,warm=false,W=0,H=0,tx=0,ty=0,px=0,py=0,previous=0;
+  let at=0,lead=0,target=0,parted=false,pinned=false,edge=0;
+  function wakeType(){
+    if(!frame&&inView&&!document.hidden)frame=requestAnimationFrame(renderType);
+  }
+  function measure(){
+    W=surface.clientWidth;H=surface.clientHeight;
+    edge=parseFloat(getComputedStyle(fixed).paddingLeft)||0;
+    const span=type.offsetHeight-fixed.offsetHeight;
+    pinned=span>1&&!reduced.matches;
+    if(pinned)target=clamp(-type.getBoundingClientRect().top/span);
+    wakeType();
+  }
+  function renderType(now){
+    frame=0;
+    if(!W||!H||!inView)return;
+    const dt=previous?clamp((now-previous)/1000,0,.05):1/60;
+    previous=now;
+    const approach=(a,b,k)=>abs(a-b)<.0003||reduced.matches?b:mix(a,b,1-exp(-dt*k));
+    lead=approach(lead,target,19);
+    px=approach(px,tx,10);py=approach(py,ty,10);
+    const p=min(1,at+lead*3.1);
+    const cap=min((W-2*edge)/press.widths[1],H/3.027);
+    const margin=(W-cap*press.widths[1])*.5;
+    const y=(H-cap*2.89)*.5+cap*.59;
+    const lift=rise(0,.254,lead);
+    blocks.style.setProperty('--clear',rise(.28,.56,lead));
+    const base=cap*5.22,size=mix(base,min(W*.18,H*.5),lift);
+    plate.style.width=size+'px';
+    plate.style.transform=`translate3d(${margin}px,${mix(y-cap*.117-base*66/748,H*.034,lift)}px,0)`;
+    signType(p);
+    const row=[0,1].map(i=>({x:margin,y:y+cap*i*1.216,h:cap}));
+    if(lead>.08)press.release(true);
+    press.draw({W,H,tx:px,ty:py,lead,ms:now,letters:row,visible:lead<.997,intro:1-p,
+      grid:0,interactive:lead<.08,motion:!reduced.matches});
+    const clear=rise(.18,.97,lead),appearing=rise(.195,.498,lead);
+    chunks.style.width=min(W*.84,H*1.31)+'px';
+    chunks.style.opacity=appearing;
+    chunks.style.transform=`translate(-50%,${mix(-30,-50,clear)}%) scale(${mix(.235,1,clear)})`;
+    q('figcaption',chunks).style.opacity=rise(.66,.92,lead);
+    const swap=rise(.14,.48,lead);
+    fixed.style.setProperty('--part',swap);
+    fixed.style.setProperty('--intro-copy',1-rise(.12,.278,lead));
+    fixed.style.setProperty('--exit-copy',rise(.287,.42,lead));
+    greeting.setAttribute('aria-hidden',String(swap>.49));
+    parting.setAttribute('aria-hidden',String(swap<=.49));
+    const isOpen=lead>.495;
+    if(isOpen!==parted){
+      parted=isOpen;open.classList.toggle('ts-return',parted);
+      q('span',open).textContent=parted?'Close the rows':'Open the rows';
     }
-    btn.onclick=()=>{if(t>=duration)t=0;playing=!playing;draw()};
-    P.loop(root,dt=>{
-      if(!seen){seen=true;if(!P.reduce){t=0;playing=true}}
-      if(playing){t=Math.min(duration,t+dt/1000);if(t>=duration)playing=false;draw()}
-    });
-    draw();
+    if(rail.inert!==(swap>.5)){
+      rail.inert=swap>.5;
+      surface.tabIndex=rail.inert?-1:0;
+    }
+    jump.hidden=lead<.75;
+    jump.style.opacity=rise(.75,.98,lead);
+    if(lead!==target||px!==tx||py!==ty||press.moving)wakeType();
+  }
+  const typing=transport(fixed,'Opening',p=>{at=p;wakeType()},()=>press.ready);
+  visible(fixed,on=>{
+    if(!on||warm)return;
+    warm=true;press.start();
+  },0,'40% 0px');
+  visible(fixed,on=>{
+    inView=on;previous=0;
+    if(!on){press.release(true);tx=ty=0;return}
+    measure();
   });
-})();
+  function point(e){
+    if(lead>.08||reduced.matches)return;
+    const rect=surface.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+    tx=clamp(x/rect.width*2-1,-1,1);ty=clamp(1-y/rect.height*2,-1,1);
+    press.point({clientX:x,clientY:y,isPrimary:e.isPrimary,pointerType:e.pointerType},e.type==='pointerdown');
+    wakeType();
+  }
+  surface.addEventListener('pointermove',point);
+  surface.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    if(e.pointerType==='mouse')e.preventDefault();
+    point(e);
+  });
+  surface.addEventListener('pointerleave',()=>{press.release(true);tx=ty=0;wakeType()});
+  window.addEventListener('pointerup',()=>{press.release();wakeType()});
+  window.addEventListener('pointercancel',()=>{press.release(true);wakeType()});
+  window.addEventListener('keydown',e=>{
+    if(!inView||lead>.08||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||
+       e.target.closest?.('input:not([type="range"]),textarea,select,dialog,[contenteditable="true"]')||q('dialog[open]'))return;
+    const bounds=surface.getBoundingClientRect();
+    if(bounds.top<0||bounds.bottom>innerHeight+1||typing.progress<.55)return;
+    press.key(e);
+  });
+  open.onclick=()=>{
+    typing.seek(duration);
+    const desired=parted?0:1;
+    if(pinned){
+      const y=scrollY+type.getBoundingClientRect().top;
+      scrollTo({top:y+desired*(type.offsetHeight-fixed.offsetHeight),behavior:'smooth'});
+    }else{target=desired;wakeType()}
+  };
+  const refresh=()=>{if(inView)measure()};
+  addEventListener('scroll',refresh,{passive:true});
+  reduced.addEventListener('change',()=>{target=0;measure()});
+  new ResizeObserver(measure).observe(surface);
+  document.addEventListener('visibilitychange',wakeType);
+  measure();
+
+
+  // The same eight cached 48px poses feed the contact sheet, the landscape
+  // and the monitor. Manual stepping stops all three at the selected pose.
+  const display=q('.ts-country',field),ctx=display.getContext('2d');
+  const scenes=['chunks','lightwell','colab','gyn','portfolio'];
+  const locations=['Chunks','Lightwell','CoLab','Gyn Radar','This Portfolio'];
+  const caption=q('.ts-crossing span',field);
+  const run=q('.ts-run',field),strip=q('.ts-poses',field);
+  const edit=Studio.state.edit;
+  const path=AYWay(scenes,drawRun);
+  const frames=Array.from({length:8},(_,i)=>AYTraveller.make('r'+i));
+  const keys=frames.map((pose,i)=>{
+    const b=button(strip,'ts-step','Running frame '+(i+1));
+    const im=document.createElement('canvas');
+    im.width=im.height=48;im.getContext('2d').drawImage(pose,0,0);
+    im.setAttribute('aria-hidden','true');b.append(im);
+    b.onclick=()=>{running=false;cycle=i;changeRun()};
+    return b;
+  });
+  let cycle=0,lastPose=-1,time=0,last=0,runFrame=0,seen=false,running=!reduced.matches;
+  let position=2,destination=2,direction=1,track=.38,goal=.38;
+  function drawRun(){
+    if(!runFrame&&seen&&!document.hidden)runFrame=requestAnimationFrame(move);
+  }
+  function move(now){
+    runFrame=0;
+    if(!seen||document.hidden)return;
+    const dt=last?clamp((now-last)/1000,0,.06):0;last=now;
+    if(running){time+=dt;cycle=(cycle+dt*9)%8}
+    const pose=floor(cycle);
+    if(pose!==lastPose){
+      keys.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pose)));
+      edit.pose=pose;lastPose=pose;
+      if(Studio.action==='cowboy')Studio.paint();
+    }
+    const ease=reduced.matches?1:1-exp(-dt*6.4);
+    position=mix(position,destination,ease);track=mix(track,goal,ease);
+    if(abs(destination-position)<.0005){
+      position=destination;
+    }
+    if(abs(goal-track)<.0005)track=goal;
+    const W=display.width,H=display.height;
+    ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
+    const pixelSize=min(H/74,W/337);
+    path(ctx,{time,W,H,lead:1,q:position,pan:direction,tx:0,motion:running,
+      pose:frames[pose],scaleWidth:W,trackX:track*W,baseline:H,pixelSize});
+    if(running||position!==destination||track!==goal)drawRun();
+  }
+  function changeRun(){
+    last=0;
+    setLabel(run,running?'Pause':'Play',' run');
+    if(Studio.action!=='cowboy')Studio.show('cowboy');
+    edit.running=running;
+    drawRun();
+  }
+  function travel(dir){
+    direction=dir;
+    const n=(destination+dir+scenes.length)%scenes.length;
+    if(abs(n-destination)>1)position=n;
+    destination=n;goal=.38;
+    caption.textContent=locations[n];drawRun();
+  }
+  q('.ts-west',field).onclick=()=>travel(-1);
+  q('.ts-east',field).onclick=()=>travel(1);
+  display.addEventListener('pointermove',e=>{
+    if(reduced.matches||!running||e.pointerType==='touch')return;
+    const b=display.getBoundingClientRect();
+    goal=clamp((e.clientX-b.left)/b.width,.08,.92);
+    if(abs(track-goal)>.03)direction=goal<track?-1:1;
+    drawRun();
+  });
+  display.addEventListener('pointerleave',()=>{goal=.38;direction=1;drawRun()});
+  run.onclick=()=>{running=!running;changeRun()};
+  visible(field,on=>{seen=on;last=0;drawRun()});
+  document.addEventListener('visibilitychange',()=>{last=0;drawRun()});
+  reduced.addEventListener('change',()=>{running=!reduced.matches;changeRun()});
+  new ResizeObserver(()=>{
+    display.width=max(1,display.clientWidth);display.height=max(1,display.clientHeight);
+    drawRun();
+  }).observe(display);
+  q('.ts-desk',field).prepend(model);
+  caption.textContent=locations[destination];
+  edit.pose=0;changeRun();
+};

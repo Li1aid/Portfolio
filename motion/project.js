@@ -8,6 +8,7 @@
   const all=(s,root=document)=>[...root.querySelectorAll(s)];
   const section=q('.mx-opening'),stage=q('.mx-stage'),top=q('.cs-head');
   const key=q('.cs-hero').dataset.study,main=q('main');
+  const matched=html.classList.contains('mx-match');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
   const lerp=(a,b,p)=>a+(b-a)*p;
@@ -53,7 +54,10 @@
   const cover=q('[data-cover]',stage);
   const waiting=setTimeout(()=>{
     if(cover&&!program&&!stage.classList.contains('flat')){
-      cover.src=cover.dataset.cover;stage.classList.add('waiting');
+      cover.src=cover.dataset.cover;
+      cover.decode().then(()=>{
+        if(!program&&!stage.classList.contains('flat'))stage.classList.add('waiting');
+      }).catch(()=>{});
     }
   },1180);
   const motion=new Set(),targets=all('main>.cs-sec,main>.cs-shots,main>.archive,.workroom,.cs-hero.live,.cs-end');
@@ -126,7 +130,7 @@
     last=now;
     playing=!state.paused&&!state.reduce;
     if(playing&&seen)state.time+=dt;
-    state.enter=playing?smooth(0,1.42,(now-start)*.001):1;
+    state.enter=playing&&!matched?smooth(0,1.42,(now-start)*.001):1;
     const r=reading();
     const a=state.reduce?1:1-exp(-dt*6.4);
     state.x=lerp(state.x,state.tx,a);state.y=lerp(state.y,state.ty,a);
@@ -202,23 +206,25 @@
   let install;
   async function mount(){
     if(inFlight||program||!install)return;
-    if(install.model){
+    if(install.model&&!Studio.openingAssets){
       const status=Gallery.availability(key);
       if(status==='idle'||status==='pending')return;
       if(status!=='ready'){fallback();return}
     }
     inFlight=true;
     try{
+      if(Studio.openingAssets)await Studio.openingAssets;
       fit();
       const result=await install.build({state,stage,section,find:use,all,clamp,lerp,smooth,wake,redraw,renderer,
         T:window.THREE,model:Gallery.model(key),PI});
       clearTimeout(waiting);program=result||{};start=-1;last=0;
       if(stage.classList.contains('waiting'))start=performance.now()-1460;
-      pause.hidden=program.continuous===false;stage.classList.remove('flat','waiting');
+      pause.hidden=program.continuous===false;
       if(program.fit)program.fit(state);
-      state.enter=state.reduce||start>0?1:0;
+      state.enter=matched||state.reduce||start>0?1:0;
       program.draw?.(state);
-      stage.classList.add('playing');redraw();
+      stage.style.setProperty('--mx-in',state.enter);
+      stage.classList.add('playing');stage.classList.remove('flat','waiting');redraw();
     }catch(error){
       program=null;fallback();console.warn('Showing the project cover.',error);
     }finally{inFlight=false}

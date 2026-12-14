@@ -100,3 +100,22 @@ html.wide-project:has(body.case.has-story){scroll-padding-top:0}
 @media(prefers-reduced-motion:reduce){
  .has-story .story-book *,.has-story .chapter-nav{transition-duration:0s!important;animation-duration:0s!important}
 }
+
+/* Keep the wordmark clear of the full-bleed desktop pieces. */
+.wide-project .case:is([data-film=colab],[data-film=gyn]) .cs-head,
+.wide-project .case.has-story:is([data-film=colab],[data-film=gyn]) .cs-head.reading{
+  display:contents;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;animation:none;transition:none
+}
+.wide-project .case:is([data-film=colab],[data-film=gyn]) .cs-head > :not(.cs-name),
+.wide-project .case:is([data-film=colab],[data-film=gyn]) .cs-head::after{display:none}
+.wide-project .case:is([data-film=colab],[data-film=gyn]) .cs-head .cs-name{
+  position:fixed;z-index:50;left:var(--space);top:calc(var(--nav-h) / 2 - 22px);
+  height:44px;color:var(--print);background:none;transition:color .24s
+}
+.wide-project .case:is([data-film=colab],[data-film=gyn]) .cs-head.reading .cs-name{color:var(--chapter-ink)}
+.wide-project .case:is([data-film=colab],[data-film=gyn]) .cs-name:focus-visible{outline:2px solid;outline-offset:4px}
+.case:is([data-film=colab],[data-film=gyn]) .story-book button{
+  border:0;padding:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer
+}
+.case:is([data-film=colab],[data-film=gyn]) .story-book :focus-visible{outline:2px solid currentColor;outline-offset:5px}
+.case:is([data-film=colab],[data-film=gyn]) .story-book [tabindex="-1"]:focus{outline:none}
