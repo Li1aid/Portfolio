@@ -18,8 +18,8 @@
     history.replaceState(state,'','#start');
   }
   const roles={
-    lightwell:'Spatial study',
-    colab:'Learning platform',gyn:'Research tool',chunks:'Language app',portfolio:'Creative coding'
+    lightwell:'3D walkthrough',
+    colab:'Learning platform',gyn:'Research dashboard',chunks:'English flashcards',portfolio:'Creative coding'
   };
   const projects=all(isGrid?'[data-work]':'#tl-world .clip').map(el=>{
     const key=el.dataset.model||el.dataset.work;
@@ -46,11 +46,11 @@
     <header class="k-head">
       <a class="k-logo" href="index.html" data-stop="0" aria-label="Aiden Yang, home">${logo}</a>
     </header>
-    <div class="k-stage">
+    <div class="k-stage"${isGrid?' role="main"':''}>
       ${isGrid?`
       <section class="k-work" aria-labelledby="k-title" inert>
         <div class="k-workhead">
-          <h2 id="k-title">Selected work</h2>
+          <h1 id="k-title">Selected work</h1>
           <div class="k-views" aria-label="View" role="group">
             <button type="button" data-layout="gallery" aria-pressed="true">${icon('grid')} Gallery</button>
             <button type="button" data-layout="index" aria-pressed="false">${icon('list')} List</button>
@@ -60,9 +60,9 @@
         <div class="k-collection">
         ${projects.map((p,i)=>`<div class="k-slot" data-id="${p.key}" style="--n:${i}">
           <article class="k-card">
-            <a class="k-jump" href="${p.href}" aria-label="Open ${p.title}">
+            <a class="k-jump" href="${p.href}" aria-label="Open ${p.title}, ${p.role}">
               <div class="k-object"><img src="${p.small}" srcset="${p.small} 620w, ${p.image} 1240w" sizes="23vw" width="620" height="400" decoding="async" alt="${p.alt}" draggable="false"></div>
-              <h3><span>${p.title}</span></h3>
+              <h2><span>${p.title}</span></h2>
               <p>${p.role}</p>
             </a>
             <button type="button" class="k-inspect" aria-label="Inspect ${p.title} in 3D" title="Inspect in 3D">${icon('orbit')}</button>

@@ -1,0 +1,15 @@
+/* The link is part of the static document as well as the animated gallery. */
+.ay-services {
+  position:fixed;z-index:9;right:3.6vw;top:6.5svh;transform:translateY(-50%);
+  min-height:44px;display:flex;align-items:center;
+  font:540 clamp(15px,1.15vw,23px)/1 "Inter Tight","Helvetica Neue",Arial,sans-serif;
+  text-decoration:none;color:#181816
+}
+.ay-services:hover{text-decoration:underline;text-underline-offset:.22em}
+.ay-services:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+body:has(.k-flow) .ay-services{right:3.24vw;top:clamp(31px,5.2svh,68px)}
+body:has(.k-flow.night) .ay-services{color:#f5f4ee}
+.phone-site .ay-services{top:calc(clamp(29px,4.3svh,43px) + env(safe-area-inset-top));right:5vw}
+.phone-site body:has(.k-flow) .ay-services{right:50%;transform:translate(50%,-50%);top:calc(clamp(29px,4.3svh,43px) + env(safe-area-inset-top))}
+.phone-site body:has(.k-flow.past-intro) .ay-services{display:none}
+body:has(#kinetic[inert]) > .ay-services{display:none}

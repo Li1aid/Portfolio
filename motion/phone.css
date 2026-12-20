@@ -83,7 +83,7 @@
 .phone-site #kinetic.k-index .k-stage{container-type:size;inset:var(--top) 0 var(--base);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
 .phone-site .k-index .k-work{position:relative;min-height:100%;padding:6px var(--gap) 18px;gap:clamp(22px,4vh,41px)}
 .phone-site .k-index .k-logo{margin:0;width:clamp(138px,36vw,192px)}
-.phone-site #kinetic .k-workhead h2{font-size:clamp(32px,8.6vw,63px);letter-spacing:-.045em}
+.phone-site #kinetic .k-workhead h1{font-size:clamp(32px,8.6vw,63px);letter-spacing:-.045em}
 .phone-site #kinetic .k-views button{font-size:0;padding:0;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
 .phone-site #kinetic .k-views button .k-icon{height:20px;width:20px}
 .phone-site .k-index .k-foot{padding-bottom:var(--safe-bottom)}
@@ -93,7 +93,7 @@
 .phone-site .k-work:not(.is-list) .k-slot:nth-child(4){grid-column:span 2}
 .phone-site .k-work:not(.is-list) .k-slot:last-child{grid-column:2/span 2}
 .phone-site #kinetic .k-object{transform:none}
-.phone-site #kinetic .k-jump h3{font-size:clamp(15px,4vw,22px)}
+.phone-site #kinetic .k-jump h2{font-size:clamp(15px,4vw,22px)}
 .phone-site #kinetic .k-jump p{font-size:clamp(13px,3.4vw,16px)}
 .phone-site #kinetic .k-work:not(.is-list) .k-collection{row-gap:clamp(26px,4svh,50px);width:100%}
 .phone-site #kinetic .k-inspect{width:44px;height:44px;right:-10px;top:-22px;opacity:1;transform:none;isolation:isolate;background:none;color:var(--imprint)}
@@ -103,7 +103,7 @@
 .phone-site .k-work.is-list .k-slot{min-height:85px}
 .phone-site .k-work.is-list .k-jump{grid-template-columns:24% auto 49px;grid-template-rows:1fr 1fr;column-gap:4%;translate:none}
 .phone-site .is-list .k-object{grid-row:span 2;width:100%;max-height:95px;height:auto}
-.phone-site #kinetic .k-work.is-list h3{align-self:end;font-size:clamp(18px,5vw,31px)}
+.phone-site #kinetic .k-work.is-list h2{align-self:end;font-size:clamp(18px,5vw,31px)}
 .phone-site #kinetic .k-work.is-list p{align-self:start;grid-column:2;margin-top:.3em;font-size:clamp(13px,3.7vw,18px)}
 @media(max-width:700px){
   .phone-site #kinetic .k-work:not(.is-list) .k-collection{row-gap:clamp(16px,3svh,32px)}
@@ -132,12 +132,12 @@
   .phone-site #kinetic #k-chat .ai-prompts{flex-direction:row;gap:20px}
 }
 @media(max-height:650px) and (orientation:landscape){
-  .phone-site #kinetic .k-workhead h2{font-size:clamp(28px,8.8svh,37px)}
+  .phone-site #kinetic .k-workhead h1{font-size:clamp(28px,8.8svh,37px)}
   .phone-site #kinetic .k-work{gap:14px;padding-block:0 6px}
   .phone-site #kinetic .k-work:not(.is-list) .k-collection{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr;gap:1.8vw}
   .phone-site #kinetic .k-work:not(.is-list) .k-collection .k-slot{grid-column:auto;align-self:center}
   .phone-site #kinetic .k-work:not(.is-list) .k-inspect{right:-6px;top:-25px}
-  .phone-site #kinetic .k-jump h3{font-size:clamp(13px,1.91vw,18px)}
+  .phone-site #kinetic .k-jump h2{font-size:clamp(13px,1.91vw,18px)}
   .phone-site #kinetic .k-jump p{font-size:clamp(12px,1.57vw,15px)}
 }
 /* Size the three rows against the space between the header and the dock,
@@ -152,7 +152,7 @@
   }
   @container (max-height:423px) and (max-width:700px){
     .phone-site #kinetic .k-work:not(.is-list) .k-collection{row-gap:11px}
-    .phone-site #kinetic .k-jump h3{font-size:14px}
+    .phone-site #kinetic .k-jump h2{font-size:14px}
     .phone-site #kinetic .k-jump p{font-size:12px}
   }
 }

@@ -71,6 +71,8 @@ if(document.documentElement.classList.contains('wide-project'))window.AYStory=co
   const links=el('div','detail-links');
   if(site&&!chapters.contains(site))links.append(site);
   if(archive&&archive.isConnected&&!chapters.contains(archive))links.append(archive);
+  const services = q('main > .service-link');
+  if (services) links.append(services);
   links.append(notes);chapters.append(links);
   const end=q('.cs-end');
   end.classList.remove('mx-reveal','mx-seen');

@@ -1,23 +1,20 @@
 # Aiden Yang
 
-> Aiden Yang (Xuejian Yang, 杨雪健) is a Design Engineer based in Sydney, Australia. He designs, builds and ships AI products end-to-end, and produces 3D architectural fly-through animation. Master of Interaction Design, University of Sydney (completed July 2026). Works in English and Chinese (中文).
+> Aiden Yang (Xuejian Yang, 杨雪健) is a design engineer in Sydney, Australia. He designs and codes interactive websites, creates 3D architectural walkthroughs and builds AI prototypes. He works in English and Chinese.
 
-Site: https://aidenyang.me/
+- [Portfolio](https://aidenyang.me/): Selected work and contact.
+- [Services in Sydney](https://aidenyang.me/services/): Examples, deliverables and what to include in a project enquiry.
+- [悉尼网站设计与 3D 建筑漫游](https://aidenyang.me/zh/services/): 杨雪健的中文服务介绍、作品与联系方式。
+
 Contact: AidenYang5995@gmail.com · https://www.linkedin.com/in/aiden-yang-ty · https://github.com/Li1aid
 
-## What Aiden does
+## Project examples
 
-- AI product design and development (AI product solutions) in Sydney: designing, building and launching AI products, prototypes and workflow automation, end-to-end. 悉尼 AI 产品解决方案：AI 产品设计、开发与自动化。
-- 3D architectural fly-through animation in Sydney: 3D modelling and fly-through / walkthrough animation of buildings and interior spaces, for architects and property marketing. 悉尼建筑漫游动画与 3D 建模（fly-through / walkthrough）。
-- Product, UX and interaction design.
-
-## Works
-
-- [Chunks](https://aidenyang.me/projects/chunks.html) — English practice with phrases from everyday conversations.
-- [Lightwell](https://aidenyang.me/fly-through/) — A pavilion walkthrough, interactive floor lamp and lighting studies.
-- [CoLab](https://aidenyang.me/projects/colab.html) — A classroom platform for international design students at the University of Sydney.
-- [Gyn Radar](https://aidenyang.me/projects/gyn-dashboard.html) — A daily reading list for a medical research team. The demo uses fictional papers.
-- [This Portfolio](https://aidenyang.me/projects/this-site.html) — Replay the signature, press the 3D letters and step through the pixel cowboy’s eight running poses.
+- [Lightwell](https://aidenyang.me/fly-through/): A self-initiated pavilion and lamp study in Sydney. Aiden rendered the ten-second architectural fly-through in Blender and built a Three.js viewer for inspecting 40 curved lamp fins and comparing finishes.
+- [Interactive website design](https://aidenyang.me/projects/this-site.html): Aiden’s portfolio combines 3D lettering, a scroll-controlled gallery and touch navigation.
+- [Chunks](https://aidenyang.me/projects/chunks.html): An interactive English flashcard demo. Match a Chinese phrase to its translation and flip a card to check your answer.
+- [CoLab](https://aidenyang.me/projects/colab.html): A classroom design project for international design students at the University of Sydney. Visitors can try a lesson and bilingual glossary.
+- [Gyn Radar](https://aidenyang.me/projects/gyn-dashboard.html): A research reading list that turns papers into a daily brief. The public demo uses fictional papers.
 
 ## Optional
 

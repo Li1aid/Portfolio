@@ -5,19 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../motion/travel.js?v=8bfb580d1e"></script>
 <meta name="theme-color" content="#19191b">
-<title>Lightwell · Interactive architectural walkthrough by Aiden Yang</title>
-<meta name="description" content="Walk through Lightwell, change the finish on the Oriel floor lamp and separate its forty fins in 3D. An original Blender and Three.js study by Aiden Yang.">
+<title>Lightwell | 3D Architectural Walkthrough by Aiden Yang, Sydney</title>
+<meta name="description" content="Watch a ten-second architectural fly-through by Sydney design engineer Aiden Yang. Change the Oriel lamp’s finish and separate its 40 fins in 3D.">
 <link rel="canonical" href="https://aidenyang.me/fly-through/">
-<meta property="og:title" content="Lightwell · Aiden Yang">
+<meta property="og:title" content="Lightwell | Architectural Walkthrough by Aiden Yang">
 <meta property="og:description" content="Walk into a pavilion and take a lamp apart in your browser.">
 <meta property="og:image" content="https://aidenyang.me/fly-through/assets/cover.webp">
+<meta property="og:type" content="article">
+<meta property="og:image:width" content="2112">
+<meta property="og:image:height" content="1188">
+<meta property="og:image:alt" content="The curved fins of the Oriel lamp catch the sunlight beside the pavilion pool.">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://aidenyang.me/fly-through/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F2C12E'/%3E%3Cpath d='M2 26L13 6h6l11 20h-7l-2-4H11l-2 4zm11-9h6l-3-6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="lightwell.css?v=lw3">
 <link rel="stylesheet" href="feature.css?v=97e4afb721">
 <script defer src="lightwell.js?v=1af8c70b14"></script>
-<link rel="stylesheet" href="../motion/lightwell.css?v=55e6cc645e" media="(min-width:701px)">
+<link rel="stylesheet" href="../motion/lightwell.css?v=a5adaf365e" media="(min-width:701px)">
 <script defer src="/analytics.js?v=1e73fc480d"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CreativeWork",
+      "@id": "https://aidenyang.me/fly-through/#work",
+      "url": "https://aidenyang.me/fly-through/",
+      "name": "Lightwell",
+      "description": "A self-initiated pavilion and lamp design by Aiden Yang in Sydney, with a Blender walkthrough, still renders and an interactive Three.js model.",
+      "creator": {
+        "@id": "https://aidenyang.me/#person"
+      },
+      "image": "https://aidenyang.me/fly-through/assets/cover.webp",
+      "inLanguage": [
+        "en-AU",
+        "zh-Hans"
+      ],
+      "video": {
+        "@id": "https://aidenyang.me/fly-through/#walkthrough-film"
+      },
+      "isPartOf": {
+        "@id": "https://aidenyang.me/#website"
+      }
+    },
+    {
+      "@id": "https://aidenyang.me/#person",
+      "@type": "Person",
+      "name": "Aiden Yang",
+      "alternateName": [
+        "Xuejian Yang",
+        "杨雪健"
+      ],
+      "jobTitle": "Design Engineer",
+      "url": "https://aidenyang.me/",
+      "homeLocation": {
+        "@type": "City",
+        "name": "Sydney, Australia"
+      },
+      "knowsLanguage": [
+        "en",
+        "zh-Hans"
+      ],
+      "sameAs": [
+        "https://www.linkedin.com/in/aiden-yang-ty",
+        "https://github.com/Li1aid"
+      ]
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://aidenyang.me/fly-through/#walkthrough-film",
+      "name": "Lightwell pavilion walkthrough by Aiden Yang",
+      "description": "A ten-second camera move through the timber entrance of a concept pavilion towards the Oriel lamp and its reflection in the pool.",
+      "contentUrl": "https://aidenyang.me/fly-through/assets/walk.mp4",
+      "thumbnailUrl": "https://aidenyang.me/fly-through/assets/entry.webp",
+      "duration": "PT10S",
+      "uploadDate": "2026-12-13T21:00:35+11:00",
+      "creator": {
+        "@id": "https://aidenyang.me/#person"
+      }
+    }
+  ]
+}
+</script>
+<style>.credit-text .project-service{font-size:1em;margin-bottom:0}.project-service a{display:inline;text-decoration:underline;text-underline-offset:.22em}</style>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -196,6 +266,7 @@
       <h2 data-zh="关于 Lightwell">About Lightwell</h2>
       <p data-zh="我为 Oriel 落地灯设计了这座展亭。我用 Blender 建模、渲染漫游动画，再把同一盏灯放进 Three.js 网页，让你自己选材质、看结构。">I designed this pavilion for Oriel, a floor lamp with a twisted ash shade. I built both in Blender, rendered the walkthrough and brought the same lamp into Three.js so you can take it apart here.</p>
       <span data-zh="Aiden Yang 制作于悉尼，个人概念项目。">A self-initiated study by Aiden Yang in Sydney.</span>
+      <p class="project-service"><a target="_top" href="/services/#walkthroughs" lang="en">3D walkthroughs and web design</a> · <a target="_top" lang="zh-Hans" href="/zh/services/#walkthroughs">中文服务介绍</a></p>
     </div>
     <button class="credit-shot" data-photo="2" aria-label="Open the waterline view"><img src="assets/reflect.webp" width="1920" height="1080" alt="The illuminated lamp reflected in the water" loading="lazy"><svg aria-hidden="true"><use href="#expand"/></svg></button>
   </section>
