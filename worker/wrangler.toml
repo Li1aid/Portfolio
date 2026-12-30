@@ -17,4 +17,6 @@ crons = ["0 3 * * *"]
 # Set via: wrangler secret put ADMIN_EMAIL
 # Or in dashboard: Workers & Pages → aiden-portfolio-ai → Settings → Variables
 [vars]
+# Override with a currently entitled model if the API organization lacks this model.
+OPENAI_MODEL = "gpt-6-luna"
 ADMIN_EMAIL = "aidenyang5995@gmail.com"

@@ -59,14 +59,14 @@
         },
         ai: {
             eyebrow: { en: 'NODE · LLM', zh: '节点 · 大模型' },
-            title:   { en: 'Claude · DeepSeek', zh: 'Claude · DeepSeek' },
+            title:   { en: 'OpenAI · DeepSeek', zh: 'OpenAI · DeepSeek' },
             body: {
-                en: 'Two AI providers, picked by the visitor\'s country. Claude Haiku 4.5 for everyone outside mainland China (low latency, strong English). DeepSeek for visitors inside China (server in CN bypasses network friction, excellent Chinese).',
-                zh: '两家 AI 服务，按访客所在的国家切换。中国大陆以外用 Claude Haiku 4.5（延迟低、英文强）；大陆访客用 DeepSeek（服务器在国内，没有网络障碍，中文也好）。'
+                en: 'Two AI providers, picked by the visitor\'s country. OpenAI handles supported regions, while DeepSeek serves visitors in mainland China. Both support bilingual conversations.',
+                zh: '两家 AI 服务，按访客所在地区切换。OpenAI 处理支持的地区，大陆访客使用 DeepSeek，两者均支持中英双语对话。'
             },
             why: {
-                en: 'A single provider always disadvantages half the world. Geo-routing solves it with one if-statement in the Worker — costs nothing extra, gives both audiences a fast experience.',
-                zh: '只用一家，总有一半的世界体验很差。按地区分流在 Worker 里就是一个 if 判断，不多花一分钱，两边的访客都快。'
+                en: 'Regional routing keeps the chat accessible to both audiences while respecting each provider\'s availability. API keys stay server-side in the Worker.',
+                zh: '按地区分流可以兼顾两类访客，同时遵循服务商的地区可用性要求。API 密钥保存在 Worker 服务端。'
             },
             flows: ['arch-line-chat']
         },

@@ -31,6 +31,9 @@ jobs:
       - name: Bundle the knowledge base
         working-directory: worker
         run: npm run build-knowledge
+      - name: Test Worker
+        working-directory: worker
+        run: npm test
       - name: Deploy
         uses: cloudflare/wrangler-action@v3
         with:

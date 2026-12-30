@@ -1,5 +1,6 @@
 // Cloudflare Worker — Aiden's Portfolio AI Assistant
-// Routes Chinese mainland visitors to DeepSeek; everyone else to Anthropic.
+// Uses OpenAI in supported locations; retains DeepSeek for mainland China.
+import { isOpenAICountrySupported } from "./openai-regions.js";
 
 import knowledgeBase from "./knowledge.js";
 import adminHtml from "./admin-html.js";
@@ -253,17 +254,19 @@ export default {
       content: String(m.content ?? "").slice(0, 4000),
     }));
 
-    // Detect mainland China. cf.country comes from Cloudflare's geo-IP.
-    // ?force=cn or ?force=us in the URL overrides for testing.
-    const force = url.searchParams.get("force");
-    const country = force ? force.toUpperCase() : (request.cf?.country ?? "");
+    // Trust Cloudflare's geo-IP metadata, never a client-provided override.
+    const country = request.cf?.country ?? "";
     const city = request.cf?.city ?? "";
     const useDeepSeek = country === "CN";
+    if (!useDeepSeek && !isOpenAICountrySupported(country)) {
+      return json({ error: "The assistant is not available in this location." }, 403);
+    }
+    const provider = useDeepSeek ? "deepseek" : "openai";
 
     try {
       const reply = capLength(useDeepSeek
         ? await callDeepSeek(env, trimmed)
-        : await callAnthropic(env, trimmed));
+        : await callOpenAI(env, trimmed));
 
       // Log to D1 — never let logging failure break the chat experience
       try {
@@ -288,7 +291,7 @@ export default {
               language,
               country,
               city,
-              useDeepSeek ? "deepseek" : "anthropic",
+              provider,
               signalTags,
               referer.slice(0, 500),
               ua.slice(0, 500)
@@ -300,9 +303,9 @@ export default {
         console.error("D1 log failed:", logErr);
       }
 
-      return json({ reply, provider: useDeepSeek ? "deepseek" : "anthropic" });
+      return json({ reply, provider });
     } catch (e) {
-      console.error("Upstream error:", e);
+      console.error("Upstream error:", e instanceof Error ? e.message : "Unknown error");
       return json({ error: "The assistant is temporarily unavailable. Please try again in a moment." }, 502);
     }
   },
@@ -422,36 +425,35 @@ async function handleAdmin(request, env, url) {
 // LLM upstreams
 // ─────────────────────────────────────────────────────────────────────────
 
-async function callAnthropic(env, messages) {
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+async function callOpenAI(env, messages) {
+  if (!env.OPENAI_API_KEY) throw new Error("OpenAI key is not configured");
+  const model = env.OPENAI_MODEL || "gpt-6-luna";
+  const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
-      "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
+      Authorization: `Bearer ${env.OPENAI_API_KEY}`,
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      model: "claude-sonnet-5-5",           // follows the no-invention rules more reliably than Haiku
-      max_tokens: 900,                      // headroom only; length is set by the prompt. Chinese uses ~1.5 tokens per character
-      system: [
-        {
-          type: "text",
-          text: SYSTEM_PROMPT,
-          cache_control: { type: "ephemeral" },
-        },
-      ],
-      messages,
+      model,
+      max_completion_tokens: 900,
+      ...(model.startsWith("gpt-6-luna") ? { reasoning_effort: "none" } : {}),
+      store: false,
+      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
     }),
   });
-  if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
-  const data = await res.json();
-  // Newer models can return more than one content block; keep only the text ones.
-  const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-  return data.stop_reason === "max_tokens" ? endOnSentence(text) : text;
+  // Never log the upstream response body: it may contain user content.
+  if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+  const data = await res.json().catch(() => { throw new Error("Invalid OpenAI response"); });
+  const choice = data.choices?.[0];
+  const text = choice?.message?.content;
+  if (typeof text !== "string" || !text.trim()) throw new Error("Empty OpenAI response");
+  return choice?.finish_reason === "length" ? endOnSentence(text) : text;
 }
 
 async function callDeepSeek(env, messages) {
-  // DeepSeek uses an OpenAI-compatible API.
+  // Existing regional compatibility route; never used for OpenAI failures.
+  if (!env.DEEPSEEK_API_KEY) throw new Error("DeepSeek key is not configured");
   const res = await fetch("https://api.deepseek.com/chat/completions", {
     method: "POST",
     headers: {
@@ -464,7 +466,7 @@ async function callDeepSeek(env, messages) {
       messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
     }),
   });
-  if (!res.ok) throw new Error(`DeepSeek ${res.status}: ${await res.text()}`);
+  if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}`);
   const data = await res.json();
   const choice = data.choices?.[0];
   const text = choice?.message?.content ?? "";

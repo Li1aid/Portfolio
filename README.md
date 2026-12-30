@@ -11,14 +11,14 @@ Bilingual portfolio of **Xuejian (Aiden) Yang**, Design Engineer in Sydney — w
 
 - **Homepage** — one horizontal timeline: design work in the blue lane, shipped products in the red lane. Scrolling zooms and pans the whole strip; a pixel knight is pushed along by the playhead.
 - **Interactive case studies** — [all eight projects](https://aidenyang.me/works.html) have a miniature you can turn and inspect, plus a working demo.
-- **AI assistant** — a chat widget grounded in `knowledge.md`, running on a Cloudflare Worker. Costs about $3 a month.
+- **AI assistant** — a chat widget grounded in `knowledge.md`, running on a Cloudflare Worker. Usage is billed by the configured AI provider.
 - **Bilingual** — every piece of copy carries `data-en` / `data-zh`; the toggle swaps them in place.
 
 ## How it works
 
 ```
 GitHub Pages (this repo)  ──►  static HTML / CSS / JS, no build step
-Cloudflare Worker (worker/) ──►  proxies the Anthropic API · logs chats to D1 · admin behind Cloudflare Access
+Cloudflare Worker (worker/) ──►  proxies the OpenAI API (DeepSeek for mainland China) · logs chats to D1 · admin behind Cloudflare Access
 ```
 
 - **Front-end** — vanilla HTML/CSS/JS, no build step. Case studies share `projects/case.css`; the chat bar is `chat.js` + `chat.css` on every page.
@@ -53,11 +53,12 @@ Worker:
 ```bash
 cd worker
 npm install
+npm test          # offline mocked Worker tests
 npm run dev       # local
 npm run deploy    # production
 ```
 
-`npm run deploy` rebuilds `src/knowledge.js` from `knowledge.md` first, so the chatbot never drifts from the site copy. The Anthropic key is set with `wrangler secret put` and never committed.
+`npm run deploy` rebuilds `src/knowledge.js` from `knowledge.md` first, so the chatbot never drifts from the site copy. Set `OPENAI_API_KEY` as a Cloudflare Worker secret (e.g. `npx wrangler secret put OPENAI_API_KEY`); never commit or expose it to the browser. The default model is `gpt-6-luna`, configured by `OPENAI_MODEL` in `worker/wrangler.toml`. Confirm model entitlement in the OpenAI API organization before deploying. The existing `DEEPSEEK_API_KEY` remains in use only for mainland China; other unsupported locations are blocked using Cloudflare country metadata. No upstream failure automatically switches providers.
 
 ## Adding copy in both languages
 

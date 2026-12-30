@@ -135,7 +135,7 @@ Aiden designed a pavilion around Oriel, a floor lamp with forty curved fins that
 
 **Cowboy** — The 48 × 48 pixel character runs through eight poses. The two arms move four frames apart. The homepage uses distance along the project strip to advance his run, with a breathing and blinking pose at rest. In This Portfolio, selecting a pose pauses the run on the 3D tape deck and in the landscape. The scene arrows cycle through all five projects.
 
-**Behind it:** the AI assistant runs on a Cloudflare Worker that routes chat to Claude or DeepSeek by visitor region, logs conversations to D1 (auto-purged after 30 days), and serves an admin dashboard protected by Cloudflare Access.
+**Behind it:** the AI assistant runs on a Cloudflare Worker that routes chat to OpenAI in supported regions or DeepSeek in mainland China, logs conversations to D1 (auto-purged after 30 days), and serves an admin dashboard protected by Cloudflare Access.
 
 ### 4.5 CoLab — Hybrid Learning Platform
 - **Category:** Education Platform · 2025 (design case study)
